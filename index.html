@@ -3108,6 +3108,161 @@
         </div>
       ` : '';
 
+      const cards = list.map(b => {
+        const curLvl = num(p.buildings[b.id], 0);
+        const nextLvl = getQueuedTargetLevel(p, b.id) + 1;
+        const cost = getBuildingCost(b.id, nextLvl);
+        const dur = getBuildingDuration(p, cost);
+        const affordable = canAfford(p, cost);
+        const etaHtml = getResourceEtaHtml(p, cost);
+
+        // Enerji gereksinimi / kazancı etiketi
+        const eDelta = getBuildingEnergyDelta(p, b.id, nextLvl);
+        let energyChip = '';
+        if (eDelta < 0) {
+          const lackE = en.net + eDelta < 0;
+          energyChip = `<span class="cost-chip ${lackE ? 'energy-lack' : 'energy-need'}">⚡ ${eDelta} Enerji${lackE ? ' (!)' : ''}</span>`;
+        } else if (eDelta > 0) {
+          energyChip = `<span class="cost-chip energy-gain">⚡ +${eDelta} Enerji</span>`;
+        }
+
+        const activeIdx = p.buildQueue.findIndex(q => q && q.id === b.id);
+        const isBuildingNow = activeIdx === 0;
+        const activeItem = isBuildingNow ? p.buildQueue[0] : null;
+        const queuedCount = p.buildQueue.filter(q => q && q.id === b.id).length;
+
+        let activeHtml = '';
+        if (activeItem) {
+          const pct = Math.min(100, Math.max(0, Math.round(((activeItem.totalSec - activeItem.remSec) / Math.max(1, activeItem.totalSec)) * 100)));
+          activeHtml = `
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--accent-cyan);">
+              <span>⏳ Kademe ${activeItem.targetLvl} inşa ediliyor</span>
+              <strong>${formatDuration(activeItem.remSec)}</strong>
+            </div>
+            <div class="prog-wrap"><div class="prog-fill" style="width:${pct}%"></div></div>
+          `;
+        } else if (activeIdx > 0) {
+          const waitSec = p.buildQueue.slice(0, activeIdx + 1).reduce((s, x) => s + num(x?.remSec, 0), 0);
+          activeHtml = `<div style="font-size:11.5px;color:var(--accent-gold);">📋 Sırada #${activeIdx + 1} · Toplam bitiş: <strong>${formatDuration(waitSec)}</strong></div>`;
+        }
+
+        const btnLabel = p.buildQueue.length === 0
+          ? `Yükselt (Kademe ${nextLvl})`
+          : `Sıraya Ekle (Kademe ${nextLvl})`;
+
+        return `<div class="card ${isBuildingNow ? 'building-active' : ''}">
+          <div class="card-top">
+            <div class="card-icon">${b.icon}</div>
+            <div class="card-head">
+              <div class="card-title-row">
+                <span class="card-name">${b.name}</span>
+                <span class="card-lvl">Kademe ${curLvl}${queuedCount > 0 ? ` (+${queuedCount})` : ''}</span>
+              </div>
+              <div class="card-desc">${b.desc}</div>
+            </div>
+          </div>
+          <div class="cost-row">
+            ${cost.m > 0 ? `<span class="cost-chip ${p.res.m < cost.m ? 'lack' : ''}">M: ${fmt(cost.m)}</span>` : ''}
+            ${cost.c > 0 ? `<span class="cost-chip ${p.res.c < cost.c ? 'lack' : ''}">K: ${fmt(cost.c)}</span>` : ''}
+            ${cost.d > 0 ? `<span class="cost-chip ${p.res.d < cost.d ? 'lack' : ''}">D: ${fmt(cost.d)}</span>` : ''}
+            ${energyChip}
+            <span class="cost-chip time-chip">⏱ ${formatDuration(dur)}</span>
+          </div>
+          ${etaHtml}
+          ${activeHtml}
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-green" style="flex:1;" ${(!affordable || p.buildQueue.length >= MAX_BUILD_QUEUE) ? 'disabled' : ''} onclick="queueBuilding('${b.id}')">${btnLabel}</button>
+            ${isBuildingNow ? `<button class="btn btn-sm btn-red" onclick="cancelQueuedBuilding(0)">İptal</button>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+
+      return `
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">${title}</div>
+            <span style="font-size:11.5px;color:var(--text-dim);">Alan: ${getUsedFields(p)}/${getPlanetMaxFields(p)}</span>
+          </div>
+          <div class="panel-body">
+            ${queueBanner}
+            <div class="cards-grid">${cards}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function viewResearch() {
+      const p = getCurPlanet();
+      const labLvl = num(p.buildings.researchLab, 0);
+      const act = state.activeResearch;
+      const actBanner = (act && RESEARCHES[act.id]) ? `
+        <div class="queue-box">
+          <div class="queue-row">
+            <span>🔬 Araştırılıyor: <strong>${RESEARCHES[act.id].name}</strong> → Kademe ${act.targetLvl}</span>
+            <span><strong>${formatDuration(act.remSec)}</strong> <button class="btn btn-sm btn-red" onclick="cancelResearch()">%100 İade İptal</button></span>
+          </div>
+        </div>
+      ` : '';
+
+      const cards = Object.values(RESEARCHES).map(r => {
+        const curLvl = num(state.research[r.id], 0);
+        const nextLvl = curLvl + 1;
+        const cost = getResearchCost(r.id, nextLvl);
+        const dur = getResearchDuration(p, cost);
+        const affordable = canAfford(p, cost);
+        const etaHtml = getResourceEtaHtml(p, cost);
+        const isCurrent = act && act.id === r.id;
+
+        return `<div class="card ${isCurrent ? 'building-active' : ''}">
+          <div class="card-top">
+            <div class="card-icon">${r.icon}</div>
+            <div class="card-head">
+              <div class="card-title-row"><span class="card-name">${r.name}</span><span class="card-lvl">Kademe ${curLvl}</span></div>
+              <div class="card-desc">${r.desc}</div>
+            </div>
+          </div>
+          <div class="cost-row">
+            ${cost.m > 0 ? `<span class="cost-chip ${p.res.m < cost.m ? 'lack' : ''}">M: ${fmt(cost.m)}</span>` : ''}
+            ${cost.c > 0 ? `<span class="cost-chip ${p.res.c < cost.c ? 'lack' : ''}">K: ${fmt(cost.c)}</span>` : ''}
+            ${cost.d > 0 ? `<span class="cost-chip ${p.res.d < cost.d ? 'lack' : ''}">D: ${fmt(cost.d)}</span>` : ''}
+            <span class="cost-chip time-chip">⏱ ${formatDuration(dur)}</span>
+          </div>
+          ${etaHtml}
+          <button class="btn btn-purple" ${(!affordable || labLvl < 1 || Boolean(act)) ? 'disabled' : ''} onclick="startResearch('${r.id}')">
+            ${isCurrent ? `⏳ ${formatDuration(act.remSec)}` : `Araştır (Kademe ${nextLvl})`}
+          </button>
+        </div>`;
+      }).join('');
+
+      return `
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">🔬 ARAŞTIRMA LABORATUVARI</div><span style="font-size:11.5px;color:var(--text-dim);">Lab Kademe: ${labLvl}</span></div>
+          <div class="panel-body">
+            ${labLvl < 1 ? `<div class="eta-note warn" style="margin-bottom:10px;">⚠️ Araştırma yapabilmek için Tesisler sekmesinden Araştırma Laboratuvarı Kademe 1 inşa etmelisin.</div>` : ''}
+            ${actBanner}
+            <div class="cards-grid">${cards}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function viewShipyard(kind, title) {
+      const p = getCurPlanet();
+      const syLvl = num(p.buildings.shipyard, 0);
+      const map = kind === 'ship' ? SHIPS : DEFENSES;
+      const owned = kind === 'ship' ? p.ships : p.defenses;
+
+      const qHtml = p.shipQueue.length > 0 ? `
+        <div class="queue-box">
+          <strong style="font-size:12px;color:var(--accent-cyan);">⚙️ Tersane Üretim Sırası</strong>
+          ${p.shipQueue.map(q => {
+            const u = q.kind === 'ship' ? SHIPS[q?.id] : DEFENSES[q?.id];
+            if (!u) return '';
+            return `<div class="queue-row"><span>${u.icon} <strong>${u.name}</strong> (Kalan: ${q.qty} adet)</span><strong>⏳ ${formatDuration(q.remSec)}</strong></div>`;
+          }).join('')}
+        </div>
+      ` : '';
+
       const cards = Object.values(map).map(u => {
         const dur = getUnitDuration(p, u.cost);
         const etaHtml = getResourceEtaHtml(p, u.cost);
@@ -3335,14 +3490,14 @@
               <div class="cargo-req-card">
                 <div><strong>[${inv.tag}] ${escapeHtml(inv.name)}</strong> · Lider: ${escapeHtml(inv.leaderName)}</div>
                 <div style="color:var(--accent-gold);font-size:11.5px;">Bonus: ${ALLIANCE_FOCUSES[inv.focus]?.bonusText || ''}</div>
-      const qHtml = p.shipQueue.length > 0 ? `
-        <div class="queue-box">
-          <strong style="font-size:12px;color:var(--accent-cyan);">⚙️ Tersane Üretim Sırası</strong>
-          ${p.shipQueue.map(q => {
-            const u = q.kind === 'ship' ? SHIPS[q?.id] : DEFENSES[q?.id];
-            if (!u) return '';
-            return `<div class="queue-row"><span>${u.icon} <strong>${u.name}</strong> (Kalan: ${q.qty} adet)</span><strong>⏳ ${formatDuration(q.remSec)}</strong></div>`;
-          }).join('')}
+                <div style="color:#dbe7f5;">"${escapeHtml(inv.msg || '')}"</div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm btn-green" onclick="acceptAllianceInvite('${inv.id}')">✅ Kabul Et</button>
+                  <button class="btn btn-sm btn-red" onclick="declineAllianceInvite('${inv.id}')">✕ Reddet</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
         </div>
       ` : '';
 
