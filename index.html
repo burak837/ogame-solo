@@ -232,6 +232,64 @@
       color: #000;
     }
     .nav-badge.blue { background: var(--accent-blue); color: #04101f; }
+    .nav-badge.green { background: var(--accent-green); color: #03150b; }
+
+    /* İTTİFAK ROZETİ & SOHBET */
+    .ally-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(77,166,255,0.18);
+      border: 1px solid rgba(77,166,255,0.45);
+      color: var(--accent-cyan);
+      margin-right: 4px;
+      letter-spacing: 0.3px;
+    }
+    .ally-tag.mine {
+      background: rgba(46,204,113,0.18);
+      border-color: rgba(46,204,113,0.55);
+      color: #58e394;
+    }
+    .invite-card {
+      background: linear-gradient(135deg, #16263f 0%, #0d1726 100%);
+      border: 1px solid rgba(255,174,52,0.6);
+      border-radius: 8px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .ally-chat-box {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(6,11,20,0.75);
+      border: 1px solid var(--border-steel);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+    .ally-chat-msg {
+      font-size: 11.5px;
+      line-height: 1.35;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(55,83,122,0.25);
+    }
+    .mob-btn { position: relative; }
+    .mob-badge {
+      position: absolute;
+      top: 2px;
+      right: 14%;
+      background: var(--accent-orange);
+      color: #000;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
 
     /* ORTA İÇERİK */
     .main-col {
@@ -836,7 +894,7 @@
     const SAVE_KEY = 'OGAME_SOLO_SAVE';
     const BACKUP_KEY = 'OGAME_SOLO_SAVE_BACKUP';
     const LEGACY_RAW_KEY = 'OGAME_SOLO_LEGACY_RAW';
-    const SAVE_SCHEMA_VERSION = 4;
+    const SAVE_SCHEMA_VERSION = 5;
     const IDB_NAME = 'OGameSoloDB';
     const IDB_STORE = 'saves';
     const MAX_QUEUE_SLOTS = 5;
@@ -853,49 +911,81 @@
       robotics:      { id:'robotics',      cat:'facilities',name:'Robot Fabrikası',        icon:'🤖', desc:'Tüm bina ve tesislerin inşaat süresini ciddi oranda kısaltır.', base:{m:400,c:120,d:200}, factor:2.0 },
       shipyard:      { id:'shipyard',      cat:'facilities',name:'Tersane',                icon:'🚀', desc:'Savaş gemileri ve gezegen savunma sistemleri inşa eder.', base:{m:400,c:200,d:100}, factor:2.0 },
       researchLab:   { id:'researchLab',   cat:'facilities',name:'Araştırma Laboratuvarı', icon:'🔬', desc:'Yeni teknolojilerin araştırılmasını sağlar ve hızlandırır.', base:{m:200,c:400,d:200}, factor:2.0 },
+      allianceDepot: { id:'allianceDepot', cat:'facilities',name:'İttifak Deposu',         icon:'🤝', desc:'Yörüngedeki dost ittifak filolarına yakıt ve lojistik desteği sağlar.', base:{m:20000,c:40000,d:0}, factor:2.0 },
       nanite:        { id:'nanite',        cat:'facilities',name:'Nanit Fabrikası',        icon:'🧬', desc:'Her kademede bina, gemi ve savunma üretim süresini yarıya indirir.', base:{m:1000000,c:500000,d:100000}, factor:2.0 }
     };
 
     const RESEARCHES = {
-      energyTech:    { id:'energyTech',    name:'Enerji Teknolojisi',    icon:'⚡', desc:'Füzyoenerji verimini artırır ve ileri teknolojileri açar.', base:{m:0,c:800,d:400}, factor:2 },
-      weaponsTech:   { id:'weaponsTech',   name:'Silah Teknolojisi',     icon:'🔫', desc:'Her kademe gemi ve savunma saldırı gücünü %10 artırır.', base:{m:800,c:200,d:0}, factor:2 },
-      shieldTech:    { id:'shieldTech',    name:'Kalkan Teknolojisi',    icon:'🛡️', desc:'Her kademe kalkan dayanıklılığını %10 artırır.', base:{m:200,c:600,d:0}, factor:2 },
-      armorTech:     { id:'armorTech',     name:'Zırh Teknolojisi',      icon:'🔩', desc:'Her kademe gövde zırhını %10 artırır.', base:{m:1000,c:0,d:0}, factor:2 },
-      espionageTech: { id:'espionageTech', name:'Casusluk Teknolojisi',  icon:'👁️', desc:'Galaksideki rakiplerden daha detaylı rapor almanı sağlar.', base:{m:200,c:1000,d:200}, factor:2 },
-      computerTech:  { id:'computerTech',  name:'Bilgisayar Teknolojisi',icon:'💻', desc:'Her kademe +1 eşzamanlı filo slotu açar.', base:{m:0,c:400,d:600}, factor:2 },
-      combustion:    { id:'combustion',    name:'Yanmalı Motor',         icon:'🔥', desc:'Kargo, Avcı ve Geri Dönüşümcü hızını %10 artırır.', base:{m:400,c:0,d:600}, factor:2 },
-      impulse:       { id:'impulse',       name:'İtki Motoru',           icon:'💨', desc:'Kruvazör ve Koloni Gemisi hızını %20 artırır.', base:{m:2000,c:4000,d:600}, factor:2 },
-      astrophysics:  { id:'astrophysics',  name:'Astrofizik',            icon:'🌌', desc:'Yeni koloniler kurmanı ve keşif görevleri yapmanı sağlar.', base:{m:4000,c:8000,d:4000}, factor:1.75 }
+      energyTech:     { id:'energyTech',     name:'Enerji Teknolojisi',    icon:'⚡', desc:'Füzyoenerji verimini artırır ve ileri teknolojileri açar.', base:{m:0,c:800,d:400}, factor:2 },
+      laserTech:      { id:'laserTech',      name:'Lazer Teknolojisi',     icon:'🔦', desc:'Yüksek enerjili ışın silahlarının temelini oluşturur.', base:{m:200,c:100,d:0}, factor:2 },
+      ionTech:        { id:'ionTech',        name:'İyon Teknolojisi',      icon:'⚛️', desc:'İyon silahlarını ve yıkım verimliliğini geliştirir.', base:{m:1000,c:300,d:100}, factor:2 },
+      hyperspaceTech: { id:'hyperspaceTech', name:'Hiperuzay Teknolojisi', icon:'🌀', desc:'Kargo kapasitesini ve ileri gemi sınıflarını açar.', base:{m:0,c:4000,d:2000}, factor:2 },
+      weaponsTech:    { id:'weaponsTech',    name:'Silah Teknolojisi',     icon:'🔫', desc:'Her kademe gemi ve savunma saldırı gücünü %10 artırır.', base:{m:800,c:200,d:0}, factor:2 },
+      shieldTech:     { id:'shieldTech',     name:'Kalkan Teknolojisi',    icon:'🛡️', desc:'Her kademe kalkan dayanıklılığını %10 artırır.', base:{m:200,c:600,d:0}, factor:2 },
+      armorTech:      { id:'armorTech',      name:'Zırh Teknolojisi',      icon:'🔩', desc:'Her kademe gövde zırhını %10 artırır.', base:{m:1000,c:0,d:0}, factor:2 },
+      espionageTech:  { id:'espionageTech',  name:'Casusluk Teknolojisi',  icon:'👁️', desc:'Galaksideki rakiplerden daha detaylı rapor almanı sağlar.', base:{m:200,c:1000,d:200}, factor:2 },
+      computerTech:   { id:'computerTech',   name:'Bilgisayar Teknolojisi',icon:'💻', desc:'Her kademe +1 eşzamanlı filo slotu açar.', base:{m:0,c:400,d:600}, factor:2 },
+      combustion:     { id:'combustion',     name:'Yanmalı Motor',         icon:'🔥', desc:'Kargo, Avcı ve Geri Dönüşümcü hızını %10 artırır.', base:{m:400,c:0,d:600}, factor:2 },
+      impulse:        { id:'impulse',        name:'İtki Motoru',           icon:'💨', desc:'Kruvazör ve Koloni Gemisi hızını %20 artırır.', base:{m:2000,c:4000,d:600}, factor:2 },
+      hyperspaceDrive:{ id:'hyperspaceDrive',name:'Hiperuzay Motoru',      icon:'🌠', desc:'Büyük savaş gemilerinin hızını %30 artırır.', base:{m:10000,c:20000,d:6000}, factor:2 },
+      astrophysics:   { id:'astrophysics',   name:'Astrofizik',            icon:'🌌', desc:'Yeni koloniler kurmanı ve keşif görevleri yapmanı sağlar.', base:{m:4000,c:8000,d:4000}, factor:1.75 }
     };
 
     const SHIPS = {
-      smallCargo:  { id:'smallCargo',  name:'Küçük Nakliye',  icon:'📦', cost:{m:2000,c:2000,d:0},     atk:5,    shd:10,   hull:4000,  cargo:5000,  spd:5000 },
-      largeCargo:  { id:'largeCargo',  name:'Büyük Nakliye',  icon:'🚛', cost:{m:6000,c:6000,d:0},     atk:5,    shd:25,   hull:12000, cargo:25000, spd:7500 },
-      lightFighter:{ id:'lightFighter',name:'Hafif Avcı',     icon:'✈️', cost:{m:3000,c:1000,d:0},     atk:50,   shd:10,   hull:4000,  cargo:50,    spd:12500 },
-      heavyFighter:{ id:'heavyFighter',name:'Ağır Avcı',      icon:'🛩️', cost:{m:6000,c:4000,d:0},     atk:150,  shd:25,   hull:10000, cargo:100,   spd:10000 },
-      cruiser:     { id:'cruiser',     name:'Kruvazör',       icon:'🚀', cost:{m:20000,c:7000,d:2000}, atk:400,  shd:50,   hull:27000, cargo:800,   spd:15000 },
-      battleship:  { id:'battleship',  name:'Komuta Gemisi',  icon:'🛸', cost:{m:45000,c:15000,d:0},   atk:1000, shd:200,  hull:60000, cargo:1500,  spd:10000 },
-      colonyShip:  { id:'colonyShip',  name:'Koloni Gemisi',  icon:'🌍', cost:{m:10000,c:20000,d:10000},atk:50,  shd:100,  hull:30000, cargo:7500,  spd:2500 },
-      recycler:    { id:'recycler',    name:'Geri Dönüşümcü', icon:'♻️', cost:{m:10000,c:6000,d:2000}, atk:1,    shd:10,   hull:16000, cargo:20000, spd:2000 },
-      espProbe:    { id:'espProbe',    name:'Casus Sondası',  icon:'🛰️', cost:{m:0,c:1000,d:0},        atk:0,    shd:0,    hull:1000,  cargo:0,     spd:1000000 },
-      solarSat:    { id:'solarSat',    name:'Solar Uydu',     icon:'☀️', cost:{m:0,c:2000,d:500},      atk:1,    shd:1,    hull:2000,  cargo:0,     spd:0 }
+      smallCargo:   { id:'smallCargo',   name:'Küçük Nakliye',  icon:'📦', cost:{m:2000,c:2000,d:0},        atk:5,      shd:10,    hull:4000,    cargo:5000,    spd:5000 },
+      largeCargo:   { id:'largeCargo',   name:'Büyük Nakliye',  icon:'🚛', cost:{m:6000,c:6000,d:0},        atk:5,      shd:25,    hull:12000,   cargo:25000,   spd:7500 },
+      lightFighter: { id:'lightFighter', name:'Hafif Avcı',     icon:'✈️', cost:{m:3000,c:1000,d:0},        atk:50,     shd:10,    hull:4000,    cargo:50,      spd:12500 },
+      heavyFighter: { id:'heavyFighter', name:'Ağır Avcı',      icon:'🛩️', cost:{m:6000,c:4000,d:0},        atk:150,    shd:25,    hull:10000,   cargo:100,     spd:10000 },
+      cruiser:      { id:'cruiser',      name:'Kruvazör',       icon:'🚀', cost:{m:20000,c:7000,d:2000},    atk:400,    shd:50,    hull:27000,   cargo:800,     spd:15000 },
+      battleship:   { id:'battleship',   name:'Komuta Gemisi',  icon:'🛸', cost:{m:45000,c:15000,d:0},      atk:1000,   shd:200,   hull:60000,   cargo:1500,    spd:10000 },
+      battlecruiser:{ id:'battlecruiser',name:'Fırkateyn',      icon:'⚡', cost:{m:30000,c:40000,d:15000},  atk:700,    shd:400,   hull:70000,   cargo:750,     spd:10000 },
+      bomber:       { id:'bomber',       name:'Bombardıman',    icon:'💣', cost:{m:50000,c:25000,d:15000},  atk:1000,   shd:500,   hull:75000,   cargo:500,     spd:4000 },
+      destroyer:    { id:'destroyer',    name:'Muhrip',         icon:'☄️', cost:{m:60000,c:50000,d:15000},  atk:2000,   shd:500,   hull:110000,  cargo:2000,    spd:5000 },
+      deathstar:    { id:'deathstar',    name:'Ölüm Yıldızı',   icon:'🌑', cost:{m:5000000,c:4000000,d:1000000}, atk:200000, shd:50000, hull:9000000, cargo:1000000, spd:100 },
+      colonyShip:   { id:'colonyShip',   name:'Koloni Gemisi',  icon:'🌍', cost:{m:10000,c:20000,d:10000},  atk:50,     shd:100,   hull:30000,   cargo:7500,    spd:2500 },
+      recycler:     { id:'recycler',     name:'Geri Dönüşümcü', icon:'♻️', cost:{m:10000,c:6000,d:2000},    atk:1,      shd:10,    hull:16000,   cargo:20000,   spd:2000 },
+      espProbe:     { id:'espProbe',     name:'Casus Sondası',  icon:'🛰️', cost:{m:0,c:1000,d:0},           atk:0,      shd:0,     hull:1000,    cargo:0,       spd:1000000 },
+      solarSat:     { id:'solarSat',     name:'Solar Uydu',     icon:'☀️', cost:{m:0,c:2000,d:500},         atk:1,      shd:1,     hull:2000,    cargo:0,       spd:0 }
     };
 
     const DEFENSES = {
-      rocketLauncher:{ id:'rocketLauncher', name:'Roketatar',    icon:'🎯', cost:{m:2000,c:0,d:0},      atk:80,   shd:20,   hull:2000 },
-      lightLaser:    { id:'lightLaser',     name:'Hafif Lazer',  icon:'🔫', cost:{m:1500,c:500,d:0},    atk:100,  shd:25,   hull:2000 },
-      heavyLaser:    { id:'heavyLaser',     name:'Ağır Lazer',   icon:'⚡', cost:{m:6000,c:2000,d:0},   atk:250,  shd:100,  hull:8000 },
-      gaussCannon:   { id:'gaussCannon',    name:'Gaus Topu',    icon:'💥', cost:{m:20000,c:15000,d:2000},atk:1100,shd:200,  hull:35000 },
-      plasmaTurret:  { id:'plasmaTurret',   name:'Plazma Atıcı', icon:'☄️', cost:{m:50000,c:50000,d:30000},atk:3000,shd:300, hull:100000 }
+      rocketLauncher:{ id:'rocketLauncher', name:'Roketatar',          icon:'🎯', cost:{m:2000,c:0,d:0},       atk:80,   shd:20,    hull:2000 },
+      lightLaser:    { id:'lightLaser',     name:'Hafif Lazer',        icon:'🔫', cost:{m:1500,c:500,d:0},     atk:100,  shd:25,    hull:2000 },
+      heavyLaser:    { id:'heavyLaser',     name:'Ağır Lazer',         icon:'⚡', cost:{m:6000,c:2000,d:0},    atk:250,  shd:100,   hull:8000 },
+      gaussCannon:   { id:'gaussCannon',    name:'Gauss Topu',         icon:'💥', cost:{m:20000,c:15000,d:2000},atk:1100, shd:200,   hull:35000 },
+      ionCannon:     { id:'ionCannon',      name:'İyon Topu',          icon:'💠', cost:{m:5000,c:3000,d:0},    atk:150,  shd:500,   hull:8000 },
+      plasmaTurret:  { id:'plasmaTurret',   name:'Plazma Atıcı',       icon:'☄️', cost:{m:50000,c:50000,d:30000},atk:3000,shd:300,   hull:100000 },
+      smallShield:   { id:'smallShield',    name:'Küçük Kalkan Kubbesi',icon:'🛡️',cost:{m:10000,c:10000,d:0},  atk:1,    shd:2000,  hull:20000 },
+      largeShield:   { id:'largeShield',    name:'Büyük Kalkan Kubbesi',icon:'🔰',cost:{m:50000,c:50000,d:0},  atk:1,    shd:10000, hull:100000 }
     };
 
-    const AI_PROFILES = [
-      { key:'Madenci',      w:{eco:0.70, res:0.15, mil:0.15}, badge:'#58e394' },
-      { key:'Filocu',       w:{eco:0.25, res:0.20, mil:0.55}, badge:'#ff7b6b' },
-      { key:'Bilim İnsanı', w:{eco:0.30, res:0.55, mil:0.15}, badge:'#5dade2' },
-      { key:'Kaplumbağa',   w:{eco:0.40, res:0.15, mil:0.45}, badge:'#ffae34' },
-      { key:'Tüccar',       w:{eco:0.55, res:0.20, mil:0.25}, badge:'#bb8fce' },
-      { key:'Dengeli',      w:{eco:0.35, res:0.30, mil:0.35}, badge:'#9ecbff' }
+    const ALLIANCE_FOCUSES = {
+      eco: { id:'eco', name:'Ekonomi Birliği', icon:'⛏️', bonusText:'+%5 Maden Üretimi',  mineMult:1.05, shipMult:1.00, resMult:1.00 },
+      mil: { id:'mil', name:'Savaş Filosu',    icon:'⚔️', bonusText:'+%5 Tersane Hızı',   mineMult:1.00, shipMult:1.05, resMult:1.00 },
+      res: { id:'res', name:'Bilim Konseyi',   icon:'🔬', bonusText:'+%5 Araştırma Hızı', mineMult:1.00, shipMult:1.00, resMult:1.05 },
+      mix: { id:'mix', name:'Karma İttifak',   icon:'🌐', bonusText:'+%3 Genel Hız',      mineMult:1.03, shipMult:1.03, resMult:1.03 }
+    };
+
+    const ALLIANCE_PRESETS = [
+      { tag:'NOVA',  name:'Süpernova Birliği',    focus:'eco' },
+      { tag:'ORION', name:'Orion Savaş Filosu',   focus:'mil' },
+      { tag:'VEGA',  name:'Vega Bilim Konseyi',   focus:'res' },
+      { tag:'TITAN', name:'Titan İmparatorluğu',  focus:'mix' },
+      { tag:'KIZIL', name:'Kızıl Yıldız Paktı',   focus:'mil' },
+      { tag:'ATLAS', name:'Atlas Maden Karteli',  focus:'eco' },
+      { tag:'ZETA',  name:'Zeta Kuantum Birliği', focus:'res' },
+      { tag:'KOZMO', name:'Kozmos Federasyonu',   focus:'mix' },
+      { tag:'SOLAR', name:'Solar Yörünge Birliği',focus:'eco' },
+      { tag:'PULSR', name:'Pulsar Akıncıları',    focus:'mil' }
+    ];
+
+    const AI_CHAT_LINES = [
+      'Maden kademelerini yükselttim, üretim harika gidiyor!',
+      'Galakside yeni boş gezegenler tarıyorum, koloni zamanı.',
+      'Filo hazırda bekliyor, ittifakımız güvende.',
+      'Araştırma laboratuvarı tam kapasite çalışıyor.',
+      'İttifak bonusu ekonomiye çok iyi yansıdı!',
+      'Yeni gelen rakipleri yakından takip ediyorum.'
     ];
 
     const AI_NAMES = [
@@ -903,6 +993,15 @@
       'NebulaKurt','KuantumBeyi','ValkürX','KozmosTürk','GölgeKruvazör','TitanMaden','PulsarAvcısı','EgeGalaksi',
       'KaranlıkMadde','YörüngeŞah','FotonKalkan','PlazmaGöz','MaviCüce','SüpernovaTR','KutupYıldızı','Andromeda99',
       'KıyametFilosu','DemirKubbe','AstroMühendis','Göktaşı','SavaşLordu','YıldızTozu','BozkurtUzay','KorsanKral'
+    ];
+
+    const AI_PROFILES = [
+      { key:'Madenci',      w:{ eco:0.70, res:0.20, mil:0.10 } },
+      { key:'Filocu',       w:{ eco:0.25, res:0.20, mil:0.55 } },
+      { key:'Bilim İnsanı', w:{ eco:0.30, res:0.55, mil:0.15 } },
+      { key:'Kaplumbağa',   w:{ eco:0.35, res:0.15, mil:0.50 } },
+      { key:'Tüccar',       w:{ eco:0.55, res:0.25, mil:0.20 } },
+      { key:'Dengeli',      w:{ eco:0.40, res:0.30, mil:0.30 } }
     ];
 
     /* =========================================================================
@@ -989,18 +1088,29 @@
         buildings: {
           metalMine:0, crystalMine:0, deutSynth:0, solarPlant:0, fusionPlant:0,
           metalStorage:0, crystalStorage:0, deutTank:0,
-          robotics:0, shipyard:0, researchLab:0, nanite:0
+          robotics:0, shipyard:0, researchLab:0, allianceDepot:0, nanite:0
         },
         buildQueue: [],
         ships: {
           smallCargo:0, largeCargo:0, lightFighter:0, heavyFighter:0, cruiser:0,
-          battleship:0, colonyShip:0, recycler:0, espProbe:0, solarSat:0
+          battleship:0, battlecruiser:0, bomber:0, destroyer:0, deathstar:0,
+          colonyShip:0, recycler:0, espProbe:0, solarSat:0
         },
         defenses: {
-          rocketLauncher:0, lightLaser:0, heavyLaser:0, gaussCannon:0, plasmaTurret:0
+          rocketLauncher:0, lightLaser:0, heavyLaser:0, gaussCannon:0, ionCannon:0,
+          plasmaTurret:0, smallShield:0, largeShield:0
         },
         shipQueue: []
       };
+    }
+
+    function calcDefaultSocialTrait(profileKey) {
+      let base = 0.52;
+      if (profileKey === 'Tüccar' || profileKey === 'Dengeli') base = 0.68;
+      else if (profileKey === 'Filocu') base = 0.62;
+      else if (profileKey === 'Kaplumbağa') base = 0.25;
+      else if (profileKey === 'Madenci') base = 0.48;
+      return +Math.min(0.95, Math.max(0.05, base + (Math.random() * 0.34 - 0.17))).toFixed(2);
     }
 
     // Tek bir AI nesnesini onarır/doldurur (0 puan veya NaN kalmasını engeller)
@@ -1038,6 +1148,8 @@
         eco,
         res,
         mil,
+        socialTrait: (ai && Number.isFinite(Number(ai.socialTrait))) ? Number(ai.socialTrait) : calcDefaultSocialTrait(profObj.key),
+        allianceId: (ai && typeof ai.allianceId === 'string') ? ai.allianceId : null,
         lastUpdate: num(ai && ai.lastUpdate, Date.now()),
         prevRank: num(ai && ai.prevRank, idx + 2),
         resStock: {
@@ -1087,6 +1199,8 @@
           eco: +(startTotal * prof.w.eco).toFixed(2),
           res: +(startTotal * prof.w.res).toFixed(2),
           mil: +(startTotal * prof.w.mil).toFixed(2),
+          socialTrait: calcDefaultSocialTrait(prof.key),
+          allianceId: null,
           lastUpdate: Date.now(),
           prevRank: st.ais.length + 2,
           resStock: {
@@ -1114,111 +1228,196 @@
         activePlanetIdx: 0,
         planets: [home],
         research: {
-          energyTech:0, weaponsTech:0, shieldTech:0, armorTech:0,
-          espionageTech:0, computerTech:0, combustion:0, impulse:0, astrophysics:0
+          energyTech:0, laserTech:0, ionTech:0, hyperspaceTech:0,
+          weaponsTech:0, shieldTech:0, armorTech:0,
+          espionageTech:0, computerTech:0, combustion:0, impulse:0, hyperspaceDrive:0, astrophysics:0
         },
         activeResearch: null,
         fleets: [],
         debris: {},
         ais: [],
+        alliances: [],
+        allianceInvites: [],
+        playerAllianceId: null,
+        lastAllyTick: Date.now(),
         aiFeed: [],
         messages: [
-          { id: 'm1', time: Date.now(), title: 'Evrene Hoş Geldin Komutan!', body: 'OGame Solo 7x evreninde imparatorluğun kuruldu. Madenlerini yükselt, 5 slotlu inşaat sırasını kullan ve galaksiye hükmet!', read: false }
+          { id: 'm1', time: Date.now(), title: 'Evrene Hoş Geldin Komutan!', body: 'OGame Solo 7x evreninde imparatorluğun kuruldu. Madenlerini yükselt, 5 slotlu inşaat sırasını kullan ve ister solo ister ittifak kurarak galaksiye hükmet!', read: false }
         ],
         lastTick: Date.now(),
         lastAiJoinDay: Math.floor(Date.now() / 86400000)
       };
       spawnAIs(st, 14, true);
+      seedInitialAlliances(st);
       return st;
     }
 
-    /* =========================================================================
-       DERİN NORMALİZASYON, MİGRASYON VE SIFIR-SİLME KAYIT MOTORU
-       ========================================================================= */
-    function migrateState(s) {
-      if (!s || typeof s !== 'object') return null;
-      if (!Array.isArray(s.planets) || !s.planets.length) {
-        if (s.buildings || s.res) {
-          const fallbackPlanet = createPlanet(s.planetName || 'Ana Gezegen', 1, 4, num(s.fields, 285), num(s.temp, 42));
-          fallbackPlanet.res = Object.assign(fallbackPlanet.res, s.res || {});
-          fallbackPlanet.buildings = Object.assign(fallbackPlanet.buildings, s.buildings || {});
-          s.planets = [fallbackPlanet];
-        } else {
-          return null;
+    function seedInitialAlliances(st) {
+      if (!st || !Array.isArray(st.ais) || st.ais.length < 6) return;
+      if (Array.isArray(st.alliances) && st.alliances.length > 0) return;
+      st.alliances = [];
+      const socialAis = st.ais.filter(a => !a.allianceId && a.socialTrait >= 0.52);
+      const numToCreate = Math.min(3, Math.floor(socialAis.length / 2));
+      for (let i = 0; i < numToCreate; i++) {
+        const leader = socialAis[i * 2];
+        if (!leader) break;
+        const preset = ALLIANCE_PRESETS[i % ALLIANCE_PRESETS.length];
+        const allyId = 'ally_' + Date.now() + '_' + i;
+        const members = [leader.id];
+        leader.allianceId = allyId;
+        const mate = socialAis[i * 2 + 1];
+        if (mate && !mate.allianceId) {
+          mate.allianceId = allyId;
+          members.push(mate.id);
         }
-      }
-
-      s.planets = s.planets.map((p, idx) => {
-        const base = createPlanet(idx === 0 ? 'Ana Gezegen' : `Koloni ${idx}`, 1, Math.min(15, 4 + idx), 285, 40);
-        const pl = Object.assign({}, base, p || {});
-        pl.coords = {
-          g: 1,
-          s: num(p && p.coords && p.coords.s, base.coords.s),
-          p: num(p && p.coords && p.coords.p, base.coords.p)
-        };
-        pl.fields = Math.max(50, num(pl.fields, 285));
-        pl.temp = num(pl.temp, 40);
-        pl.res = {
-          m: Math.max(0, num(p && p.res && p.res.m, 600)),
-          c: Math.max(0, num(p && p.res && p.res.c, 400)),
-          d: Math.max(0, num(p && p.res && p.res.d, 100))
-        };
-
-        const bMap = {};
-        Object.keys(BUILDINGS).forEach(k => { bMap[k] = Math.max(0, Math.floor(num(p && p.buildings && p.buildings[k], 0))); });
-        pl.buildings = bMap;
-
-        pl.buildQueue = Array.isArray(p && p.buildQueue) ? p.buildQueue.filter(q => q && q.id && BUILDINGS[q.id]) : [];
-        const legacyBuild = p && (p.building || p.currentBuild);
-        if (legacyBuild && legacyBuild.id && BUILDINGS[legacyBuild.id]) {
-          const nextLvl = num(legacyBuild.targetLevel, pl.buildings[legacyBuild.id] + 1);
-          pl.buildQueue.unshift({
-            id: legacyBuild.id,
-            targetLevel: nextLvl,
-            duration: Math.max(3, num(legacyBuild.duration, 60)),
-            remaining: Math.max(0, num(legacyBuild.remaining, 30)),
-            cost: legacyBuild.cost || getBuildingCost(legacyBuild.id, nextLvl)
-          });
-        }
-        pl.buildQueue.forEach(q => {
-          q.duration = Math.max(3, num(q.duration, 60));
-          q.remaining = Math.max(0, num(q.remaining, q.duration));
-          q.targetLevel = Math.max(1, Math.floor(num(q.targetLevel, 1)));
-          if (!q.cost) q.cost = getBuildingCost(q.id, q.targetLevel);
+        st.alliances.push({
+          id: allyId,
+          tag: preset.tag,
+          name: preset.name,
+          focus: preset.focus,
+          desc: `${preset.name} — Güçlü ve düzenli gelişim için kurulmuş organik AI ittifakı.`,
+          leaderId: leader.id,
+          leaderName: leader.name,
+          members,
+          maxMembers: 8,
+          createdAt: Date.now(),
+          chat: [{ time: Date.now(), sender: leader.name, text: `${preset.name} kuruldu! Hoş geldiniz.` }]
         });
-
-        const sMap = {};
-        Object.keys(SHIPS).forEach(k => { sMap[k] = Math.max(0, Math.floor(num(p && p.ships && p.ships[k], 0))); });
-        pl.ships = sMap;
-
-        const dMap = {};
-        Object.keys(DEFENSES).forEach(k => { dMap[k] = Math.max(0, Math.floor(num(p && p.defenses && p.defenses[k], 0))); });
-        pl.defenses = dMap;
-
-        pl.shipQueue = Array.isArray(p && p.shipQueue) ? p.shipQueue.filter(sq => sq && sq.id && sq.count > 0) : [];
-        return pl;
-      });
-
-      const rMap = {};
-      Object.keys(RESEARCHES).forEach(k => { rMap[k] = Math.max(0, Math.floor(num(s.research && s.research[k], 0))); });
-      s.research = rMap;
-
-      if (s.activeResearch && (!s.activeResearch.id || !RESEARCHES[s.activeResearch.id])) {
-        s.activeResearch = null;
       }
+      if (st.alliances.length > 0) {
+        addAiFeed(st, `🤝 Evrende ${st.alliances.length} organik AI ittifakı kuruldu (diğer AI'lar bağımsız kalmayı seçti).`);
+      }
+    }
 
-      s.activePlanetIdx = Math.min(s.planets.length - 1, Math.max(0, Math.floor(num(s.activePlanetIdx, 0))));
+    function addAiFeed(st, text) {
+      if (!st) return;
+      if (!Array.isArray(st.aiFeed)) st.aiFeed = [];
+      st.aiFeed.unshift({ time: Date.now(), text });
+      if (st.aiFeed.length > 30) st.aiFeed.pop();
+    }
+
+    function forceSpawn7AI() {
+      if (!state) return;
+      spawnAIs(state, 7, false);
+      saveGame(true);
+      renderAll();
+      showToast('🛸 7 yeni AI imparatorluğu evrene katıldı!', 'ok');
+    }
+
+    function openModal(title, bodyHtml, closable = true) {
+      const modal = document.getElementById('recovery-modal');
+      const titleEl = document.getElementById('modal-title');
+      const bodyEl = document.getElementById('modal-body');
+      const closeBtn = document.getElementById('modal-close-btn');
+      if (!modal || !titleEl || !bodyEl) return;
+      titleEl.textContent = title;
+      bodyEl.innerHTML = bodyHtml;
+      if (closeBtn) closeBtn.style.display = closable ? 'inline-flex' : 'none';
+      modal.classList.add('open');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('recovery-modal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function showRecoveryModal(corruptedRaw) {
+      saveLock = true;
+      openModal('🛡️ Kayıt Kurtarma Koruması', `
+        <div style="font-size:12px;color:#ffcf96;">Mevcut kayıt verisinde bozulma tespit edildi. Verinin üzerine yazılmadı (Sıfır-Silme Koruması).</div>
+        <textarea class="json-box" readonly>${String(corruptedRaw || '').slice(0, 4000)}</textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+          <button class="btn btn-gold" onclick="saveLock=false;restoreFromBackup();closeModal()">♻️ Yedekten Dön</button>
+          <button class="btn btn-green" onclick="saveLock=false;openImportJsonModal()">📥 JSON Yapıştır</button>
+          <button class="btn btn-red" onclick="saveLock=false;state=createInitialState();saveGame(true);closeModal();renderAll()">🆕 Yeni Evren Başlat</button>
+        </div>
+      `, false);
+    }
+
+    function findLegacySave() {
+      try {
+        const keys = Object.keys(localStorage).filter(k =>
+          k !== SAVE_KEY && k !== BACKUP_KEY && k !== LEGACY_RAW_KEY && k.toLowerCase().includes('ogame')
+        );
+        for (const key of keys) {
+          const raw = localStorage.getItem(key);
+          if (!raw) continue;
+          try {
+            const migrated = migrateState(JSON.parse(raw));
+            if (migrated) return { key, raw, migrated };
+          } catch (_) {}
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function migrateState(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const base = createInitialState();
+      const s = Object.assign({}, base, raw);
+
       s.playerName = typeof s.playerName === 'string' && s.playerName.trim() ? s.playerName : 'Komutan';
-      s.speed = Math.max(0, num(s.speed, 7));
+      s.dm = num(s.dm, 1500);
+      s.speed = num(s.speed, 7);
       s.warMode = Boolean(s.warMode);
-      s.peaceMode = typeof s.peaceMode === 'boolean' ? s.peaceMode : true;
-      s.dm = Math.max(0, num(s.dm, 1500));
+      s.peaceMode = s.peaceMode === undefined ? true : Boolean(s.peaceMode);
+      s.lastTick = num(s.lastTick, Date.now());
+      s.lastAiJoinDay = num(s.lastAiJoinDay, Math.floor(Date.now() / 86400000));
       s.fleets = Array.isArray(s.fleets) ? s.fleets : [];
       s.debris = (s.debris && typeof s.debris === 'object') ? s.debris : {};
       s.aiFeed = Array.isArray(s.aiFeed) ? s.aiFeed : [];
-      s.messages = Array.isArray(s.messages) ? s.messages : [];
-      s.lastTick = num(s.lastTick, Date.now());
-      s.lastAiJoinDay = num(s.lastAiJoinDay, Math.floor(Date.now() / 86400000));
+      s.messages = Array.isArray(s.messages) && s.messages.length ? s.messages : base.messages;
+
+      // Araştırmaları onar
+      const cleanRes = {};
+      Object.keys(RESEARCHES).forEach(k => { cleanRes[k] = num(s.research && s.research[k], 0); });
+      s.research = cleanRes;
+      if (s.activeResearch && (!RESEARCHES[s.activeResearch.id] || !Number.isFinite(Number(s.activeResearch.remaining)))) {
+        s.activeResearch = null;
+      }
+
+      // Gezegenleri onar
+      if (!Array.isArray(s.planets) || s.planets.length === 0) {
+        s.planets = base.planets;
+      } else {
+        s.planets = s.planets.map((pl, idx) => {
+          const defPl = createPlanet(pl && pl.name ? pl.name : (idx === 0 ? 'Ana Gezegen' : `Koloni ${idx}`), 1, 4 + idx);
+          const merged = Object.assign({}, defPl, pl || {});
+          merged.coords = {
+            g: 1,
+            s: num(pl && pl.coords && pl.coords.s, 1),
+            p: num(pl && pl.coords && pl.coords.p, 4 + idx)
+          };
+          merged.fields = Math.max(120, num(merged.fields, 285));
+          merged.temp = num(merged.temp, 42);
+          merged.res = {
+            m: num(pl && pl.res && pl.res.m, 600),
+            c: num(pl && pl.res && pl.res.c, 400),
+            d: num(pl && pl.res && pl.res.d, 100)
+          };
+
+          const bMap = {};
+          Object.keys(BUILDINGS).forEach(k => { bMap[k] = num(pl && pl.buildings && pl.buildings[k], 0); });
+          merged.buildings = bMap;
+
+          const sMap = {};
+          Object.keys(SHIPS).forEach(k => { sMap[k] = num(pl && pl.ships && pl.ships[k], 0); });
+          merged.ships = sMap;
+
+          const dMap = {};
+          Object.keys(DEFENSES).forEach(k => { dMap[k] = num(pl && pl.defenses && pl.defenses[k], 0); });
+          merged.defenses = dMap;
+
+          let bq = Array.isArray(pl && pl.buildQueue) ? pl.buildQueue : [];
+          if (bq.length === 0 && pl && pl.activeBuild && BUILDINGS[pl.activeBuild.id]) {
+            bq = [pl.activeBuild];
+          }
+          merged.buildQueue = bq.filter(q => q && BUILDINGS[q.id] && Number.isFinite(Number(q.remaining)));
+          merged.shipQueue = Array.isArray(pl && pl.shipQueue) ? pl.shipQueue.filter(q => q && (SHIPS[q.id] || DEFENSES[q.id])) : [];
+          return merged;
+        });
+      }
+      s.activePlanetIdx = Math.min(Math.max(0, num(s.activePlanetIdx, 0)), s.planets.length - 1);
 
       // AI Oyuncularını Onar ve Canlandır
       if (!Array.isArray(s.ais) || s.ais.length === 0) {
@@ -1228,89 +1427,28 @@
         s.ais = s.ais.map((ai, idx) => normalizeAI(ai, idx));
       }
 
+      // İttifak Sistemini Onar / Eksikse Oluştur
+      s.alliances = Array.isArray(s.alliances) ? s.alliances.filter(a => a && a.id && a.tag && a.name) : [];
+      s.alliances.forEach(a => {
+        if (!ALLIANCE_FOCUSES[a.focus]) a.focus = 'mix';
+        a.members = Array.isArray(a.members) ? a.members : [];
+        a.maxMembers = Math.max(5, num(a.maxMembers, 8));
+        a.chat = Array.isArray(a.chat) ? a.chat : [];
+        a.desc = typeof a.desc === 'string' ? a.desc : '';
+      });
+      s.allianceInvites = Array.isArray(s.allianceInvites) ? s.allianceInvites.filter(inv => inv && inv.id && inv.allianceId) : [];
+      s.playerAllianceId = (typeof s.playerAllianceId === 'string' && s.alliances.some(a => a.id === s.playerAllianceId)) ? s.playerAllianceId : null;
+      s.lastAllyTick = num(s.lastAllyTick, Date.now());
+
+      // Geçersiz allianceId referanslarını temizle
+      const validAllyIds = new Set(s.alliances.map(a => a.id));
+      s.ais.forEach(ai => { if (ai.allianceId && !validAllyIds.has(ai.allianceId)) ai.allianceId = null; });
+      if (s.alliances.length === 0 && s.ais.length >= 6) {
+        seedInitialAlliances(s);
+      }
+
       s.version = SAVE_SCHEMA_VERSION;
       return s;
-    }
-
-    function findLegacySave() {
-      const candidates = [];
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (!k || k === SAVE_KEY || k === BACKUP_KEY || k === LEGACY_RAW_KEY) continue;
-          if (k.toLowerCase().includes('ogame')) {
-            const raw = localStorage.getItem(k);
-            if (!raw || raw.length < 20) continue;
-            try {
-              const migrated = migrateState(JSON.parse(raw));
-              if (migrated) {
-                let scoreHint = 0;
-                migrated.planets.forEach(pl => {
-                  scoreHint += Object.values(pl.buildings).reduce((a, b) => a + b, 0) * 100;
-                });
-                candidates.push({ key: k, raw, migrated, scoreHint, lastTick: migrated.lastTick || 0 });
-              }
-            } catch (_) {}
-          }
-        }
-      } catch (_) {}
-      if (!candidates.length) return null;
-      candidates.sort((a, b) => (b.scoreHint - a.scoreHint) || (b.lastTick - a.lastTick));
-      return candidates[0];
-    }
-
-    function openModal(title, bodyHtml, allowClose = true) {
-      document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-body').innerHTML = bodyHtml;
-      document.getElementById('modal-close-btn').style.display = allowClose ? 'inline-flex' : 'none';
-      document.getElementById('recovery-modal').classList.add('open');
-    }
-
-    function closeModal() {
-      document.getElementById('recovery-modal').classList.remove('open');
-    }
-
-    function showRecoveryModal(corruptedRaw) {
-      saveLock = true;
-      const safeRaw = (corruptedRaw || '').replace(/</g, '&lt;');
-      openModal('🛡️ Sıfır-Silme Kurtarma Merkezi', `
-        <div style="font-size:12px;color:#ffcf96;line-height:1.45;">
-          Mevcut kayıt okunurken bir bozulma tespit edildi. <strong>Sıfır-Silme Politikası</strong> gereği eski verinin üzerine yazılmadı.
-          Aşağıdan JSON yedeği yapıştırabilir veya yeni evren başlatabilirsin.
-        </div>
-        <textarea class="json-box" id="recovery-json-input" placeholder="Yedek JSON kodunu buraya yapıştır..."></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-green" onclick="applyRecoveryJson()">📂 JSON'dan Kurtar</button>
-          <button class="btn btn-red" onclick="forceFreshAfterCorrupt()">🆕 Yeni Evren Başlat</button>
-        </div>
-        ${safeRaw ? `<details style="font-size:11px;color:var(--text-dim);"><summary style="cursor:pointer;">Ham bozuk veriyi gör</summary><textarea class="json-box" readonly>${safeRaw}</textarea></details>` : ''}
-      `, false);
-    }
-
-    function applyRecoveryJson() {
-      const val = document.getElementById('recovery-json-input')?.value?.trim();
-      if (!val) { showToast('Lütfen JSON verisi yapıştır!', 'warn'); return; }
-      try {
-        const parsed = migrateState(JSON.parse(val));
-        if (!parsed) throw new Error('Geçersiz şema');
-        state = parsed;
-        saveLock = false;
-        saveGame(true);
-        closeModal();
-        renderAll();
-        showToast('Kayıt başarıyla kurtarıldı!', 'ok');
-      } catch (_) {
-        showToast('Geçersiz JSON formatı!', 'err');
-      }
-    }
-
-    function forceFreshAfterCorrupt() {
-      state = createInitialState();
-      saveLock = false;
-      saveGame(true);
-      closeModal();
-      renderAll();
-      showToast('Yeni evren başlatıldı.', 'ok');
     }
 
     async function loadGame() {
@@ -1450,7 +1588,8 @@
       const cost = getResearchCost(id, targetLevel);
       const speed = Math.max(1, state.speed || 7);
       const lab = planet.buildings.researchLab || 0;
-      const hours = (cost.m + cost.c) / (1000 * (1 + lab) * speed);
+      const bonus = getAllianceBonuses();
+      const hours = (cost.m + cost.c) / (1000 * (1 + lab) * speed * bonus.resMult);
       return Math.max(4, Math.floor(hours * 3600));
     }
 
@@ -1458,7 +1597,8 @@
       const speed = Math.max(1, state.speed || 7);
       const sy = planet.buildings.shipyard || 1;
       const nan = planet.buildings.nanite || 0;
-      const hours = (cost.m + cost.c) / (2500 * (1 + sy) * Math.pow(2, nan) * speed);
+      const bonus = getAllianceBonuses();
+      const hours = (cost.m + cost.c) / (2500 * (1 + sy) * Math.pow(2, nan) * speed * bonus.shipMult);
       return Math.max(2, Math.floor(hours * 3600));
     }
 
@@ -1469,6 +1609,7 @@
     function getPlanetProduction(planet) {
       const sp = state.speed || 0;
       const b = planet.buildings;
+      const bonus = getAllianceBonuses();
       const eSolar = Math.floor(20 * b.solarPlant * Math.pow(1.1, b.solarPlant));
       const eFusion = Math.floor(30 * b.fusionPlant * Math.pow(1.05 + (state.research.energyTech * 0.01), b.fusionPlant));
       const eSat = (planet.ships.solarSat || 0) * Math.max(15, Math.floor((planet.temp + 140) / 6));
@@ -1481,10 +1622,10 @@
 
       const eff = eNeed === 0 ? 1 : Math.min(1, eTotal / eNeed);
 
-      const mPerH = Math.floor((30 + 30 * b.metalMine * Math.pow(1.1, b.metalMine) * eff) * sp);
-      const cPerH = Math.floor((15 + 20 * b.crystalMine * Math.pow(1.1, b.crystalMine) * eff) * sp);
+      const mPerH = Math.floor((30 + 30 * b.metalMine * Math.pow(1.1, b.metalMine) * eff) * sp * bonus.mineMult);
+      const cPerH = Math.floor((15 + 20 * b.crystalMine * Math.pow(1.1, b.crystalMine) * eff) * sp * bonus.mineMult);
       const fusionCons = Math.floor(10 * b.fusionPlant * Math.pow(1.1, b.fusionPlant) * sp);
-      const dRaw = Math.floor((10 * b.deutSynth * Math.pow(1.1, b.deutSynth) * (1.36 - 0.004 * planet.temp) * eff) * sp);
+      const dRaw = Math.floor((10 * b.deutSynth * Math.pow(1.1, b.deutSynth) * (1.36 - 0.004 * planet.temp) * eff) * sp * bonus.mineMult);
       const dPerH = Math.max(0, dRaw - fusionCons);
 
       return {
@@ -1605,18 +1746,273 @@
     }
 
     /* =========================================================================
-       SİMÜLASYON MOTORU (KAYNAKLAR, KUYRUK, CANLI AI GELİŞİMİ, FİLOLAR)
+       DİNAMİK AI İTTİFAKLARI & DAVET SİSTEMİ
        ========================================================================= */
-    function addAiFeed(st, text) {
-      st.aiFeed.unshift({ time: Date.now(), text });
-      if (st.aiFeed.length > 25) st.aiFeed.pop();
+    function getPlayerAlliance() {
+      if (!state || !state.playerAllianceId) return null;
+      return state.alliances.find(a => a.id === state.playerAllianceId) || null;
     }
 
-    function forceSpawn7AI() {
-      spawnAIs(state, 7, false);
-      showToast('+7 yeni AI evrene katıldı!', 'ok');
+    function getAllianceById(id) {
+      if (!state || !id) return null;
+      return state.alliances.find(a => a.id === id) || null;
+    }
+
+    function getAllianceBonuses() {
+      const ally = getPlayerAlliance();
+      if (!ally) return { mineMult: 1, shipMult: 1, resMult: 1, focus: null, ally: null };
+      const f = ALLIANCE_FOCUSES[ally.focus] || ALLIANCE_FOCUSES.mix;
+      return { mineMult: f.mineMult, shipMult: f.shipMult, resMult: f.resMult, focus: f, ally };
+    }
+
+    function getAllianceTotalPoints(ally) {
+      let sum = 0;
+      ally.members.forEach(mId => {
+        if (mId === 'PLAYER') sum += calcPlayerPoints().total;
+        else {
+          const ai = state.ais.find(a => a.id === mId);
+          if (ai) sum += Math.floor(ai.eco + ai.res + ai.mil);
+        }
+      });
+      return sum;
+    }
+
+    function addAllyChat(ally, sender, text) {
+      ally.chat.unshift({ time: Date.now(), sender, text });
+      if (ally.chat.length > 30) ally.chat.pop();
+    }
+
+    function processAllianceDynamics(now, isOffline) {
+      if (now - state.lastAllyTick < 30000) return;
+      state.lastAllyTick = now;
+
+      // 1. Organik AI İttifak Kurulumu (mecburi değil, sadece sosyal AI'lar)
+      const soloAis = state.ais.filter(a => !a.allianceId);
+      const maxAlliances = Math.max(4, Math.floor(state.ais.length / 4));
+      if (state.alliances.length < maxAlliances && Math.random() < 0.25) {
+        const candidate = soloAis.find(a => a.socialTrait >= 0.65 && (a.eco + a.res + a.mil) >= 60);
+        if (candidate) {
+          const usedTags = new Set(state.alliances.map(x => x.tag));
+          const preset = ALLIANCE_PRESETS.find(pr => !usedTags.has(pr.tag)) || {
+            tag: candidate.name.slice(0, 4).toUpperCase(),
+            name: `${candidate.name} Birliği`,
+            focus: ['eco','mil','res','mix'][Math.floor(Math.random() * 4)]
+          };
+          const allyId = 'ally_' + now + '_' + Math.random().toString(36).slice(2, 5);
+          candidate.allianceId = allyId;
+          state.alliances.push({
+            id: allyId,
+            tag: preset.tag,
+            name: preset.name,
+            focus: preset.focus,
+            desc: `${candidate.name} tarafından kurulan yeni galaktik ittifak.`,
+            leaderId: candidate.id,
+            leaderName: candidate.name,
+            members: [candidate.id],
+            maxMembers: 8,
+            createdAt: now,
+            chat: [{ time: now, sender: candidate.name, text: `[${preset.tag}] ${preset.name} kuruldu!` }]
+          });
+          addAiFeed(state, `🤝 ${candidate.name}, [${preset.tag}] ${preset.name} ittifakını kurdu!`);
+        }
+      }
+
+      // 2. Bağımsız Sosyal AI'ların Organik Katılımı (%35-45 bağımsız kalır)
+      const ratioInAlly = state.ais.filter(a => a.allianceId).length / Math.max(1, state.ais.length);
+      if (ratioInAlly < 0.60 && state.alliances.length > 0 && Math.random() < 0.45) {
+        const joiner = soloAis.find(a => a.socialTrait >= 0.50);
+        const openAllys = state.alliances.filter(a => a.members.length < a.maxMembers && a.leaderId !== 'PLAYER');
+        if (joiner && openAllys.length > 0) {
+          const targetAlly = openAllys[Math.floor(Math.random() * openAllys.length)];
+          joiner.allianceId = targetAlly.id;
+          targetAlly.members.push(joiner.id);
+          addAllyChat(targetAlly, 'Sistem', `${joiner.name} (${joiner.profile}) ittifaka katıldı.`);
+          addAiFeed(state, `🤝 ${joiner.name}, [${targetAlly.tag}] ittifakına katıldı.`);
+        }
+      }
+
+      // 3. İttifak İçi Organik AI Sohbeti
+      const pAlly = getPlayerAlliance();
+      if (pAlly && Math.random() < 0.35) {
+        const aiMembers = pAlly.members.filter(id => id !== 'PLAYER').map(id => state.ais.find(a => a.id === id)).filter(Boolean);
+        if (aiMembers.length > 0) {
+          const speaker = aiMembers[Math.floor(Math.random() * aiMembers.length)];
+          const line = AI_CHAT_LINES[Math.floor(Math.random() * AI_CHAT_LINES.length)];
+          addAllyChat(pAlly, speaker.name, line);
+        }
+      }
+
+      // 4. Oyuncu İttifakta Değilse AI Liderlerden Davet Gelmesi
+      if (!state.playerAllianceId && state.allianceInvites.length < 3 && state.alliances.length > 0 && Math.random() < 0.38) {
+        const alreadyInvitedIds = new Set(state.allianceInvites.map(i => i.allianceId));
+        const eligible = state.alliances.filter(a => a.members.length < a.maxMembers && !alreadyInvitedIds.has(a.id));
+        if (eligible.length > 0) {
+          const ally = eligible[Math.floor(Math.random() * eligible.length)];
+          const f = ALLIANCE_FOCUSES[ally.focus] || ALLIANCE_FOCUSES.mix;
+          const invMsg = `Selam Komutan ${state.playerName}! [${ally.tag}] ${ally.name} olarak gelişimini yakından takip ediyoruz. ${f.bonusText} avantajıyla aramıza katılmak ister misin?`;
+          state.allianceInvites.unshift({
+            id: 'inv_' + now + '_' + Math.random().toString(36).slice(2, 5),
+            allianceId: ally.id,
+            tag: ally.tag,
+            name: ally.name,
+            leaderName: ally.leaderName,
+            focus: ally.focus,
+            message: invMsg,
+            time: now
+          });
+          addMessage(`🤝 İttifak Daveti: [${ally.tag}] ${ally.name}`, invMsg + ' (İttifak sekmesinden kabul edebilir veya reddedebilirsin.)');
+          if (!isOffline) showToast(`🤝 [${ally.tag}] ${ally.name} sana ittifak daveti gönderdi!`, 'warn');
+        }
+      }
+    }
+
+    function acceptAllianceInvite(inviteId) {
+      const idx = state.allianceInvites.findIndex(i => i.id === inviteId);
+      if (idx < 0) return;
+      const inv = state.allianceInvites[idx];
+      const ally = getAllianceById(inv.allianceId);
+      if (!ally) {
+        state.allianceInvites.splice(idx, 1);
+        showToast('Bu ittifak artık mevcut değil.', 'warn');
+        renderAll();
+        return;
+      }
+      if (ally.members.length >= ally.maxMembers) {
+        state.allianceInvites.splice(idx, 1);
+        showToast('İttifak kapasitesi dolmuş.', 'warn');
+        renderAll();
+        return;
+      }
+      state.playerAllianceId = ally.id;
+      if (!ally.members.includes('PLAYER')) ally.members.push('PLAYER');
+      state.allianceInvites = [];
+      addAllyChat(ally, 'Sistem', `Komutan ${state.playerName} ittifaka katıldı!`);
+      showToast(`🤝 [${ally.tag}] ${ally.name} ittifakına katıldın!`, 'ok');
       saveGame(true);
       renderAll();
+    }
+
+    function declineAllianceInvite(inviteId) {
+      state.allianceInvites = state.allianceInvites.filter(i => i.id !== inviteId);
+      showToast('İttifak daveti reddedildi.', 'info');
+      saveGame(true);
+      renderAll();
+    }
+
+    function createPlayerAlliance() {
+      const name = (document.getElementById('new-ally-name')?.value || '').trim();
+      const tag = (document.getElementById('new-ally-tag')?.value || '').trim().toUpperCase().replace(/[^A-Z0-9ĞÜŞİÖÇ]/g, '');
+      const focus = document.getElementById('new-ally-focus')?.value || 'mix';
+      const desc = (document.getElementById('new-ally-desc')?.value || '').trim();
+
+      if (name.length < 3) { showToast('İttifak adı en az 3 karakter olmalı!', 'warn'); return; }
+      if (tag.length < 2 || tag.length > 5) { showToast('Etiket (TAG) 2-5 karakter olmalı!', 'warn'); return; }
+      if (state.alliances.some(a => a.tag === tag)) { showToast('Bu TAG zaten kullanılıyor!', 'err'); return; }
+
+      const allyId = 'ally_p_' + Date.now();
+      state.alliances.unshift({
+        id: allyId,
+        tag,
+        name,
+        focus: ALLIANCE_FOCUSES[focus] ? focus : 'mix',
+        desc: desc || `${state.playerName} liderliğinde kurulan imparatorluk ittifakı.`,
+        leaderId: 'PLAYER',
+        leaderName: state.playerName,
+        members: ['PLAYER'],
+        maxMembers: 10,
+        createdAt: Date.now(),
+        chat: [{ time: Date.now(), sender: state.playerName, text: `[${tag}] ${name} kuruldu! Evrene hayırlı olsun.` }]
+      });
+      state.playerAllianceId = allyId;
+      state.allianceInvites = [];
+      addAiFeed(state, `🤝 Komutan ${state.playerName}, [${tag}] ${name} ittifakını kurdu!`);
+      showToast(`🤝 [${tag}] ${name} başarıyla kuruldu!`, 'ok');
+      saveGame(true);
+      renderAll();
+    }
+
+    function applyToAlliance(allianceId) {
+      if (state.playerAllianceId) { showToast('Zaten bir ittifaktasın!', 'warn'); return; }
+      const ally = getAllianceById(allianceId);
+      if (!ally) return;
+      if (ally.members.length >= ally.maxMembers) { showToast('İttifak kapasitesi dolu!', 'warn'); return; }
+      state.playerAllianceId = ally.id;
+      ally.members.push('PLAYER');
+      state.allianceInvites = [];
+      addAllyChat(ally, 'Sistem', `Komutan ${state.playerName} başvurusu onaylandı ve ittifaka katıldı!`);
+      showToast(`🤝 [${ally.tag}] ${ally.name} başvurunu kabul etti!`, 'ok');
+      saveGame(true);
+      renderAll();
+    }
+
+    function inviteAiToAlliance(aiId) {
+      const ally = getPlayerAlliance();
+      if (!ally || ally.leaderId !== 'PLAYER') { showToast('Sadece ittifak lideri davet gönderebilir!', 'warn'); return; }
+      if (ally.members.length >= ally.maxMembers) { showToast('İttifak kapasitesi dolu!', 'warn'); return; }
+      const ai = state.ais.find(a => a.id === aiId);
+      if (!ai || ai.allianceId) { showToast('Bu AI artık bağımsız değil.', 'warn'); return; }
+
+      const pPts = calcPlayerPoints().total;
+      const aiPts = Math.floor(ai.eco + ai.res + ai.mil);
+      let chance = ai.socialTrait;
+      if (pPts >= aiPts * 0.5) chance += 0.18;
+      if (Math.random() < chance) {
+        ai.allianceId = ally.id;
+        ally.members.push(ai.id);
+        addAllyChat(ally, ai.name, `Davetin için teşekkürler Komutan ${state.playerName}, birlikte güçleneceğiz!`);
+        addMessage(`✅ Davet Kabul Edildi: ${ai.name}`, `${ai.name} (${ai.profile}) [${ally.tag}] ittifakına katıldı.`);
+        showToast(`✅ ${ai.name} davetini kabul etti!`, 'ok');
+      } else {
+        const reason = ai.socialTrait < 0.35 ? 'bağımsız (solo) oynamayı tercih ettiğini' : 'şimdilik kendi rotasında ilerlemek istediğini';
+        addMessage(`❌ Davet Reddedildi: ${ai.name}`, `${ai.name} (${ai.profile}), ${reason} belirterek daveti nazikçe reddetti.`);
+        showToast(`❌ ${ai.name} daveti reddetti (Mesajlara bak).`, 'warn');
+      }
+      saveGame(true);
+      renderAll();
+    }
+
+    function leaveAlliance() {
+      const ally = getPlayerAlliance();
+      if (!ally) return;
+      ally.members = ally.members.filter(m => m !== 'PLAYER');
+      state.playerAllianceId = null;
+
+      if (ally.leaderId === 'PLAYER') {
+        if (ally.members.length === 0) {
+          state.alliances = state.alliances.filter(a => a.id !== ally.id);
+          showToast(`[${ally.tag}] üye kalmadığı için dağıldı.`, 'warn');
+        } else {
+          // Liderliği en yüksek puanlı AI üyeye devret
+          let bestAi = null, bestPts = -1;
+          ally.members.forEach(mId => {
+            const ai = state.ais.find(a => a.id === mId);
+            if (ai && (ai.eco + ai.res + ai.mil) > bestPts) { bestPts = ai.eco + ai.res + ai.mil; bestAi = ai; }
+          });
+          if (bestAi) {
+            ally.leaderId = bestAi.id;
+            ally.leaderName = bestAi.name;
+            addAllyChat(ally, 'Sistem', `${state.playerName} ayrıldı. Yeni lider: ${bestAi.name}.`);
+          }
+          showToast(`[${ally.tag}] ittifakından ayrıldın.`, 'info');
+        }
+      } else {
+        addAllyChat(ally, 'Sistem', `${state.playerName} ittifaktan ayrıldı.`);
+        showToast(`[${ally.tag}] ittifakından ayrıldın.`, 'info');
+      }
+      saveGame(true);
+      renderAll();
+    }
+
+    function postAllianceChat() {
+      const ally = getPlayerAlliance();
+      if (!ally) return;
+      const inp = document.getElementById('ally-chat-input');
+      const txt = (inp?.value || '').trim();
+      if (!txt) return;
+      addAllyChat(ally, state.playerName, txt);
+      inp.value = '';
+      saveGame(false);
+      renderMainContent();
     }
 
     function simulateSeconds(dt, isOffline = false) {
@@ -1699,6 +2095,9 @@
         state.lastAiJoinDay = today;
       }
 
+      // 3.5 Dinamik İttifak Olayları
+      processAllianceDynamics(now, isOffline);
+
       // 4. Filolar
       for (let i = state.fleets.length - 1; i >= 0; i--) {
         const fl = state.fleets[i];
@@ -1774,6 +2173,11 @@
       } else if (fl.type === 'saldırı') {
         if (!ai) {
           addMessage(`⚔️ Saldırı Raporu [${coordKey}]`, 'Hedefte düşman bulunamadı, filo geri dönüyor.');
+          fl.returning = true;
+          return;
+        }
+        if (state.playerAllianceId && ai.allianceId === state.playerAllianceId) {
+          addMessage(`🤝 Saldırmazlık Koruması [${coordKey}]`, `${ai.name} aynı ittifakta olduğun bir müttefik! Filo saldırmadan geri dönüyor.`);
           fl.returning = true;
           return;
         }
@@ -1913,6 +2317,7 @@
       { id:'defense',    label:'Savunma',       icon:'🛡️' },
       { id:'fleet',      label:'Filo',          icon:'🛸' },
       { id:'galaxy',     label:'Galaksi',       icon:'🌌' },
+      { id:'alliance',   label:'İttifak',       icon:'🤝' },
       { id:'stats',      label:'İstatistikler', icon:'🏆' },
       { id:'messages',   label:'Mesajlar',      icon:'✉️' },
       { id:'settings',   label:'Evren Ayarları',icon:'⚙️', gold:true }
@@ -1992,12 +2397,14 @@
 
     function renderSidebars() {
       const unread = state.messages.filter(m => !m.read).length;
+      const invCount = state.allianceInvites.length;
       const p = getCurPlanet();
       const qLen = p.buildQueue.length;
 
       const htmlBtns = MENU_ITEMS.map(item => {
         let badge = '';
         if (item.id === 'messages' && unread > 0) badge = `<span class="nav-badge">${unread}</span>`;
+        if (item.id === 'alliance' && invCount > 0) badge = `<span class="nav-badge green">${invCount}</span>`;
         if ((item.id === 'resources' || item.id === 'facilities') && qLen > 0) {
           const catCount = p.buildQueue.filter(q => BUILDINGS[q.id] && BUILDINGS[q.id].cat === item.id).length;
           if (catCount > 0) badge = `<span class="nav-badge blue">${catCount}</span>`;
@@ -2009,6 +2416,12 @@
 
       document.getElementById('sidebar-left').innerHTML = htmlBtns;
       document.getElementById('drawer-nav-grid').innerHTML = htmlBtns;
+
+      const mobMore = document.getElementById('mob-more-btn');
+      if (mobMore) {
+        const totalBadge = invCount + unread;
+        mobMore.innerHTML = `<span class="ico">☰</span>Daha Fazla${totalBadge > 0 ? `<span class="mob-badge">${totalBadge}</span>` : ''}`;
+      }
 
       document.querySelectorAll('.mob-btn[data-tab]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
@@ -2107,6 +2520,7 @@
         else if (activeTab === 'defense') el.innerHTML = viewShipyard('def', '🛡️ SAVUNMA');
         else if (activeTab === 'fleet') el.innerHTML = viewFleet();
         else if (activeTab === 'galaxy') el.innerHTML = viewGalaxy();
+        else if (activeTab === 'alliance') el.innerHTML = viewAlliance();
         else if (activeTab === 'stats') el.innerHTML = viewStats();
         else if (activeTab === 'trader') el.innerHTML = viewTrader();
         else if (activeTab === 'messages') el.innerHTML = viewMessages();
@@ -2166,6 +2580,11 @@
       }
 
       const topAi = [...state.ais].sort((a, b) => (b.eco + b.res + b.mil) - (a.eco + a.res + a.mil))[0];
+      const bonus = getAllianceBonuses();
+      const allyBadgeHtml = bonus.ally
+        ? `<div style="margin-top:4px;"><span class="ally-tag mine">[${bonus.ally.tag}] ${bonus.ally.name}</span> <span style="font-size:11px;color:#58e394;">${bonus.focus.bonusText}</span></div>`
+        : `<div style="margin-top:4px;font-size:11px;color:var(--text-dim);">Bağımsız Komutan ${state.allianceInvites.length > 0 ? `· <strong style="color:var(--accent-gold);cursor:pointer;" onclick="switchTab('alliance')">🤝 ${state.allianceInvites.length} İttifak Daveti!</strong>` : ''}</div>`;
+
       const feedHtml = state.aiFeed.slice(0, 4).map(f =>
         `<div style="font-size:11.5px;color:#c5d8ee;padding:3px 0;border-bottom:1px solid rgba(55,83,122,0.25);">${f.text}</div>`
       ).join('') || '<div style="color:var(--text-dim);font-size:12px;">Evren sakin.</div>';
@@ -2177,6 +2596,7 @@
             <div>
               <div class="planet-hero-name">${p.name}</div>
               <div style="font-size:12px;color:#9ecbff;">Koordinat: [${p.coords.g}:${p.coords.s}:${p.coords.p}] · Komutan ${state.playerName}</div>
+              ${allyBadgeHtml}
             </div>
             <button class="btn btn-sm btn-gold" onclick="switchTab('stats')">🏆 Puan: ${fmt(pts.total)}</button>
           </div>
@@ -2477,29 +2897,31 @@
         let ownerHtml = '<span style="color:var(--text-dim);">— Boş Uzay —</span>';
         let actions = `<button class="btn btn-sm" onclick="quickGalaxyAction('koloni',${galaxyViewSys},${pos})">🌍 Koloni</button>`;
         if (myP) {
-          ownerHtml = `<strong style="color:#58e394;">🪐 ${myP.name} (Sen)</strong>`;
+          const myAlly = getPlayerAlliance();
+          ownerHtml = `${myAlly ? `<span class="ally-tag mine">[${myAlly.tag}]</span>` : ''}<strong style="color:#58e394;">🪐 ${myP.name} (Sen)</strong>`;
           actions = '<span style="color:var(--text-dim);font-size:11px;">Senin Gezegenin</span>';
         } else if (ai) {
           const aiTotal = Math.floor(ai.eco + ai.res + ai.mil);
-          ownerHtml = `<strong>${ai.name}</strong> <span style="font-size:10.5px;color:var(--accent-gold);">[${ai.profile}]</span> <span style="font-size:11px;color:var(--accent-cyan);">(${fmt(aiTotal)} puan)</span>`;
+          const aiAlly = getAllianceById(ai.allianceId);
+          const isMine = aiAlly && aiAlly.id === state.playerAllianceId;
+          ownerHtml = `${aiAlly ? `<span class="ally-tag ${isMine ? 'mine' : ''}">[${aiAlly.tag}]</span>` : ''}<strong>${ai.name}</strong> <span style="font-size:10.5px;color:var(--accent-gold);">[${ai.profile}]</span> <span style="font-size:11px;color:var(--accent-cyan);">(${fmt(aiTotal)} puan)</span>`;
           actions = `
             <button class="btn btn-sm" onclick="quickGalaxyAction('casusluk',${galaxyViewSys},${pos})">👁️</button>
-            <button class="btn btn-sm btn-red" onclick="switchTab('fleet')">⚔️</button>
+            ${isMine ? '<span style="font-size:10.5px;color:#58e394;font-weight:700;">🤝 Müttefik</span>' : `<button class="btn btn-sm btn-red" onclick="switchTab('fleet')">⚔️</button>`}
           `;
         }
-        rows += `<tr>
-          <td><strong>1:${galaxyViewSys}:${pos}</strong></td>
-          <td>${ownerHtml}</td>
-          <td>${hasDeb ? `<span style="color:var(--accent-orange);">♻️ ${fmt(deb.m)}M / ${fmt(deb.c)}K</span> <button class="btn btn-sm" onclick="quickGalaxyAction('harabe',${galaxyViewSys},${pos})">Topla</button>` : '-'}</td>
-          <td>${actions}</td>
-        </tr>`;
+        const debHtml = hasDeb
+          ? `<span style="color:var(--accent-gold);font-size:11px;">♻️ ${fmt(deb.m)}M / ${fmt(deb.c)}K</span> <button class="btn btn-sm" onclick="quickGalaxyAction('harabe',${galaxyViewSys},${pos})">Topla</button>`
+          : '<span style="color:var(--text-dim);">—</span>';
+        rows += `<tr><td>[1:${galaxyViewSys}:${pos}]</td><td>${ownerHtml}</td><td>${debHtml}</td><td>${actions}</td></tr>`;
       }
+
       return `<div class="panel">
         <div class="panel-header">
-          <div class="panel-title">🌌 GALAKSİ 1 · SİSTEM ${galaxyViewSys}</div>
+          <div class="panel-title">🌌 GALAKSİ — SİSTEM 1:${galaxyViewSys}</div>
           <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn btn-sm" onclick="galaxyViewSys=Math.max(1,galaxyViewSys-1);renderMainContent()">◀</button>
-            <span style="font-weight:700;">Sistem ${galaxyViewSys} / 15</span>
+            <input type="number" value="${galaxyViewSys}" min="1" max="15" style="width:56px;text-align:center;" onchange="galaxyViewSys=Math.max(1,Math.min(15,parseInt(this.value)||1));renderMainContent()">
             <button class="btn btn-sm" onclick="galaxyViewSys=Math.min(15,galaxyViewSys+1);renderMainContent()">▶</button>
           </div>
         </div>
@@ -2509,14 +2931,203 @@
       </div>`;
     }
 
+    function viewAlliance() {
+      const myAlly = getPlayerAlliance();
+
+      if (!myAlly) {
+        const invitesHtml = state.allianceInvites.length > 0
+          ? state.allianceInvites.map(inv => {
+              const ally = getAllianceById(inv.allianceId);
+              const f = ALLIANCE_FOCUSES[inv.focus] || ALLIANCE_FOCUSES.mix;
+              const pts = ally ? getAllianceTotalPoints(ally) : 0;
+              const memCount = ally ? ally.members.length : 1;
+              return `<div class="invite-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                  <div><span class="ally-tag">[${inv.tag}]</span> <strong>${inv.name}</strong> <span style="font-size:11px;color:var(--accent-gold);">(${f.icon} ${f.name} · ${f.bonusText})</span></div>
+                  <span style="font-size:11px;color:var(--text-dim);">Lider: ${inv.leaderName} · ${memCount} Üye · ${fmt(pts)} Puan</span>
+                </div>
+                <div style="font-size:12px;color:#dbe7f5;">"${inv.message}"</div>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-sm btn-green" onclick="acceptAllianceInvite('${inv.id}')">✅ Kabul Et</button>
+                  <button class="btn btn-sm btn-red" onclick="declineAllianceInvite('${inv.id}')">✕ Reddet</button>
+                </div>
+              </div>`;
+            }).join('')
+          : `<div style="font-size:12px;color:var(--text-dim);">Şu an bekleyen bir ittifak davetin yok. Geliştikçe evrendeki AI ittifak liderleri sana davet gönderebilir.</div>`;
+
+        const allyRows = state.alliances.map(a => {
+          const f = ALLIANCE_FOCUSES[a.focus] || ALLIANCE_FOCUSES.mix;
+          const pts = getAllianceTotalPoints(a);
+          const full = a.members.length >= a.maxMembers;
+          return `<tr>
+            <td><span class="ally-tag">[${a.tag}]</span> <strong>${a.name}</strong></td>
+            <td>${f.icon} ${f.bonusText}</td>
+            <td>${a.leaderName}</td>
+            <td>${a.members.length}/${a.maxMembers}</td>
+            <td><strong>${fmt(pts)}</strong></td>
+            <td><button class="btn btn-sm btn-green" ${full ? 'disabled' : ''} onclick="applyToAlliance('${a.id}')">${full ? 'Dolu' : 'Başvur'}</button></td>
+          </tr>`;
+        }).join('') || '<tr><td colspan="6" style="color:var(--text-dim);">Henüz kurulmuş ittifak yok.</td></tr>';
+
+        return `
+          <div class="panel" style="margin-bottom:10px;">
+            <div class="panel-header"><div class="panel-title">📩 GELEN İTTİFAK DAVETLERİ (${state.allianceInvites.length})</div></div>
+            <div class="panel-body" style="display:flex;flex-direction:column;gap:8px;">${invitesHtml}</div>
+          </div>
+
+          <div class="panel" style="margin-bottom:10px;">
+            <div class="panel-header"><div class="panel-title">🏗️ KENDİ İTTİFAKIN KUR</div></div>
+            <div class="panel-body" style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input type="text" id="new-ally-name" placeholder="İttifak Adı (ör. Anadolu Filosu)" style="flex:2;min-width:180px;">
+                <input type="text" id="new-ally-tag" placeholder="TAG (2-5 harf)" maxlength="5" style="width:120px;text-transform:uppercase;">
+                <select id="new-ally-focus" style="flex:1;min-width:170px;">
+                  ${Object.values(ALLIANCE_FOCUSES).map(f => `<option value="${f.id}">${f.icon} ${f.name} (${f.bonusText})</option>`).join('')}
+                </select>
+              </div>
+              <input type="text" id="new-ally-desc" placeholder="İttifak açıklaması (isteğe bağlı)...">
+              <button class="btn btn-gold" style="width:fit-content;" onclick="createPlayerAlliance()">🤝 İttifakı Kur</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">🌌 EVRENDEKİ İTTİFAKLAR (${state.alliances.length})</div></div>
+            <div class="panel-body">
+              <div class="table-wrap"><table><thead><tr><th>İttifak</th><th>Pasif Bonus</th><th>Lider</th><th>Üye</th><th>Toplam Puan</th><th>İşlem</th></tr></thead><tbody>${allyRows}</tbody></table></div>
+            </div>
+          </div>
+        `;
+      }
+
+      // OYUNCU BİR İTTİFAKTA İSE
+      const f = ALLIANCE_FOCUSES[myAlly.focus] || ALLIANCE_FOCUSES.mix;
+      const totalPts = getAllianceTotalPoints(myAlly);
+      const sortedAllies = [...state.alliances].sort((a, b) => getAllianceTotalPoints(b) - getAllianceTotalPoints(a));
+      const allyRank = sortedAllies.findIndex(a => a.id === myAlly.id) + 1;
+
+      const memberRows = myAlly.members.map(mId => {
+        if (mId === 'PLAYER') {
+          const pPts = calcPlayerPoints().total;
+          return `<tr class="is-player"><td>${state.playerName} (SEN) ${myAlly.leaderId === 'PLAYER' ? '👑' : ''}</td><td>İmparator</td><td><strong>${fmt(pPts)}</strong></td></tr>`;
+        }
+        const ai = state.ais.find(a => a.id === mId);
+        if (!ai) return '';
+        return `<tr><td>${ai.name} ${myAlly.leaderId === ai.id ? '👑' : ''}</td><td><span style="color:var(--accent-gold);">${ai.profile}</span></td><td><strong>${fmt(ai.eco + ai.res + ai.mil)}</strong></td></tr>`;
+      }).join('');
+
+      const chatHtml = myAlly.chat.map(c =>
+        `<div class="ally-chat-msg"><strong style="color:var(--accent-cyan);">${c.sender}:</strong> ${c.text} <span style="font-size:10px;color:var(--text-dim);float:right;">${new Date(c.time).toLocaleTimeString('tr-TR')}</span></div>`
+      ).join('') || '<div style="color:var(--text-dim);">Henüz mesaj yok.</div>';
+
+      let inviteAiPanel = '';
+      if (myAlly.leaderId === 'PLAYER') {
+        const soloAis = state.ais.filter(a => !a.allianceId).slice(0, 12);
+        const soloRows = soloAis.map(a => `
+          <tr>
+            <td><strong>${a.name}</strong></td>
+            <td><span style="color:var(--accent-gold);">${a.profile}</span></td>
+            <td>${fmt(a.eco + a.res + a.mil)}</td>
+            <td><button class="btn btn-sm btn-green" onclick="inviteAiToAlliance('${a.id}')">📩 Davet Et</button></td>
+          </tr>
+        `).join('') || '<tr><td colspan="4" style="color:var(--text-dim);">Bağımsız AI kalmadı.</td></tr>';
+
+        inviteAiPanel = `
+          <div class="panel" style="margin-top:10px;">
+            <div class="panel-header"><div class="panel-title">📩 BAĞIMSIZ AI DAVET ET (Lider Yetkisi)</div></div>
+            <div class="panel-body">
+              <div style="font-size:11.5px;color:var(--text-dim);margin-bottom:8px;">AI'lar kendi sosyallik eğilimine ve profiline göre daveti kabul veya reddeder (zorunlu değildir).</div>
+              <div class="table-wrap"><table><thead><tr><th>AI Oyuncu</th><th>Profil</th><th>Puan</th><th>Eylem</th></tr></thead><tbody>${soloRows}</tbody></table></div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="panel" style="margin-bottom:10px;">
+          <div class="panel-header">
+            <div class="panel-title"><span class="ally-tag mine">[${myAlly.tag}]</span> ${myAlly.name}</div>
+            <button class="btn btn-sm btn-red" onclick="leaveAlliance()">🚪 İttifaktan Ayrıl</button>
+          </div>
+          <div class="panel-body" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:12px;color:#dbe7f5;">${myAlly.desc}</div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;">
+              <span>Lider: <strong>${myAlly.leaderName}</strong></span>
+              <span>Odak: <strong style="color:#58e394;">${f.icon} ${f.name} (${f.bonusText})</strong></span>
+              <span>Üye: <strong>${myAlly.members.length}/${myAlly.maxMembers}</strong></span>
+              <span>Toplam Puan: <strong style="color:var(--accent-gold);">${fmt(totalPts)} (#${allyRank})</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="overview-grid-2">
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">👥 ÜYELER (${myAlly.members.length})</div></div>
+            <div class="panel-body">
+              <div class="table-wrap"><table><thead><tr><th>Oyuncu</th><th>Profil</th><th>Puan</th></tr></thead><tbody>${memberRows}</tbody></table></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">💬 İTTİFAK SOHBETİ & GÜNLÜK</div></div>
+            <div class="panel-body" style="display:flex;flex-direction:column;gap:8px;">
+              <div class="ally-chat-box">${chatHtml}</div>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="ally-chat-input" placeholder="İttifaka mesaj yaz..." style="flex:1;" onkeydown="if(event.key==='Enter')postAllianceChat()">
+                <button class="btn btn-sm btn-gold" onclick="postAllianceChat()">Gönder</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        ${inviteAiPanel}
+      `;
+    }
+
     function viewStats() {
+      if (statsCat === 'alliances') {
+        const allyList = state.alliances.map(a => {
+          const tot = getAllianceTotalPoints(a);
+          const avg = Math.floor(tot / Math.max(1, a.members.length));
+          const f = ALLIANCE_FOCUSES[a.focus] || ALLIANCE_FOCUSES.mix;
+          return { id: a.id, tag: a.tag, name: a.name, focus: f.icon + ' ' + f.name, count: a.members.length, tot, avg };
+        }).sort((a, b) => b.tot - a.tot);
+
+        const rows = allyList.map((a, i) => `
+          <tr class="${a.id === state.playerAllianceId ? 'is-player' : ''}">
+            <td>#${i + 1}</td>
+            <td><span class="ally-tag ${a.id === state.playerAllianceId ? 'mine' : ''}">[${a.tag}]</span> <strong>${a.name}</strong></td>
+            <td>${a.focus}</td>
+            <td>${a.count}</td>
+            <td><strong>${fmt(a.tot)}</strong></td>
+            <td>${fmt(a.avg)}</td>
+          </tr>
+        `).join('') || '<tr><td colspan="6" style="color:var(--text-dim);">Henüz ittifak yok.</td></tr>';
+
+        return `<div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">🏆 İTTİFAK SIRALAMASI (${allyList.length})</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="btn btn-sm" onclick="statsCat='total';renderMainContent()">Toplam</button>
+              <button class="btn btn-sm" onclick="statsCat='eco';renderMainContent()">Ekonomi</button>
+              <button class="btn btn-sm" onclick="statsCat='res';renderMainContent()">Araştırma</button>
+              <button class="btn btn-sm" onclick="statsCat='mil';renderMainContent()">Askeri</button>
+              <button class="btn btn-sm btn-gold" onclick="statsCat='alliances';renderMainContent()">🤝 İttifaklar</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="table-wrap"><table><thead><tr><th>Sıra</th><th>İttifak</th><th>Odak</th><th>Üye</th><th>Toplam Puan</th><th>Ort. Puan</th></tr></thead><tbody>${rows}</tbody></table></div>
+          </div>
+        </div>`;
+      }
+
       const pPts = calcPlayerPoints();
+      const myAlly = getPlayerAlliance();
       const list = [
-        { name: state.playerName + ' (SEN)', profile: 'İmparator', isPlayer: true, eco: pPts.eco, res: pPts.res, mil: pPts.mil, total: pPts.total }
+        { name: state.playerName + ' (SEN)', tag: myAlly ? myAlly.tag : '', isMine: !!myAlly, profile: 'İmparator', isPlayer: true, eco: pPts.eco, res: pPts.res, mil: pPts.mil, total: pPts.total }
       ];
       state.ais.forEach(ai => {
         const e = Math.floor(ai.eco), r = Math.floor(ai.res), m = Math.floor(ai.mil);
-        list.push({ name: ai.name, profile: ai.profile, isPlayer: false, eco: e, res: r, mil: m, total: e + r + m });
+        const aiAlly = getAllianceById(ai.allianceId);
+        list.push({ name: ai.name, tag: aiAlly ? aiAlly.tag : '', isMine: !!(aiAlly && aiAlly.id === state.playerAllianceId), profile: ai.profile, isPlayer: false, eco: e, res: r, mil: m, total: e + r + m });
       });
 
       list.sort((a, b) => b[statsCat] - a[statsCat]);
@@ -2524,7 +3135,7 @@
 
       const filtered = list.filter(x =>
         (statsProfile === 'ALL' || x.profile === statsProfile || x.isPlayer) &&
-        (!statsSearch || x.name.toLowerCase().includes(statsSearch.toLowerCase()))
+        (!statsSearch || x.name.toLowerCase().includes(statsSearch.toLowerCase()) || (x.tag && x.tag.toLowerCase().includes(statsSearch.toLowerCase())))
       );
 
       const perPage = 15;
@@ -2535,7 +3146,7 @@
       const rows = slice.map(x => `
         <tr class="${x.isPlayer ? 'is-player' : ''}">
           <td>#${x.rank}</td>
-          <td>${x.name}</td>
+          <td>${x.tag ? `<span class="ally-tag ${x.isMine ? 'mine' : ''}">[${x.tag}]</span>` : ''}${x.name}</td>
           <td><span style="font-size:11px;color:var(--accent-gold);">${x.profile}</span></td>
           <td><strong>${fmt(x[statsCat])}</strong></td>
         </tr>
@@ -2549,11 +3160,12 @@
             <button class="btn btn-sm ${statsCat==='eco'?'btn-gold':''}" onclick="statsCat='eco';renderMainContent()">Ekonomi</button>
             <button class="btn btn-sm ${statsCat==='res'?'btn-gold':''}" onclick="statsCat='res';renderMainContent()">Araştırma</button>
             <button class="btn btn-sm ${statsCat==='mil'?'btn-gold':''}" onclick="statsCat='mil';renderMainContent()">Askeri</button>
+            <button class="btn btn-sm" onclick="statsCat='alliances';renderMainContent()">🤝 İttifaklar</button>
           </div>
         </div>
         <div class="panel-body">
           <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-            <input type="text" id="stats-search-input" placeholder="Oyuncu ara..." value="${statsSearch}" oninput="statsSearch=this.value;statsPage=1;renderMainContent()">
+            <input type="text" id="stats-search-input" placeholder="Oyuncu veya [TAG] ara..." value="${statsSearch}" oninput="statsSearch=this.value;statsPage=1;renderMainContent()">
             <select onchange="statsProfile=this.value;statsPage=1;renderMainContent()">
               <option value="ALL">Tüm Profiller</option>
               ${AI_PROFILES.map(pr => `<option value="${pr.key}" ${statsProfile===pr.key?'selected':''}>${pr.key}</option>`).join('')}
@@ -2811,8 +3423,8 @@
           renderSidebars();
 
           // Canlı güncellenen sekmeler (arama kutusuna yazarken odağı bozmamak için kontrol)
-          const isTyping = document.activeElement && document.activeElement.id === 'stats-search-input';
-          if (['overview', 'resources', 'facilities', 'research', 'galaxy'].includes(activeTab) || (activeTab === 'stats' && !isTyping)) {
+          const isTyping = document.activeElement && (document.activeElement.id === 'stats-search-input' || document.activeElement.id === 'ally-chat-input' || document.activeElement.id === 'new-ally-name' || document.activeElement.id === 'new-ally-tag' || document.activeElement.id === 'new-ally-desc');
+          if (['overview', 'resources', 'facilities', 'research', 'galaxy'].includes(activeTab) || ((activeTab === 'stats' || activeTab === 'alliance') && !isTyping)) {
             renderMainContent();
           }
         } catch (err) {
