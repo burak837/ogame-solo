@@ -823,6 +823,59 @@
     .toast.warn { border-color: var(--accent-gold); border-left-color: var(--accent-gold); }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 
+    /* KURTARMA VE JSON MODALI */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 14, 0.82);
+      backdrop-filter: blur(4px);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(180deg, #132033 0%, #0a111c 100%);
+      border: 1px solid var(--accent-blue);
+      border-radius: 10px;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.75);
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 11px 14px;
+      background: linear-gradient(180deg, #1d314d 0%, #122036 100%);
+      border-bottom: 1px solid var(--border-steel);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .modal-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    textarea.json-box {
+      width: 100%;
+      min-height: 120px;
+      background: #060b14;
+      border: 1px solid var(--border-steel);
+      border-radius: 6px;
+      color: #9ecbff;
+      font-family: monospace;
+      font-size: 11px;
+      padding: 8px;
+      resize: vertical;
+    }
+
     /* MOBİL ALT NAVİGASYON VE ÇEKMECE */
     .mobile-nav {
       display: none;
@@ -980,11 +1033,27 @@
   <!-- TOAST BİLDİRİM ALANI -->
   <div class="toast-wrap" id="toast-wrap"></div>
 
+  <!-- KURTARMA / JSON İMPORT MODALI -->
+  <div class="modal-backdrop" id="recovery-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="modal-title">🛡️ Kayıt Kurtarma</span>
+        <button class="btn btn-sm btn-red" id="modal-close-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
   <script>
     /* =========================================================================
        OGAME SOLO — VERİ TANIMLARI VE SABİTLER
        ========================================================================= */
-    const STORAGE_KEY = 'ogame_solo_save_v1';
+    const SAVE_KEY = 'OGAME_SOLO_SAVE';
+    const BACKUP_KEY = 'OGAME_SOLO_SAVE_BACKUP';
+    const LEGACY_RAW_KEY = 'OGAME_SOLO_LEGACY_RAW';
+    const SAVE_SCHEMA_VERSION = 3;
+    const IDB_NAME = 'OGameSoloDB';
+    const IDB_STORE = 'saves';
     const MAX_QUEUE_SLOTS = 5; // 1 Aktif + 4 Sırada
 
     const BUILDINGS = {
@@ -1054,7 +1123,7 @@
     ];
 
     /* =========================================================================
-       OYUN DURUMU VE KAYIT YÖNETİMİ (Eski Kayıtlarla Tam Uyumlu)
+       OYUN DURUMU VE KURŞUN GEÇİRMEZ KAYIT YÖNETİMİ (localStorage + IndexedDB)
        ========================================================================= */
     let state = null;
     let activeTab = 'overview';
@@ -1063,6 +1132,54 @@
     let statsSearch = '';
     let statsProfile = 'ALL';
     let statsPage = 1;
+    let lastSavedAt = null;
+    let idbReady = false;
+    let resetConfirmStep = false;
+    let saveLock = false; // Bozuk kayıt tespit edilirse üzerine yazmayı engeller (Zero-Wipe Guard)
+
+    // IndexedDB Aynalama Yardımcıları
+    function idbOpen() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('IndexedDB desteklenmiyor'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => { idbReady = true; resolve(req.result); };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbPut(key, value) {
+      try {
+        const db = await idbOpen();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(value, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function idbGet(key) {
+      try {
+        const db = await idbOpen();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
 
     function createPlanet(name, sys, pos, fields = 285, temp = 38) {
       return {
@@ -1092,7 +1209,7 @@
     function createInitialState() {
       const home = createPlanet('Ana Gezegen', 1, 4, 285, 42);
       const st = {
-        version: 2,
+        version: SAVE_SCHEMA_VERSION,
         playerName: 'Komutan',
         dm: 1500,
         speed: 7,
@@ -1122,55 +1239,241 @@
     }
 
     function migrateState(s) {
-      if (!s.planets || !s.planets.length) return createInitialState();
-      s.planets.forEach(p => {
+      if (!s || typeof s !== 'object') return null;
+      if (!Array.isArray(s.planets) || !s.planets.length) {
+        // Eski tek gezegenli kayıt formatı varsa gezegene dönüştür
+        if (s.buildings || s.res) {
+          const fallbackPlanet = createPlanet(s.planetName || 'Ana Gezegen', 1, 4, s.fields || 285, s.temp || 42);
+          fallbackPlanet.res = Object.assign(fallbackPlanet.res, s.res || {});
+          fallbackPlanet.buildings = Object.assign(fallbackPlanet.buildings, s.buildings || {});
+          s.planets = [fallbackPlanet];
+        } else {
+          return null;
+        }
+      }
+
+      s.planets.forEach((p, idx) => {
+        if (!p.id) p.id = 'p_' + idx + '_' + Math.random().toString(36).slice(2, 6);
+        if (!p.name) p.name = idx === 0 ? 'Ana Gezegen' : `Koloni ${idx}`;
+        if (!p.coords) p.coords = { g: 1, s: 1, p: Math.min(15, 4 + idx) };
+        if (typeof p.fields !== 'number') p.fields = 285;
+        if (typeof p.temp !== 'number') p.temp = 40;
+        if (!p.res) p.res = { m: 600, c: 400, d: 100 };
+        if (typeof p.res.m !== 'number' || isNaN(p.res.m)) p.res.m = 600;
+        if (typeof p.res.c !== 'number' || isNaN(p.res.c)) p.res.c = 400;
+        if (typeof p.res.d !== 'number' || isNaN(p.res.d)) p.res.d = 100;
+
+        if (!p.buildings) p.buildings = {};
+        Object.keys(BUILDINGS).forEach(k => { if (typeof p.buildings[k] !== 'number' || isNaN(p.buildings[k])) p.buildings[k] = 0; });
+
         if (!Array.isArray(p.buildQueue)) p.buildQueue = [];
-        // Eski kayıtta tekil p.building varsa kuyruğun başına güvenle aktar
-        if (p.building && p.building.id) {
+        // Eski sürümden tekil p.building veya p.currentBuild gelirse 5 slotlu kuyruğa aktar
+        const legacyBuild = p.building || p.currentBuild;
+        if (legacyBuild && legacyBuild.id && BUILDINGS[legacyBuild.id]) {
+          const nextLvl = legacyBuild.targetLevel || ((p.buildings[legacyBuild.id] || 0) + 1);
           p.buildQueue.unshift({
-            id: p.building.id,
-            targetLevel: p.building.targetLevel || ((p.buildings[p.building.id] || 0) + 1),
-            duration: p.building.duration || 60,
-            remaining: p.building.remaining || 30,
-            cost: p.building.cost || getBuildingCost(p.building.id, (p.buildings[p.building.id] || 0) + 1)
+            id: legacyBuild.id,
+            targetLevel: nextLvl,
+            duration: legacyBuild.duration || 60,
+            remaining: typeof legacyBuild.remaining === 'number' ? legacyBuild.remaining : 30,
+            cost: legacyBuild.cost || getBuildingCost(legacyBuild.id, nextLvl)
           });
           delete p.building;
+          delete p.currentBuild;
         }
+        p.buildQueue = p.buildQueue.filter(q => q && q.id && BUILDINGS[q.id]);
+
         if (!Array.isArray(p.shipQueue)) p.shipQueue = [];
         if (!p.ships) p.ships = {};
-        Object.keys(SHIPS).forEach(k => { if (typeof p.ships[k] !== 'number') p.ships[k] = 0; });
+        Object.keys(SHIPS).forEach(k => { if (typeof p.ships[k] !== 'number' || isNaN(p.ships[k])) p.ships[k] = 0; });
         if (!p.defenses) p.defenses = {};
-        Object.keys(DEFENSES).forEach(k => { if (typeof p.defenses[k] !== 'number') p.defenses[k] = 0; });
-        Object.keys(BUILDINGS).forEach(k => { if (typeof p.buildings[k] !== 'number') p.buildings[k] = 0; });
+        Object.keys(DEFENSES).forEach(k => { if (typeof p.defenses[k] !== 'number' || isNaN(p.defenses[k])) p.defenses[k] = 0; });
       });
+
       if (!s.research) s.research = {};
-      Object.keys(RESEARCHES).forEach(k => { if (typeof s.research[k] !== 'number') s.research[k] = 0; });
+      Object.keys(RESEARCHES).forEach(k => { if (typeof s.research[k] !== 'number' || isNaN(s.research[k])) s.research[k] = 0; });
+      if (typeof s.activePlanetIdx !== 'number' || s.activePlanetIdx >= s.planets.length) s.activePlanetIdx = 0;
+      if (!s.playerName) s.playerName = 'Komutan';
       if (!Array.isArray(s.ais)) s.ais = [];
       if (!Array.isArray(s.aiFeed)) s.aiFeed = [];
       if (!Array.isArray(s.messages)) s.messages = [];
       if (!Array.isArray(s.fleets)) s.fleets = [];
       if (!s.debris) s.debris = {};
-      if (typeof s.speed !== 'number') s.speed = 7;
+      if (typeof s.speed !== 'number' || isNaN(s.speed)) s.speed = 7;
       if (typeof s.warMode !== 'boolean') s.warMode = false;
       if (typeof s.peaceMode !== 'boolean') s.peaceMode = true;
-      if (typeof s.dm !== 'number') s.dm = 1500;
+      if (typeof s.dm !== 'number' || isNaN(s.dm)) s.dm = 1500;
       if (!s.lastTick) s.lastTick = Date.now();
       if (!s.lastAiJoinDay) s.lastAiJoinDay = Math.floor(Date.now() / 86400000);
+      if (!s.spentPoints) s.spentPoints = { eco: 0, res: 0, mil: 0 };
+
+      s.version = SAVE_SCHEMA_VERSION;
       return s;
     }
 
-    function loadGame() {
+    // Eski localStorage anahtarlarını otomatik tara (ogame geçen tüm anahtarlar)
+    function findLegacySave() {
+      const candidates = [];
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          state = migrateState(JSON.parse(raw));
-        } else {
-          state = createInitialState();
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || k === SAVE_KEY || k === BACKUP_KEY || k === LEGACY_RAW_KEY) continue;
+          if (k.toLowerCase().includes('ogame')) {
+            const raw = localStorage.getItem(k);
+            if (!raw || raw.length < 20) continue;
+            try {
+              const parsed = JSON.parse(raw);
+              const migrated = migrateState(JSON.parse(JSON.stringify(parsed)));
+              if (migrated) {
+                let scoreHint = 0;
+                migrated.planets.forEach(pl => {
+                  scoreHint += Object.values(pl.buildings).reduce((a, b) => a + b, 0) * 100;
+                });
+                candidates.push({
+                  key: k,
+                  raw,
+                  migrated,
+                  scoreHint,
+                  lastTick: migrated.lastTick || 0
+                });
+              }
+            } catch (_) {}
+          }
         }
       } catch (e) {
-        console.warn('Kayıt okunamadı, yeni oyun başlatılıyor:', e);
-        state = createInitialState();
+        console.warn('Eski kayıt tarama hatası:', e);
       }
+      if (!candidates.length) return null;
+      candidates.sort((a, b) => (b.scoreHint - a.scoreHint) || (b.lastTick - a.lastTick));
+      return candidates[0];
+    }
+
+    function openModal(title, bodyHtml, allowClose = true) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-close-btn').style.display = allowClose ? 'inline-flex' : 'none';
+      document.getElementById('recovery-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('recovery-modal').classList.remove('open');
+    }
+
+    function showRecoveryModal(corruptedRaw) {
+      saveLock = true;
+      const safeRaw = (corruptedRaw || '').replace(/</g, '&lt;');
+      openModal('🛡️ Sıfır-Silme Kurtarma Merkezi', `
+        <div style="font-size:12px;color:#ffcf96;line-height:1.45;">
+          Mevcut kayıt okunurken bir bozulma tespit edildi. <strong>Sıfır-Silme Politikası</strong> gereği eski verinin üzerine yazılmadı.
+          Aşağıdan sağlam bir JSON yedeği yapıştırabilir veya sıfırdan yeni evren başlatabilirsin.
+        </div>
+        <textarea class="json-box" id="recovery-json-input" placeholder="Yedek JSON kodunu buraya yapıştır..."></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-green" onclick="applyRecoveryJson()">📂 JSON'dan Kurtar</button>
+          <button class="btn btn-red" onclick="forceFreshAfterCorrupt()">🆕 Yeni Evren Başlat</button>
+        </div>
+        ${safeRaw ? `<details style="font-size:11px;color:var(--text-dim);"><summary style="cursor:pointer;">Ham bozuk veriyi gör</summary><textarea class="json-box" readonly>${safeRaw}</textarea></details>` : ''}
+      `, false);
+    }
+
+    function applyRecoveryJson() {
+      const val = document.getElementById('recovery-json-input')?.value?.trim();
+      if (!val) { showToast('Lütfen JSON verisi yapıştır!', 'warn'); return; }
+      try {
+        const parsed = migrateState(JSON.parse(val));
+        if (!parsed) throw new Error('Geçersiz şema');
+        state = parsed;
+        saveLock = false;
+        saveGame(true);
+        closeModal();
+        renderAll();
+        showToast('Kayıt başarıyla kurtarıldı!', 'ok');
+      } catch (e) {
+        showToast('Geçersiz JSON formatı!', 'err');
+      }
+    }
+
+    function forceFreshAfterCorrupt() {
+      state = createInitialState();
+      saveLock = false;
+      saveGame(true);
+      closeModal();
+      renderAll();
+      showToast('Yeni evren başlatıldı.', 'ok');
+    }
+
+    async function loadGame() {
+      let loaded = null;
+      let corruptedRaw = null;
+      let loadSource = 'new';
+
+      // 1. Ana Sabit Kayıt Anahtarı (OGAME_SOLO_SAVE)
+      const mainRaw = localStorage.getItem(SAVE_KEY);
+      if (mainRaw) {
+        try {
+          loaded = migrateState(JSON.parse(mainRaw));
+          if (loaded) loadSource = 'main';
+          else corruptedRaw = mainRaw;
+        } catch (e) {
+          corruptedRaw = mainRaw;
+        }
+      }
+
+      // 2. Otomatik Yedek Anahtarı (OGAME_SOLO_SAVE_BACKUP)
+      if (!loaded) {
+        const bakRaw = localStorage.getItem(BACKUP_KEY);
+        if (bakRaw) {
+          try {
+            loaded = migrateState(JSON.parse(bakRaw));
+            if (loaded) loadSource = 'backup';
+          } catch (_) {}
+        }
+      }
+
+      // 3. Eski Sürüm Anahtarlarını Otomatik Taşıma (Legacy Auto-Migration)
+      if (!loaded) {
+        const legacy = findLegacySave();
+        if (legacy) {
+          try { localStorage.setItem(LEGACY_RAW_KEY, legacy.raw); } catch (_) {}
+          loaded = legacy.migrated;
+          loadSource = `legacy:${legacy.key}`;
+        }
+      }
+
+      // 4. IndexedDB Aynasından Geri Yükleme (localStorage boş/bozuksa)
+      if (!loaded) {
+        const idbData = await idbGet(SAVE_KEY);
+        if (idbData) {
+          try {
+            const parsed = typeof idbData === 'string' ? JSON.parse(idbData) : idbData;
+            loaded = migrateState(parsed);
+            if (loaded) loadSource = 'indexeddb';
+          } catch (_) {}
+        }
+      }
+
+      // 5. Sıfır-Silme Politikası: Bozuk veri varsa ASLA sessizce sıfırlama!
+      if (!loaded && corruptedRaw) {
+        state = createInitialState();
+        showRecoveryModal(corruptedRaw);
+        return;
+      }
+
+      if (!loaded) {
+        state = createInitialState();
+      } else {
+        state = loaded;
+        // Sağlam yükleme sonrası anında otomatik yedek al
+        try { localStorage.setItem(BACKUP_KEY, JSON.stringify(state)); } catch (_) {}
+        if (loadSource.startsWith('legacy:')) {
+          showToast(`Eski kayıt (${loadSource.slice(7)}) otomatik olarak yeni sürüme taşındı!`, 'ok');
+        } else if (loadSource === 'backup') {
+          showToast('Otomatik yedekten (BACKUP) güvenle geri yüklendi!', 'warn');
+        } else if (loadSource === 'indexeddb') {
+          showToast('Kayıt IndexedDB aynasından otomatik kurtarıldı!', 'ok');
+        }
+      }
+
       // Çevrimdışı geçen süreyi işle (İnşaat kuyruğu dahil!)
       const now = Date.now();
       const elapsedSec = Math.max(0, (now - state.lastTick) / 1000);
@@ -1181,12 +1484,20 @@
         }
       }
       state.lastTick = now;
-      saveGame();
+      saveGame(true);
     }
 
-    function saveGame() {
+    function saveGame(alsoBackup = false) {
+      if (saveLock || !state) return;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const serialized = JSON.stringify(state);
+        localStorage.setItem(SAVE_KEY, serialized);
+        if (alsoBackup) {
+          localStorage.setItem(BACKUP_KEY, serialized);
+        }
+        lastSavedAt = new Date();
+        // Arka planda IndexedDB'ye aynala
+        idbPut(SAVE_KEY, serialized);
       } catch (e) {
         console.warn('Kayıt hatası:', e);
       }
@@ -1389,7 +1700,7 @@
           : `${BUILDINGS[id].name} Kademe ${nextLvl} sıraya eklendi (#${p.buildQueue.length}).`,
         'ok'
       );
-      saveGame();
+      saveGame(true);
       renderAll();
     }
 
@@ -1407,7 +1718,7 @@
       }
 
       showToast(`${BUILDINGS[removed.id].name} iptal edildi (%100 kaynak iade).`, 'warn');
-      saveGame();
+      saveGame(true);
       renderAll();
     }
 
@@ -2188,7 +2499,7 @@
       deductRes(p, cost);
       state.activeResearch = { id, targetLevel: nextLvl, duration: dur, remaining: dur, cost };
       showToast(`🔬 ${RESEARCHES[id].name} Kademe ${nextLvl} başladı!`, 'ok');
-      saveGame();
+      saveGame(true);
       renderAll();
     }
 
@@ -2196,10 +2507,10 @@
       if (!state.activeResearch) return;
       const p = getCurPlanet();
       refundRes(p, state.activeResearch.cost);
-      state.activeResearch = null;
-      showToast('Araştırma iptal edildi (%100 kaynak iade).', 'warn');
-      saveGame();
+      showToast(`🚀 ${type.toUpperCase()} filosu [1:${targetSys}:${targetPos}] hedefine yola çıktı (${formatDuration(travelSec)})!`, 'ok');
+      saveGame(true);
       renderAll();
+      return true;
     }
 
     function viewResearch() {
@@ -2506,14 +2817,90 @@
       showToast('Kayıt dosyası indirildi!', 'ok');
     }
 
+    function copySaveJson() {
+      try {
+        const text = JSON.stringify(state);
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('📋 Kayıt kodu (JSON) panoya kopyalandı!', 'ok');
+      } catch (e) {
+        showToast('Kopyalama başarısız oldu.', 'err');
+      }
+    }
+
+    function openImportJsonModal() {
+      openModal('📂 JSON ile Geri Yükle', `
+        <div style="font-size:12px;color:var(--text-dim);">Daha önce kopyaladığın JSON kayıt kodunu aşağıya yapıştırıp geri yükleyebilirsin.</div>
+        <textarea class="json-box" id="import-json-ta" placeholder='{"version":3, ...}'></textarea>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn" onclick="closeModal()">Vazgeç</button>
+          <button class="btn btn-green" onclick="applyImportJsonText()">Geri Yükle</button>
+        </div>
+      `, true);
+    }
+
+    function applyImportJsonText() {
+      const raw = document.getElementById('import-json-ta')?.value?.trim();
+      if (!raw) { showToast('JSON alanı boş!', 'warn'); return; }
+      try {
+        const migrated = migrateState(JSON.parse(raw));
+        if (!migrated) throw new Error('Geçersiz');
+        state = migrated;
+        saveGame(true);
+        closeModal();
+        renderAll();
+        showToast('✅ Kayıt JSON kodundan başarıyla yüklendi!', 'ok');
+      } catch (e) {
+        showToast('Geçersiz JSON kayıt kodu!', 'err');
+      }
+    }
+
+    function restoreFromBackup() {
+      const bakRaw = localStorage.getItem(BACKUP_KEY);
+      if (!bakRaw) { showToast('Otomatik yedek bulunamadı!', 'warn'); return; }
+      try {
+        const migrated = migrateState(JSON.parse(bakRaw));
+        if (!migrated) throw new Error('Geçersiz yedek');
+        state = migrated;
+        saveGame(false);
+        renderAll();
+        showToast('♻️ Son otomatik yedekten geri yüklendi!', 'ok');
+      } catch (e) {
+        showToast('Yedek okunamadı!', 'err');
+      }
+    }
+
+    function handleResetClick() {
+      if (!resetConfirmStep) {
+        resetConfirmStep = true;
+        renderMainContent();
+        showToast('⚠️ Emin misin? Sıfırlamak için kırmızı butona tekrar bas!', 'warn');
+        setTimeout(() => { resetConfirmStep = false; if (activeTab === 'settings') renderMainContent(); }, 6000);
+        return;
+      }
+      resetConfirmStep = false;
+      state = createInitialState();
+      saveGame(true);
+      renderAll();
+      showToast('🆕 Oyun sıfırlandı ve yeni evren kuruldu.', 'ok');
+    }
+
     function importSave(ev) {
       const file = ev.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          state = migrateState(JSON.parse(reader.result));
-          saveGame();
+          const migrated = migrateState(JSON.parse(reader.result));
+          if (!migrated) throw new Error('Geçersiz');
+          state = migrated;
+          saveGame(true);
           showToast('Kayıt başarıyla yüklendi!', 'ok');
           renderAll();
         } catch (e) {
@@ -2524,6 +2911,7 @@
     }
 
     function viewSettings() {
+      const savedStr = lastSavedAt ? lastSavedAt.toLocaleTimeString('tr-TR') : 'Henüz kaydedilmedi';
       return `<div class="panel">
         <div class="panel-header"><div class="panel-title">⚙️ EVREN AYARLARI</div></div>
         <div class="panel-body" style="display:flex;flex-direction:column;gap:12px;">
@@ -2549,9 +2937,25 @@
             <button class="btn btn-gold" onclick="forceSpawn7AI()">+7 AI Şimdi Katılsın</button>
           </div>
 
-          <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--border-steel);">
-            <button class="btn" onclick="exportSave()">💾 JSON Kayıt İndir</button>
-            <label class="btn" style="cursor:pointer;">📂 JSON Kayıt Yükle<input type="file" accept=".json" style="display:none;" onchange="importSave(event)"></label>
+          <!-- KAYIT & YEDEKLEME PANELİ -->
+          <div class="status-box" style="margin-top:4px;">
+            <div class="status-box-title">
+              <span>🛡️ KAYIT & YEDEKLEME MERKEZİ</span>
+              <span style="color:var(--accent-green);">Şema v${SAVE_SCHEMA_VERSION}</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-dim);display:flex;flex-wrap:wrap;gap:12px;">
+              <span>Son Kayıt: <strong style="color:#eef6ff;">${savedStr}</strong></span>
+              <span>Anahtar: <strong style="color:var(--accent-cyan);">${SAVE_KEY}</strong></span>
+              <span>IndexedDB Aynası: <strong style="color:${idbReady ? '#58e394' : 'var(--accent-gold)'};">${idbReady ? 'Aktif' : 'Hazırlanıyor'}</strong></span>
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:4px;">
+              <button class="btn btn-sm" onclick="copySaveJson()">📋 Kayıt Kodunu Kopyala (JSON)</button>
+              <button class="btn btn-sm" onclick="exportSave()">💾 .json Dosyası Olarak İndir</button>
+              <button class="btn btn-sm btn-green" onclick="openImportJsonModal()">📥 JSON Kodu ile Geri Yükle</button>
+              <label class="btn btn-sm btn-green" style="cursor:pointer;">📂 .json Dosyasından Yükle<input type="file" accept=".json" style="display:none;" onchange="importSave(event)"></label>
+              <button class="btn btn-sm btn-gold" onclick="restoreFromBackup()">♻️ Son Otomatik Yedekten Geri Yükle</button>
+              <button class="btn btn-sm btn-red" onclick="handleResetClick()">${resetConfirmStep ? '⚠️ ONAYLA: OYUNU SIFIRLA' : '🗑️ Oyunu Sıfırla'}</button>
+            </div>
           </div>
         </div>
       </div>`;
@@ -2565,13 +2969,14 @@
     }
 
     /* =========================================================================
-       BAŞLATMA VE 1 SANİYELİK CANLI DÖNGÜ
+       BAŞLATMA, GÜVENLİ KAYIT TETİKLEYİCİLERİ VE 1 SANİYELİK CANLI DÖNGÜ
        ========================================================================= */
-    window.addEventListener('load', () => {
-      loadGame();
+    window.addEventListener('load', async () => {
+      await loadGame();
       renderAll();
 
       setInterval(() => {
+        if (saveLock) return;
         const now = Date.now();
         const dt = Math.max(0, (now - state.lastTick) / 1000);
         state.lastTick = now;
@@ -2585,8 +2990,16 @@
         }
       }, 1000);
 
-      setInterval(saveGame, 10000);
+      // Her 5 saniyede bir otomatik güvenli kayıt
+      setInterval(() => saveGame(false), 5000);
     });
+
+    // Sekme gizlendiğinde, sayfa kapatılırken veya arka plana atılırken anında kayıt
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveGame(true);
+    });
+    window.addEventListener('pagehide', () => saveGame(true));
+    window.addEventListener('beforeunload', () => saveGame(true));
   </script>
 
   <!-- Service Worker Kaydı (Çevrimdışı PWA Desteği) -->
