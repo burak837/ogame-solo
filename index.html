@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<meta name="theme-color" content="#0d1522">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#05080d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>OGame Solo — Uzay İmparatorluğu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-space: #05080d;
+      --panel-dark: #0d151d;
+      --panel-mid: #131d27;
+      --panel-light: #1a2736;
+      --border-hi: #26394d;
+      --border-lo: #070b10;
+      --cyan: #6f9fc8;
+      --cyan-bright: #5eb8ff;
+      --text-main: #e4edf5;
+      --text-dim: #8a9db3;
+      --gold: #f5a623;
+      --gold-bright: #ffcc33;
+      --green: #76e05b;
+      --red: #ff5252;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Verdana, 'Segoe UI', Tahoma, Geneva, sans-serif;
+      background-color: var(--bg-space);
+      color: var(--text-main);
+      font-size: 12px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse at 20% 0%, rgba(28, 62, 102, 0.35) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 20%, rgba(16, 42, 74, 0.28) 0%, transparent 50%),
+        radial-gradient(1px 1px at 18px 28px, rgba(255,255,255,0.85), transparent),
+        radial-gradient(1.3px 1.3px at 95px 70px, rgba(160,210,255,0.75), transparent),
+        radial-gradient(1px 1px at 170px 135px, rgba(255,255,255,0.55), transparent),
+        radial-gradient(1.2px 1.2px at 240px 45px, rgba(255,215,150,0.5), transparent),
+        radial-gradient(1px 1px at 65px 210px, rgba(255,255,255,0.65), transparent);
+      background-size: 100% 100%, 100% 100%, 280px 280px, 280px 280px, 280px 280px, 280px 280px, 280px 280px;
+      background-attachment: fixed;
+    }
+
+    /* Official OGame Beveled Steel Panels */
+    .og-frame {
+      background: linear-gradient(180deg, #131d27 0%, #0d151d 100%);
+      border-top: 1px solid #26394d;
+      border-left: 1px solid #26394d;
+      border-right: 1px solid #070b10;
+      border-bottom: 1px solid #070b10;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.75), inset 0 1px 0 rgba(120,175,230,0.08);
+    }
+
+    .og-box {
+      background: linear-gradient(180deg, #101922 0%, #0a1017 100%);
+      border: 1px solid #1e2e40;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 2px 8px rgba(0,0,0,0.65);
+      border-radius: 3px;
+    }
+
+    .og-box-title {
+      background: linear-gradient(180deg, #1d2c3c 0%, #131e2a 100%);
+      border-bottom: 1px solid #070b10;
+      box-shadow: inset 0 1px 0 rgba(140,190,240,0.14);
+      color: var(--cyan-bright);
+      font-weight: 700;
+      font-size: 11px;
+      text-align: center;
+      padding: 5px 8px;
+      letter-spacing: 0.3px;
+    }
+
+    /* Left Menu Beveled Metallic Buttons */
+    .og-menu-row {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      margin-bottom: 3px;
+    }
+
+    .og-menu-btn {
+      flex: 1;
+      height: 29px;
+      background: linear-gradient(180deg, #213040 0%, #141e29 52%, #0e161f 100%);
+      border-top: 1px solid #354c66;
+      border-left: 1px solid #2c4057;
+      border-right: 1px solid #080d12;
+      border-bottom: 1px solid #080d12;
+      border-radius: 2px;
+      color: #c5d6e8;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 0 1px 2px #000;
+      transition: filter 0.12s ease, color 0.12s ease;
+      position: relative;
+      padding: 0 6px;
+    }
+
+    .og-menu-btn:hover {
+      background: linear-gradient(180deg, #2c4157 0%, #1b2938 52%, #131e29 100%);
+      color: #ffffff;
+    }
+
+    .og-menu-btn.active {
+      background: linear-gradient(180deg, #86a3bf 0%, #4e6c88 48%, #2e455b 100%);
+      border-top-color: #c5dcf2;
+      border-left-color: #9ab9d6;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+    }
+
+    .og-menu-btn.gold {
+      color: var(--gold-bright);
+    }
+    .og-menu-btn.gold.active {
+      background: linear-gradient(180deg, #b88a32 0%, #7a5616 52%, #52380b 100%);
+      color: #fff6d6;
+    }
+
+    .og-menu-ico {
+      width: 29px;
+      height: 29px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #192533 0%, #0d141c 100%);
+      border-top: 1px solid #2b3f54;
+      border-left: 1px solid #25364a;
+      border-right: 1px solid #070b10;
+      border-bottom: 1px solid #070b10;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+      color: #8aa5c2;
+    }
+    .og-menu-ico:hover { color: #fff; border-top-color: #4b6d91; }
+
+    /* Resource Square Cards */
+    .res-card {
+      width: 68px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      cursor: default;
+    }
+    .res-thumb {
+      width: 50px;
+      height: 36px;
+      border-radius: 3px;
+      border-top: 1px solid #486685;
+      border-left: 1px solid #354c66;
+      border-right: 1px solid #070b10;
+      border-bottom: 1px solid #070b10;
+      box-shadow: inset 0 0 8px rgba(0,0,0,0.7), 0 2px 5px rgba(0,0,0,0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .res-val {
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 2px;
+      letter-spacing: -0.2px;
+      text-shadow: 0 1px 2px #000;
+    }
+    .res-bar-bg {
+      width: 50px;
+      height: 3px;
+      background: #080d13;
+      border-radius: 1px;
+      margin-top: 1px;
+      overflow: hidden;
+    }
+    .res-tooltip {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      margin-top: 6px;
+      background: #0a1119;
+      border: 1px solid #35506d;
+      padding: 6px 9px;
+      border-radius: 3px;
+      white-space: nowrap;
+      z-index: 60;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.9);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+    .res-card:hover .res-tooltip { display: block; }
+
+    /* Hero Planet Banner */
+    .hero-planet-banner {
+      position: relative;
+      min-height: 258px;
+      border-radius: 3px;
+      overflow: hidden;
+      border: 1px solid #26394d;
+      background:
+        radial-gradient(circle at 22% 35%, rgba(168, 85, 247, 0.16) 0%, transparent 40%),
+        radial-gradient(circle at 12% 70%, rgba(245, 158, 11, 0.12) 0%, transparent 38%),
+        radial-gradient(circle at 60% 20%, rgba(56, 189, 248, 0.12) 0%, transparent 45%),
+        linear-gradient(135deg, #060912 0%, #0b1424 55%, #04070d 100%);
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.85), 0 4px 16px rgba(0,0,0,0.75);
+    }
+
+    /* Starfield inside banner */
+    .hero-stars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.2px 1.2px at 14% 22%, #fff, transparent),
+        radial-gradient(1px 1px at 28% 48%, #a5d8ff, transparent),
+        radial-gradient(1.5px 1.5px at 42% 18%, #fde68a, transparent),
+        radial-gradient(1px 1px at 18% 76%, #fff, transparent),
+        radial-gradient(1.2px 1.2px at 36% 66%, #c4b5fd, transparent),
+        radial-gradient(1px 1px at 8% 40%, #fff, transparent),
+        radial-gradient(1.3px 1.3px at 52% 32%, #93c5fd, transparent),
+        radial-gradient(1px 1px at 24% 88%, #fff, transparent);
+      opacity: 0.9;
+    }
+
+    /* Curved Illuminated 3D Planet Horizon */
+    .hero-planet-horizon {
+      position: absolute;
+      right: -95px;
+      bottom: -185px;
+      width: 470px;
+      height: 410px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 24%, rgba(186, 230, 253, 0.95) 0%, rgba(56, 189, 248, 0.72) 16%, rgba(29, 78, 137, 0.85) 38%, rgba(12, 26, 48, 0.96) 62%, #04080f 82%);
+      box-shadow:
+        -12px -14px 42px rgba(94, 184, 255, 0.55),
+        -4px -4px 14px rgba(186, 230, 253, 0.85),
+        inset 18px 18px 40px rgba(125, 211, 252, 0.35),
+        inset -45px -35px 80px rgba(0, 0, 0, 0.95);
+      pointer-events: none;
+    }
+    .hero-planet-horizon::after {
+      content: '';
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse at 35% 32%, rgba(16, 185, 129, 0.22) 0%, transparent 40%),
+        radial-gradient(ellipse at 60% 20%, rgba(255, 255, 255, 0.25) 0%, transparent 32%);
+      transform: rotate(-16deg);
+    }
+
+    /* Right Planet List Cards */
+    .planet-item {
+      background: linear-gradient(180deg, #141f2b 0%, #0c131b 100%);
+      border: 1px solid #203144;
+      border-radius: 3px;
+      padding: 5px 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+      position: relative;
+    }
+    .planet-item:hover {
+      border-color: #4a6f96;
+      background: linear-gradient(180deg, #1b2a3a 0%, #101924 100%);
+    }
+    .planet-item.active {
+      border: 1px solid #f5a623;
+      box-shadow: inset 0 0 10px rgba(245, 166, 35, 0.22), 0 0 8px rgba(245, 166, 35, 0.25);
+    }
+
+    /* Action Buttons */
+    .og-btn {
+      background: linear-gradient(180deg, #273b50 0%, #16222f 100%);
+      border-top: 1px solid #446485;
+      border-left: 1px solid #354e69;
+      border-right: 1px solid #080d12;
+      border-bottom: 1px solid #080d12;
+      color: #e4edf5;
+      border-radius: 2px;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: filter 0.12s;
+    }
+    .og-btn:hover:not(:disabled) { filter: brightness(1.18); }
+    .og-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .og-btn-green {
+      background: linear-gradient(180deg, #3c8c2a 0%, #245c18 100%);
+      border-top: 1px solid #6ec959;
+      border-left: 1px solid #4ea33b;
+      border-right: 1px solid #0e2609;
+      border-bottom: 1px solid #0e2609;
+      color: #ffffff;
+    }
+    .og-btn-gold {
+      background: linear-gradient(180deg, #d98a18 0%, #965908 100%);
+      border-top: 1px solid #ffca63;
+      border-left: 1px solid #e09e2d;
+      border-right: 1px solid #3d2403;
+      border-bottom: 1px solid #3d2403;
+      color: #ffffff;
+    }
+    .og-btn-red {
+      background: linear-gradient(180deg, #b82828 0%, #751414 100%);
+      border-top: 1px solid #f06060;
+      border-left: 1px solid #cf4040;
+      border-right: 1px solid #2b0606;
+      border-bottom: 1px solid #2b0606;
+      color: #ffffff;
+    }
+
+    @keyframes pulseHostile {
+      0%, 100% { background: rgba(153, 27, 27, 0.85); border-color: #ff5252; }
+      50% { background: rgba(205, 35, 35, 0.95); border-color: #ffaaaa; }
+    }
+    .hostile-flash { animation: pulseHostile 1.3s infinite; }
+
+    /* Responsive Desktop/Mobile Breakpoint (<960px) */
+    .desktop-only { display: block; }
+    .mobile-only { display: none; }
+    .og-layout {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 8px 10px 24px;
+      display: grid;
+      grid-template-columns: 185px 1fr 172px;
+      gap: 10px;
+      align-items: start;
+    }
+
+    @media (max-width: 959px) {
+      .desktop-only { display: none !important; }
+      .mobile-only { display: flex !important; }
+      .og-layout {
+        grid-template-columns: 1fr;
+        padding: 6px 6px 76px;
+      }
+      .res-card { width: 58px; }
+      .res-thumb { width: 44px; height: 30px; }
+      .res-bar-bg { width: 44px; }
+      .hero-planet-horizon { right: -130px; bottom: -210px; width: 390px; height: 350px; }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #05080d; }
+    ::-webkit-scrollbar-thumb { background: #26394d; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+  <!-- ================= TOP OGAME HEADER BAR ================= -->
+  <header class="sticky top-0 z-40 bg-[#070c13]/95 border-b border-[#22354a] shadow-lg">
+    <div class="max-w-[1220px] mx-auto px-2 py-1.5 flex flex-wrap items-center justify-between gap-2">
+
+      <!-- Left: Metallic OGame Logo -->
+      <div class="flex items-center gap-2 shrink-0 cursor-pointer" onclick="goTab('overview')">
+        <div class="relative flex items-center">
+          <span class="font-bold tracking-wider text-xl sm:text-2xl italic" style="font-family: 'Segoe UI', Verdana, sans-serif; background: linear-gradient(180deg, #ffffff 0%, #b6c8dc 50%, #647b94 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 3px #000);">OGame</span>
+          <svg class="w-7 h-7 -ml-1 text-[#7ba4cc]" viewBox="0 0 36 36" fill="none">
+            <ellipse cx="18" cy="18" rx="15" ry="6" transform="rotate(-24 18 18)" stroke="currentColor" stroke-width="1.8" opacity="0.85"/>
+            <circle cx="18" cy="18" r="3.5" fill="#f5a623"/>
+          </svg>
+          <span class="ml-0.5 px-1.5 py-0.5 text-[9px] font-bold rounded bg-[#1a2938] border border-[#3a5573] text-[#ffcc33] tracking-widest">SOLO</span>
+        </div>
+      </div>
+
+      <!-- Center: Square Framed Resource Icon Cards -->
+      <div class="flex items-center justify-center gap-1 sm:gap-2 flex-wrap">
+        <!-- Metal -->
+        <div class="res-card">
+          <div class="res-thumb" style="background: radial-gradient(circle at 30% 30%, #7d8c9e 0%, #3a4552 55%, #192028 100%);">
+            <svg class="w-6 h-6 text-slate-200 drop-shadow" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18l4.5-11h9L21 18H3zm4.2-2h9.6l-2.3-5.8h-5L7.2 16z"/></svg>
+          </div>
+          <div id="hdr-metal" class="res-val text-[#e4edf5]">1.000</div>
+          <div class="res-bar-bg"><div id="bar-metal" class="h-full bg-[#b6c8dc]" style="width:10%"></div></div>
+          <div id="tip-metal" class="res-tooltip"></div>
+        </div>
+
+        <!-- Kristal -->
+        <div class="res-card">
+          <div class="res-thumb" style="background: radial-gradient(circle at 30% 30%, #7dd3fc 0%, #0369a1 55%, #0c233a 100%);">
+            <svg class="w-6 h-6 text-sky-100 drop-shadow" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 9l8 13 8-13-8-7zm0 3.2L16.5 9 12 16.5 7.5 9 12 5.2z"/></svg>
+          </div>
+          <div id="hdr-crystal" class="res-val text-[#7dd3fc]">500</div>
+          <div class="res-bar-bg"><div id="bar-crystal" class="h-full bg-[#5eb8ff]" style="width:5%"></div></div>
+          <div id="tip-crystal" class="res-tooltip"></div>
+        </div>
+
+        <!-- Deuterium -->
+        <div class="res-card">
+          <div class="res-thumb" style="background: radial-gradient(circle at 30% 30%, #5eead4 0%, #0f766e 55%, #072627 100%);">
+            <svg class="w-6 h-6 text-teal-100 drop-shadow" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5C12 2.5 6 9.2 6 14a6 6 0 0012 0c0-4.8-6-11.5-6-11.5zm0 15.5a4 4 0 01-4-4c0-2.5 2.4-6.1 4-8.2 1.6 2.1 4 5.7 4 8.2a4 4 0 01-4 4z"/></svg>
+          </div>
+          <div id="hdr-deut" class="res-val text-[#5eead4]">100</div>
+          <div class="res-bar-bg"><div id="bar-deut" class="h-full bg-[#2dd4bf]" style="width:2%"></div></div>
+          <div id="tip-deut" class="res-tooltip"></div>
+        </div>
+
+        <!-- Enerji -->
+        <div class="res-card">
+          <div class="res-thumb" style="background: radial-gradient(circle at 30% 30%, #fca5a5 0%, #b91c1c 55%, #2b0a0a 100%);">
+            <svg class="w-6 h-6 text-amber-200 drop-shadow" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+          </div>
+          <div id="hdr-energy" class="res-val text-[#76e05b]">0</div>
+          <div class="res-bar-bg"><div id="bar-energy" class="h-full bg-[#76e05b]" style="width:100%"></div></div>
+          <div id="tip-energy" class="res-tooltip"></div>
+        </div>
+
+        <!-- Karanlık Madde / Kredi -->
+        <div class="res-card">
+          <div class="res-thumb" style="background: radial-gradient(circle at 40% 40%, #c084fc 0%, #4c1d95 55%, #090514 100%);">
+            <svg class="w-6 h-6 text-purple-200 drop-shadow" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7" fill="#07050f" stroke="#c084fc" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="#e9d5ff"/></svg>
+          </div>
+          <div id="hdr-dm" class="res-val text-[#d8b4fe]">500</div>
+          <div class="res-bar-bg"><div class="h-full bg-[#a855f7]" style="width:100%"></div></div>
+          <div class="res-tooltip text-slate-200">
+            <div class="font-bold text-[#d8b4fe]">Karanlık Madde / Kredi</div>
+            <div>Keşiflerden ve görevlerden kazanılır.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Speed, Savaşçıl, Barışçıl, Settings -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <div class="flex items-center bg-[#0a1118] border border-[#24374c] rounded p-0.5 text-[10px] font-bold">
+          <button onclick="setSpeed(0)" data-spd="0" class="spd-btn px-1.5 py-1 rounded text-slate-400 hover:text-white" title="Duraklat">❚❚</button>
+          <button onclick="setSpeed(1)" data-spd="1" class="spd-btn px-1.5 py-1 rounded text-slate-400 hover:text-white">1x</button>
+          <button onclick="setSpeed(7)" data-spd="7" class="spd-btn px-1.5 py-1 rounded bg-[#d98a18] text-white">7x</button>
+          <button onclick="setSpeed(25)" data-spd="25" class="spd-btn px-1.5 py-1 rounded text-slate-400 hover:text-white">25x</button>
+          <button onclick="setSpeed(100)" data-spd="100" class="spd-btn px-1.5 py-1 rounded text-slate-400 hover:text-white">100x</button>
+        </div>
+
+        <button id="hdr-war" onclick="toggleMode('warlike')" class="px-2 py-1 rounded border text-[10px] font-bold flex items-center gap-1 cursor-pointer transition" title="Savaşçıl Modu Aç/Kapat">
+          <span>⚔️</span><span class="hidden sm:inline">Savaşçıl</span>
+        </button>
+
+        <button id="hdr-peace" onclick="toggleMode('peaceful')" class="px-2 py-1 rounded border text-[10px] font-bold flex items-center gap-1 cursor-pointer transition" title="Barışçıl Modu Aç/Kapat">
+          <span>🕊️</span><span class="hidden sm:inline">Barışçıl</span>
+        </button>
+
+        <button onclick="goTab('settings')" class="og-menu-ico !w-7 !h-7" title="Evren Ayarları">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 3-COLUMN OFFICIAL OGAME LAYOUT ================= -->
+  <div class="og-layout">
+
+    <!-- LEFT SIDEBAR (Desktop) -->
+    <aside class="desktop-only sticky top-[62px]">
+      <!-- Top Label Bar: Yönerge Genel -->
+      <button onclick="showGuideModal()" class="w-full mb-2 py-1.5 px-2 og-frame rounded-sm text-[11px] font-bold text-[#c5d6e8] hover:text-white flex items-center justify-center gap-1.5 cursor-pointer">
+        <span>Yönerge Genel</span>
+      </button>
+
+      <!-- Beveled Metallic Navigation Stack -->
+      <nav id="desktop-nav"></nav>
+
+      <!-- Bottom Glowing Orange "!" Status Button -->
+      <div class="mt-3 flex justify-center">
+        <button onclick="showStatusModal()" title="Evren Durumu ve Yardım" class="w-9 h-9 rounded font-extrabold text-lg text-white cursor-pointer" style="background: linear-gradient(180deg, #ff9900 0%, #cc5200 100%); border: 1px solid #ffd480; box-shadow: 0 0 12px rgba(255, 136, 0, 0.55);">!</button>
+      </div>
+    </aside>
+
+    <!-- CENTER MAIN CONTENT AREA -->
+    <main class="min-w-0 space-y-2.5">
+      <!-- Top Event / Alert Strip -->
+      <div class="flex items-stretch gap-1.5">
+        <button onclick="goTab('reports')" class="og-frame rounded-sm px-2.5 py-1.5 flex items-center gap-1.5 relative hover:brightness-125 cursor-pointer" title="Mesajlar ve Raporlar">
+          <span class="text-sm">✉️</span>
+          <span id="unread-badge" class="hidden px-1.5 py-0.2 rounded-full bg-[#f5a623] text-[#05080d] text-[10px] font-extrabold">0</span>
+        </button>
+        <button onclick="showLogModal()" class="og-frame rounded-sm px-2.5 py-1.5 flex items-center hover:brightness-125 cursor-pointer" title="Olay Günlüğü">
+          <span class="text-sm">💬</span>
+        </button>
+        <div id="event-bar" onclick="goTab('fleet')" class="flex-1 og-frame rounded-sm px-3 py-1.5 flex items-center justify-center text-[11px] font-bold tracking-wide text-[#6f9fc8] cursor-pointer hover:brightness-110 overflow-hidden">
+          FİLO HAREKETİ YOK
+        </div>
+      </div>
+
+      <!-- Active Tab View -->
+      <div id="main-view" class="space-y-2.5"></div>
+    </main>
+
+    <!-- RIGHT SIDEBAR: GEZEGENLER (Desktop) -->
+    <aside class="desktop-only sticky top-[62px] og-frame rounded-sm p-1.5">
+      <div class="flex items-center justify-between px-1 pb-1.5 mb-1.5 border-b border-[#1e2f42]">
+        <div class="flex gap-1 text-xs">
+          <button onclick="goTab('galaxy')" title="Galaksi" class="hover:text-white text-[#6f9fc8]">🌌</button>
+          <button onclick="goTab('fleet')" title="Filo" class="hover:text-white text-[#6f9fc8]">🛰️</button>
+          <button onclick="goTab('ranking')" title="Sıralama" class="hover:text-white text-[#6f9fc8]">🏆</button>
+        </div>
+        <div id="right-planet-count" class="text-[11px] font-bold text-[#6f9fc8]">1/9 Gezegenler</div>
+      </div>
+      <div id="right-planet-list" class="space-y-1.5 max-h-[75vh] overflow-y-auto pr-0.5"></div>
+    </aside>
+  </div>
+
+  <!-- ================= MOBILE BOTTOM NAV (<960px) ================= -->
+  <nav class="mobile-only fixed bottom-0 inset-x-0 z-40 bg-[#080e16]/95 border-t border-[#26394d] px-1 py-1.5 items-center justify-around">
+    <button onclick="goTab('overview')" data-mtab="overview" class="mob-btn flex flex-col items-center text-[10px] font-bold text-[#8a9db3] px-2 py-0.5 rounded"><span>🪐</span>Genel</button>
+    <button onclick="goTab('resources')" data-mtab="resources" class="mob-btn flex flex-col items-center text-[10px] font-bold text-[#8a9db3] px-2 py-0.5 rounded"><span>⛏️</span>Kaynak</button>
+    <button onclick="goTab('shipyard')" data-mtab="shipyard" class="mob-btn flex flex-col items-center text-[10px] font-bold text-[#8a9db3] px-2 py-0.5 rounded"><span>🚀</span>Tersane</button>
+    <button onclick="goTab('galaxy')" data-mtab="galaxy" class="mob-btn flex flex-col items-center text-[10px] font-bold text-[#8a9db3] px-2 py-0.5 rounded"><span>🌌</span>Galaksi</button>
+    <button onclick="goTab('ranking')" data-mtab="ranking" class="mob-btn flex flex-col items-center text-[10px] font-bold text-[#8a9db3] px-2 py-0.5 rounded"><span>🏆</span>Sıralama</button>
+    <button onclick="toggleMobileDrawer()" class="flex flex-col items-center text-[10px] font-bold text-[#ffcc33] px-2 py-0.5 rounded"><span>☰</span>Menü</button>
+  </nav>
+
+  <!-- MOBILE SLIDE-UP DRAWER -->
+  <div id="mobile-drawer" class="fixed inset-0 z-50 bg-black/75 hidden items-end justify-center" onclick="if(event.target===this) toggleMobileDrawer()">
+    <div class="og-frame w-full max-w-md rounded-t-xl p-3.5 max-h-[82vh] overflow-y-auto space-y-3">
+      <div class="flex items-center justify-between border-b border-[#24374c] pb-2">
+        <span class="font-bold text-[#5eb8ff] text-xs uppercase">İmparatorluk Menüsü & Gezegenler</span>
+        <button onclick="toggleMobileDrawer()" class="og-btn !py-0.5 !px-2">✕</button>
+      </div>
+      <div class="grid grid-cols-3 gap-1.5" id="mobile-drawer-links"></div>
+      <div class="border-t border-[#24374c] pt-2">
+        <div class="flex justify-between text-[11px] font-bold text-[#6f9fc8] mb-1.5">
+          <span>Gezegenlerim</span>
+          <span id="mob-planet-count">1/9</span>
+        </div>
+        <div id="mobile-planet-list" class="grid grid-cols-2 gap-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-bg" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-3" onclick="if(event.target===this) closeModal()">
+    <div id="modal-box" class="og-frame rounded w-full max-w-lg p-4 max-h-[88vh] overflow-y-auto shadow-2xl"></div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-wrap" class="fixed bottom-16 lg:bottom-4 right-3 z-50 flex flex-col gap-1.5 max-w-xs w-[calc(100%-1.5rem)] pointer-events-none"></div>
+
+<script>
+/* ============================================================================
+   1. STATIC OGAME DEFINITIONS
+   ============================================================================ */
+const MENU_ITEMS = [
+  { id:'overview',   label:'Genel Bakış',      icon:'🪐' },
+  { id:'resources',  label:'Kaynaklar',        icon:'⛏️' },
+  { id:'facilities', label:'Tesisler',         icon:'🏭' },
+  { id:'trader',     label:'Tüccar',           icon:'⚖️', gold:true },
+  { id:'research',   label:'Araştırma',        icon:'🔬' },
+  { id:'shipyard',   label:'Tersane',          icon:'🚀' },
+  { id:'defense',    label:'Savunma',          icon:'🛡️' },
+  { id:'fleet',      label:'Filo',             icon:'🛰️' },
+  { id:'galaxy',     label:'Galaksi',          icon:'🌌' },
+  { id:'ranking',    label:'Sıralama',         icon:'🏆' },
+  { id:'reports',    label:'Savaş & Raporlar', icon:'📜' },
+  { id:'settings',   label:'Evren Ayarları',   icon:'⚙️', gold:true }
+];
+
+const BUILDINGS = {
+  metalMine:       { id:'metalMine', cat:'resources', name:'Metal Madeni', icon:'⛏️', desc:'Gezegen kabuğundan temel yapı taşı olan metali çıkarır.', base:{m:60,c:15,d:0}, factor:1.5 },
+  crystalMine:     { id:'crystalMine', cat:'resources', name:'Kristal Madeni', icon:'💎', desc:'Elektronik devreler ve gemi sistemleri için kristal üretir.', base:{m:48,c:24,d:0}, factor:1.6 },
+  deutSynth:       { id:'deutSynth', cat:'resources', name:'Deuterium Sentezleyici', icon:'🧪', desc:'Filo yakıtı ve füzyon için ağır hidrojen ayrıştırır.', base:{m:225,c:75,d:0}, factor:1.5 },
+  solarPlant:      { id:'solarPlant', cat:'resources', name:'Solar Enerji Santrali', icon:'☀️', desc:'Madenlerin tam kapasite çalışması için güneş enerjisi üretir.', base:{m:75,c:30,d:0}, factor:1.5 },
+  fusionReactor:   { id:'fusionReactor', cat:'resources', name:'Füzyon Reaktörü', icon:'⚛️', desc:'Deuterium tüketerek yüksek miktarda enerji üretir.', base:{m:900,c:360,d:180}, factor:1.8, req:{b:{deutSynth:5}, r:{energyTech:3}} },
+  metalStorage:    { id:'metalStorage', cat:'resources', name:'Metal Deposu', icon:'🏗️', desc:'Metal depolama kapasitesini artırır.', base:{m:1000,c:0,d:0}, factor:2.0 },
+  crystalStorage:  { id:'crystalStorage', cat:'resources', name:'Kristal Deposu', icon:'🏛️', desc:'Kristal depolama kapasitesini artırır.', base:{m:1000,c:500,d:0}, factor:2.0 },
+  deutTank:        { id:'deutTank', cat:'resources', name:'Deuterium Tankeri', icon:'🛢️', desc:'Deuterium depolama kapasitesini artırır.', base:{m:1000,c:1000,d:0}, factor:2.0 },
+  roboticsFactory: { id:'roboticsFactory', cat:'facilities', name:'Robot Fabrikası', icon:'🤖', desc:'Tüm bina inşaat sürelerini önemli ölçüde kısaltır.', base:{m:400,c:120,d:200}, factor:2.0 },
+  shipyard:        { id:'shipyard', cat:'facilities', name:'Tersane', icon:'🛸', desc:'Uzay gemisi ve gezegen savunması üretimini açar ve hızlandırır.', base:{m:400,c:200,d:100}, factor:2.0, req:{b:{roboticsFactory:2}} },
+  researchLab:     { id:'researchLab', cat:'facilities', name:'Araştırma Laboratuvarı', icon:'🔬', desc:'Yeni teknolojilerin araştırılmasını sağlar.', base:{m:200,c:400,d:200}, factor:2.0 },
+  naniteFactory:   { id:'naniteFactory', cat:'facilities', name:'Nanit Fabrikası', icon:'🧬', desc:'Her seviyede bina, gemi ve savunma üretim süresini yarıya indirir.', base:{m:100000,c:50000,d:10000}, factor:2.0, req:{b:{roboticsFactory:5}, r:{computerTech:5}} }
+};
+
+const RESEARCH = {
+  energyTech:      { id:'energyTech', name:'Enerji Tekniği', icon:'⚡', desc:'İleri enerji ve silah teknolojilerinin temelidir.', base:{m:0,c:800,d:400}, factor:2.0, req:{b:{researchLab:1}} },
+  laserTech:       { id:'laserTech', name:'Lazer Tekniği', icon:'🔦', desc:'Lazer silahları ve savunma kulelerini açar.', base:{m:200,c:100,d:0}, factor:2.0, req:{b:{researchLab:1}, r:{energyTech:2}} },
+  ionTech:         { id:'ionTech', name:'İyon Tekniği', icon:'💠', desc:'Kruvazör ve İyon Topu teknolojisini açar.', base:{m:1000,c:300,d:100}, factor:2.0, req:{b:{researchLab:4}, r:{laserTech:5, energyTech:4}} },
+  hyperspaceTech:  { id:'hyperspaceTech', name:'Hiperuzay Tekniği', icon:'🌌', desc:'Ağır savaş gemileri ve hiperuzay itkisinin temelidir.', base:{m:0,c:4000,d:2000}, factor:2.0, req:{b:{researchLab:7}, r:{energyTech:5, shieldTech:5}} },
+  combustionDrive: { id:'combustionDrive', name:'Yanmalı Motor', icon:'🚀', desc:'Nakliye ve hafif avcı gemilerinin motor teknolojisidir.', base:{m:400,c:0,d:600}, factor:2.0, req:{b:{researchLab:1}, r:{energyTech:1}} },
+  impulseDrive:    { id:'impulseDrive', name:'İtki Motoru', icon:'💫', desc:'Ağır avcı, kruvazör ve koloni gemilerini açar.', base:{m:2000,c:4000,d:600}, factor:2.0, req:{b:{researchLab:2}, r:{energyTech:1}} },
+  hyperspaceDrive: { id:'hyperspaceDrive', name:'Hiperuzay İtkisi', icon:'🌠', desc:'Komuta Gemisi, Muhrip ve Ölüm Yıldızı motorudur.', base:{m:10000,c:20000,d:6000}, factor:2.0, req:{b:{researchLab:7}, r:{hyperspaceTech:3}} },
+  espionageTech:   { id:'espionageTech', name:'Casusluk Tekniği', icon:'🛰️', desc:'Casusluk raporlarında filo ve savunma detaylarını açar.', base:{m:200,c:1000,d:200}, factor:2.0, req:{b:{researchLab:3}} },
+  computerTech:    { id:'computerTech', name:'Bilgisayar Tekniği', icon:'💻', desc:'Her seviye maksimum filo slotunu +1 artırır.', base:{m:0,c:400,d:600}, factor:2.0, req:{b:{researchLab:1}} },
+  astrophysics:    { id:'astrophysics', name:'Astrofizik', icon:'🔭', desc:'Her 2 seviyede +1 yeni koloni gezegeni kurma hakkı verir.', base:{m:4000,c:8000,d:4000}, factor:1.75, req:{b:{researchLab:3}, r:{espionageTech:4, impulseDrive:3}} },
+  weaponsTech:     { id:'weaponsTech', name:'Silah Tekniği', icon:'⚔️', desc:'Tüm gemi ve savunmaların saldırı gücünü +%10 artırır.', base:{m:800,c:200,d:0}, factor:2.0, req:{b:{researchLab:4}} },
+  shieldTech:      { id:'shieldTech', name:'Kalkan Tekniği', icon:'🛡️', desc:'Tüm birimlerin kalkan gücünü +%10 artırır.', base:{m:200,c:600,d:0}, factor:2.0, req:{b:{researchLab:6}, r:{energyTech:3}} },
+  armorTech:       { id:'armorTech', name:'Zırh Tekniği', icon:'🔩', desc:'Tüm birimlerin gövde zırhını +%10 artırır.', base:{m:1000,c:0,d:0}, factor:2.0, req:{b:{researchLab:2}} }
+};
+
+const SHIPS = {
+  smallCargo:     { id:'smallCargo', name:'Küçük Nakliye', icon:'📦', desc:'Hızlı yağma ve kaynak taşımacılığı için çevik nakliye.', cost:{m:2000,c:2000,d:0}, atk:5, shd:10, hull:400, cargo:5000, req:{b:{shipyard:2}, r:{combustionDrive:2}} },
+  largeCargo:     { id:'largeCargo', name:'Büyük Nakliye', icon:'🚛', desc:'25.000 birimlik devasa ambar kapasitesi.', cost:{m:6000,c:6000,d:0}, atk:5, shd:25, hull:1200, cargo:25000, req:{b:{shipyard:4}, r:{combustionDrive:6}} },
+  lightFighter:   { id:'lightFighter', name:'Hafif Avcı', icon:'✈️', desc:'Ekonomik ve seri üretilen çevik savaş gemisi.', cost:{m:3000,c:1000,d:0}, atk:50, shd:10, hull:400, cargo:50, req:{b:{shipyard:1}, r:{combustionDrive:1}} },
+  heavyFighter:   { id:'heavyFighter', name:'Ağır Avcı', icon:'🛩️', desc:'Güçlendirilmiş zırhlı ön cephe savaşçısı.', cost:{m:6000,c:4000,d:0}, atk:150, shd:25, hull:1000, cargo:100, req:{b:{shipyard:3}, r:{armorTech:2, impulseDrive:2}} },
+  cruiser:        { id:'cruiser', name:'Kruvazör', icon:'🚀', desc:'Hafif avcı ve roketatarlara karşı hızlı kruvazör.', cost:{m:20000,c:7000,d:2000}, atk:400, shd:50, hull:2700, cargo:800, req:{b:{shipyard:5}, r:{impulseDrive:4, ionTech:2}} },
+  battleship:     { id:'battleship', name:'Komuta Gemisi', icon:'🛸', desc:'Filonun ana vurucu gücü olan ağır savaş gemisi.', cost:{m:45000,c:15000,d:0}, atk:1000, shd:200, hull:6000, cargo:1500, req:{b:{shipyard:7}, r:{hyperspaceDrive:4}} },
+  colonyShip:     { id:'colonyShip', name:'Koloni Gemisi', icon:'🌍', desc:'Galaksideki boş gezegenlere yeni koloni kurar.', cost:{m:10000,c:20000,d:10000}, atk:50, shd:100, hull:3000, cargo:7500, req:{b:{shipyard:4}, r:{impulseDrive:3}} },
+  recycler:       { id:'recycler', name:'Geri Dönüşümcü', icon:'♻️', desc:'Savaş sonrası oluşan Harabe Alanlarını toplar.', cost:{m:10000,c:6000,d:2000}, atk:1, shd:10, hull:1600, cargo:20000, req:{b:{shipyard:4}, r:{combustionDrive:6, shieldTech:2}} },
+  espionageProbe: { id:'espionageProbe', name:'Casus Sondası', icon:'📡', desc:'Işık hızında istihbarat toplayan insansız sonda.', cost:{m:0,c:1000,d:0}, atk:0, shd:0, hull:100, cargo:5, req:{b:{shipyard:3}, r:{combustionDrive:3, espionageTech:2}} },
+  destroyer:      { id:'destroyer', name:'Muhrip', icon:'⚡', desc:'Ağır zırhlı, yüksek ateş gücüne sahip filo avcısı.', cost:{m:60000,c:50000,d:15000}, atk:2000, shd:500, hull:11000, cargo:2000, req:{b:{shipyard:9}, r:{hyperspaceDrive:6, hyperspaceTech:5}} },
+  deathstar:      { id:'deathstar', name:'Ölüm Yıldızı', icon:'🌑', desc:'Ay büyüklüğünde nihai süper silah.', cost:{m:500000,c:400000,d:100000}, atk:20000, shd:5000, hull:90000, cargo:100000, req:{b:{shipyard:12}, r:{hyperspaceDrive:7, hyperspaceTech:6}} }
+};
+
+const DEFENSES = {
+  rocketLauncher:  { id:'rocketLauncher', name:'Roketatar', icon:'🧨', desc:'Ucuz ve etkili temel gezegen savunma bataryası.', cost:{m:2000,c:0,d:0}, atk:80, shd:20, hull:200, req:{b:{shipyard:1}} },
+  lightLaser:      { id:'lightLaser', name:'Hafif Lazer', icon:'🔫', desc:'Avcı filolarına karşı hızlı lazer savunması.', cost:{m:1500,c:500,d:0}, atk:100, shd:25, hull:200, req:{b:{shipyard:2}, r:{energyTech:1, laserTech:3}} },
+  heavyLaser:      { id:'heavyLaser', name:'Ağır Lazer', icon:'📡', desc:'Yüksek enerjili çift namlulu savunma kulesi.', cost:{m:6000,c:2000,d:0}, atk:250, shd:100, hull:800, req:{b:{shipyard:4}, r:{energyTech:3, laserTech:6}} },
+  gaussCannon:     { id:'gaussCannon', name:'Gauss Topu', icon:'🧲', desc:'Ağır gemilerin zırhını delen elektromanyetik top.', cost:{m:20000,c:15000,d:2000}, atk:1100, shd:200, hull:3500, req:{b:{shipyard:6}, r:{energyTech:6, weaponsTech:3, shieldTech:1}} },
+  ionCannon:       { id:'ionCannon', name:'İyon Topu', icon:'💠', desc:'Yüksek kalkanlı, düşman kalkanlarını zayıflatan kule.', cost:{m:5000,c:3000,d:0}, atk:150, shd:500, hull:800, req:{b:{shipyard:4}, r:{ionTech:4}} },
+  plasmaTurret:    { id:'plasmaTurret', name:'Plazma Atıcı', icon:'🌋', desc:'En güçlü gezegen savunma silahı.', cost:{m:50000,c:50000,d:30000}, atk:3000, shd:300, hull:10000, req:{b:{shipyard:8}, r:{energyTech:6, laserTech:8, ionTech:4}} },
+  smallShieldDome: { id:'smallShieldDome', name:'Küçük Kalkan Kubbesi', icon:'🫧', desc:'Tüm gezegeni koruyan kalkan (Maks. 1).', cost:{m:10000,c:10000,d:0}, atk:1, shd:2000, hull:2000, max:1, req:{b:{shipyard:1}, r:{shieldTech:2}} },
+  largeShieldDome: { id:'largeShieldDome', name:'Büyük Kalkan Kubbesi', icon:'🌐', desc:'Devasa gezegen kalkanı (Maks. 1).', cost:{m:50000,c:50000,d:0}, atk:1, shd:10000, hull:10000, max:1, req:{b:{shipyard:6}, r:{shieldTech:6}} }
+};
+
+const AI_PROFILES = {
+  madenci:   { id:'madenci',   label:'Madenci',      icon:'⛏️', color:'#38bdf8', eco:1.7, res:1.0, mil:0.5, loot:1.4 },
+  filocu:    { id:'filocu',    label:'Filocu',       icon:'⚔️', color:'#ff5252', eco:0.9, res:1.1, mil:1.9, loot:1.0 },
+  bilim:     { id:'bilim',     label:'Bilim İnsanı', icon:'🔬', color:'#c084fc', eco:1.1, res:1.9, mil:0.7, loot:1.1 },
+  kaplumbaga:{ id:'kaplumbaga',label:'Kaplumbağa',   icon:'🐢', color:'#76e05b', eco:1.2, res:1.0, mil:1.3, loot:1.2 },
+  tuccar:    { id:'tuccar',    label:'Tüccar',       icon:'⚖️', color:'#ffcc33', eco:1.5, res:1.1, mil:0.4, loot:1.8 },
+  dengeli:   { id:'dengeli',   label:'Dengeli',      icon:'⚖️', color:'#94a3b8', eco:1.2, res:1.2, mil:1.2, loot:1.2 }
+};
+
+const AI_PREFIXES = ['Lord','Amiral','İmparator','Komutan','General','Baron','Kaptan','Arşidük','Kral','Vezir'];
+const AI_NAMES = ['Vexor','Drak','Kael','Kryos','Nyx','Solis','Zarek','Morgath','Orin','Thane','Lyra','Valen','Xylar','Cyrus','Valkor','Aurelius','Zephyr','Kaelen','Drax','Soren','Riven','Tarsis','Malik','Vesper'];
+const PLANET_COLORS = ['#38bdf8','#f59e0b','#10b981','#a855f7','#ef4444','#14b8a6','#ec4899','#eab308'];
+
+/* ============================================================================
+   2. STATE MANAGEMENT & MULTI-PLANET + AI GENERATION
+   ============================================================================ */
+const SAVE_KEY = 'ogame_solo_official_v4';
+const DAY_MS = 24 * 3600 * 1000;
+
+let state = null;
+let activeTab = 'overview';
+let currentSystem = 1;
+let fleetPrefill = { system: 1, pos: 5, mission: 'attack' };
+let rankFilter = { tab: 'total', profile: 'all', search: '' };
+
+function emptyMap(obj) {
+  const m = {};
+  Object.keys(obj).forEach(k => m[k] = 0);
+  return m;
+}
+
+function createPlanet(name, sys, pos, isHome = false) {
+  const minT = isHome ? -12 : Math.floor(Math.random() * 60) - 35;
+  return {
+    id: 'p_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+    name,
+    sys,
+    pos,
+    diameter: isHome ? 12800 : 10400 + Math.floor(Math.random() * 4800),
+    maxFields: isHome ? 285 : 165 + Math.floor(Math.random() * 110),
+    tempMin: minT,
+    tempMax: minT + 40,
+    color: isHome ? '#38bdf8' : PLANET_COLORS[Math.floor(Math.random() * PLANET_COLORS.length)],
+    res: isHome ? { m: 1200, c: 600, d: 150 } : { m: 500, c: 500, d: 0 },
+    buildings: emptyMap(BUILDINGS),
+    ships: emptyMap(SHIPS),
+    defense: emptyMap(DEFENSES),
+    queues: { building: null, shipyard: [] }
+  };
+}
+
+function getActivePlanet() {
+  return state.planets[state.activePlanetIdx] || state.planets[0];
+}
+
+function generateEmptyGalaxy() {
+  const gal = {};
+  for (let s = 1; s <= 15; s++) {
+    gal[s] = {};
+    for (let p = 1; p <= 15; p++) {
+      gal[s][p] = { type: 'empty', debris: { m: 0, c: 0 } };
+    }
+  }
+  return gal;
+}
+
+function spawnAiWave(count, dayNum) {
+  const emptySlots = [];
+  for (let s = 1; s <= 15; s++) {
+    for (let p = 1; p <= 15; p++) {
+      if (state.galaxy[s][p].type === 'empty') emptySlots.push({ s, p });
+    }
+  }
+  const spawned = [];
+  const profileKeys = Object.keys(AI_PROFILES);
+
+  for (let i = 0; i < count && emptySlots.length > 0; i++) {
+    const idx = Math.floor(Math.random() * emptySlots.length);
+    const slot = emptySlots.splice(idx, 1)[0];
+    const profKey = profileKeys[Math.floor(Math.random() * profileKeys.length)];
+    const prof = AI_PROFILES[profKey];
+    const growth = +(0.6 + Math.random() * 1.2).toFixed(2);
+    const aiId = 'ai_' + Date.now() + '_' + Math.floor(Math.random() * 99999) + '_' + i;
+    const name = `${AI_PREFIXES[Math.floor(Math.random() * AI_PREFIXES.length)]} ${AI_NAMES[Math.floor(Math.random() * AI_NAMES.length)]}`;
+    const tier = Math.max(1, Math.ceil(slot.s / 3));
+
+    const baseEco = Math.floor((20 + Math.random() * 45) * prof.eco * growth);
+    const baseRes = Math.floor((10 + Math.random() * 25) * prof.res * growth);
+    const baseMil = Math.floor((12 + Math.random() * 35) * prof.mil * growth);
+
+    const ai = {
+      id: aiId,
+      name,
+      profile: profKey,
+      growth,
+      dayJoined: dayNum,
+      planets: 1,
+      home: { s: slot.s, p: slot.p },
+      scores: { eco: baseEco, res: baseRes, mil: baseMil },
+      prevRank: null
+    };
+    state.ais.push(ai);
+
+    state.galaxy[slot.s][slot.p] = {
+      type: 'ai',
+      aiId,
+      name: `${name.split(' ')[1]} Üssü`,
+      owner: name,
+      profile: profKey,
+      color: PLANET_COLORS[(slot.s + slot.p) % PLANET_COLORS.length],
+      tier,
+      res: {
+        m: Math.floor(6500 * tier * prof.loot),
+        c: Math.floor(4200 * tier * prof.loot),
+        d: Math.floor(1500 * tier * prof.loot)
+      },
+      ships: {
+        lightFighter: Math.floor((2 + tier * 2) * prof.mil),
+        heavyFighter: profKey === 'filocu' ? tier * 2 : Math.floor(tier * prof.mil),
+        cruiser: tier >= 2 && profKey === 'filocu' ? tier : 0
+      },
+      defense: {
+        rocketLauncher: Math.floor((2 + tier * 2) * (profKey === 'kaplumbaga' ? 2.4 : 1)),
+        lightLaser: Math.floor((1 + tier) * (profKey === 'kaplumbaga' ? 2.2 : 0.8))
+      },
+      debris: { m: 0, c: 0 }
+    };
+    spawned.push(ai);
+  }
+  return spawned;
+}
+
+function createNewState() {
+  const now = Date.now();
+  const home = createPlanet('Ana Gezegen', 1, 4, true);
+  state = {
+    version: 4,
+    speed: 7,
+    modes: { warlike: true, peaceful: true },
+    dm: 500,
+    honor: 120,
+    universeDay: 1,
+    nextAiWaveAt: now + DAY_MS,
+    planets: [home],
+    activePlanetIdx: 0,
+    research: emptyMap(RESEARCH),
+    researchQueue: null,
+    galaxy: generateEmptyGalaxy(),
+    ais: [],
+    playerPrevRank: null,
+    fleets: [],
+    reports: [{
+      id: 'rep_init', kind: 'system', read: false, time: now,
+      title: 'OGame Solo İmparatorluğuna Hoş Geldin!',
+      html: 'Evren hızı varsayılan olarak <strong>7x</strong> ayarlandı. Evrene 14 farklı karakterde AI imparatorluğu yerleşti ve her gün <strong>+7 yeni AI</strong> katılacak. Üst çubuktan veya Genel Bakış kartından <strong>Savaşçıl</strong> ve <strong>Barışçıl</strong> modlarını dilediğin an bağımsız olarak açıp kapatabilirsin.'
+    }],
+    logs: [{ time: now, text: 'Ana Gezegen [1:1:4] kuruldu. 14 AI imparatorluğu galaksiye yerleşti.' }],
+    timers: { nextAiAttack: now + 180000, nextPeaceGift: now + 150000, nextAiGrow: now + 30000 },
+    lastTick: now
+  };
+
+  state.galaxy[1][4] = {
+    type: 'player',
+    planetId: home.id,
+    name: home.name,
+    owner: 'Sen',
+    color: home.color,
+    debris: { m: 0, c: 0 }
+  };
+
+  spawnAiWave(14, 1);
+  return state;
+}
+
+/* ============================================================================
+   3. FORMULAS, FORMATTING & ECONOMY
+   ============================================================================ */
+const fmt = (n) => Math.floor(n || 0).toLocaleString('tr-TR');
+function fmtCompact(n) {
+  n = Math.floor(n || 0);
+  if (n >= 1000000) return (n / 1000000).toFixed(2).replace('.', ',') + 'm';
+  if (n >= 10000) return (n / 1000).toFixed(1).replace('.', ',') + 'k';
+  return n.toLocaleString('tr-TR');
+}
+function fmtTime(sec) {
+  sec = Math.max(0, Math.ceil(sec));
+  const d = Math.floor(sec / 86400);
+  const h = Math.floor((sec % 86400) / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  if (d > 0) return `${d}g ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  if (h > 0) return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function getCost(def, lvl = 0) {
+  if (def.factor) {
+    return {
+      m: Math.floor(def.base.m * Math.pow(def.factor, lvl)),
+      c: Math.floor(def.base.c * Math.pow(def.factor, lvl)),
+      d: Math.floor(def.base.d * Math.pow(def.factor, lvl))
+    };
+  }
+  return { ...def.cost };
+}
+
+function canAfford(p, c, q = 1) {
+  return p.res.m >= c.m * q && p.res.c >= c.c * q && p.res.d >= c.d * q;
+}
+function spend(p, c, q = 1) {
+  p.res.m -= c.m * q; p.res.c -= c.c * q; p.res.d -= c.d * q;
+}
+
+function checkReq(p, def) {
+  if (!def.req) return { ok: true, list: [] };
+  const list = [];
+  if (def.req.b) for (const [k, v] of Object.entries(def.req.b)) list.push({ text: `${BUILDINGS[k].name} Sv.${v}`, met: (p.buildings[k] || 0) >= v });
+  if (def.req.r) for (const [k, v] of Object.entries(def.req.r)) list.push({ text: `${RESEARCH[k].name} Sv.${v}`, met: (state.research[k] || 0) >= v });
+  return { ok: list.every(x => x.met), list };
+}
+
+function getCaps(p) {
+  const cap = (lvl) => Math.floor(2.5 * Math.exp((20 * lvl) / 33)) * 4000;
+  return { m: cap(p.buildings.metalStorage), c: cap(p.buildings.crystalStorage), d: cap(p.buildings.deutTank) };
+}
+
+function getUsedFields(p) {
+  return Object.values(p.buildings).reduce((a, b) => a + b, 0);
+}
+
+function getProduction(p) {
+  const spd = state.speed;
+  const b = p.buildings;
+  const peaceMult = state.modes.peaceful ? 1.15 : 1.0;
+
+  const solarE = Math.floor(20 * b.solarPlant * Math.pow(1.1, b.solarPlant));
+  const fusionE = b.fusionReactor > 0 ? Math.floor(30 * b.fusionReactor * Math.pow(1.05 + state.research.energyTech * 0.01, b.fusionReactor)) : 0;
+  const energyTotal = solarE + fusionE;
+
+  const energyNeed =
+    Math.ceil(10 * b.metalMine * Math.pow(1.1, b.metalMine)) +
+    Math.ceil(10 * b.crystalMine * Math.pow(1.1, b.crystalMine)) +
+    Math.ceil(20 * b.deutSynth * Math.pow(1.1, b.deutSynth));
+  const energyNet = energyTotal - energyNeed;
+  const eff = energyNeed === 0 ? 1 : Math.min(1, energyTotal / energyNeed);
+
+  const mHr = Math.floor(((30 * spd) + (30 * b.metalMine * Math.pow(1.1, b.metalMine) * spd * eff)) * peaceMult);
+  const cHr = Math.floor(((15 * spd) + (20 * b.crystalMine * Math.pow(1.1, b.crystalMine) * spd * eff)) * peaceMult);
+  const fusionDeut = b.fusionReactor > 0 ? Math.ceil(10 * b.fusionReactor * Math.pow(1.1, b.fusionReactor) * spd) : 0;
+  const rawD = b.deutSynth > 0 ? Math.floor(10 * b.deutSynth * Math.pow(1.1, b.deutSynth) * 1.2 * spd * eff * peaceMult) : 0;
+  return { mHr, cHr, dHr: rawD - fusionDeut, energyTotal, energyNeed, energyNet, eff };
+}
+
+function getBuildSec(p, c) {
+  return Math.max(2, Math.round(((c.m + c.c) / (2500 * (1 + p.buildings.roboticsFactory) * Math.max(1, state.speed) * Math.pow(2, p.buildings.naniteFactory))) * 3600));
+}
+function getResSec(p, c) {
+  return Math.max(2, Math.round(((c.m + c.c) / (1000 * (1 + Math.max(1, p.buildings.researchLab)) * Math.max(1, state.speed))) * 3600));
+}
+function getUnitSec(p, c) {
+  return Math.max(1, Math.round(((c.m + c.c) / (2500 * (1 + Math.max(1, p.buildings.shipyard)) * Math.max(1, state.speed) * Math.pow(2, p.buildings.naniteFactory))) * 3600));
+}
+const getMaxFleets = () => 1 + (state.research.computerTech || 0);
+const getMaxPlanets = () => 1 + Math.floor((state.research.astrophysics || 0) / 2);
+
+function getPlayerScores() {
+  let eco = 0, res = 0, mil = 0;
+  for (const p of state.planets) {
+    for (const [id, l] of Object.entries(p.buildings)) for (let i = 0; i < l; i++) { const c = getCost(BUILDINGS[id], i); eco += c.m + c.c + c.d; }
+    for (const [id, n] of Object.entries(p.ships)) { const c = SHIPS[id].cost; mil += (c.m + c.c + c.d) * n; }
+    for (const [id, n] of Object.entries(p.defense)) { const c = DEFENSES[id].cost; mil += (c.m + c.c + c.d) * n; }
+  }
+  for (const [id, l] of Object.entries(state.research)) for (let i = 0; i < l; i++) { const c = getCost(RESEARCH[id], i); res += c.m + c.c + c.d; }
+  eco = Math.floor(eco / 1000);
+  res = Math.floor(res / 1000);
+  mil = Math.floor(mil / 1000);
+  return { eco, res, mil, total: eco + res + mil };
+}
+
+function getLeaderboard(sortBy = 'total') {
+  const ps = getPlayerScores();
+  const rows = [{
+    id: 'player', isPlayer: true, name: 'Sen (İmparator)', profile: null,
+    planets: state.planets.length, home: { s: state.planets[0].sys, p: state.planets[0].pos },
+    scores: ps, prevRank: state.playerPrevRank
+  }];
+  for (const ai of state.ais) {
+    const t = ai.scores.eco + ai.scores.res + ai.scores.mil;
+    rows.push({
+      id: ai.id, isPlayer: false, name: ai.name, profile: ai.profile, growth: ai.growth,
+      planets: ai.planets, home: ai.home,
+      scores: { ...ai.scores, total: t }, prevRank: ai.prevRank
+    });
+  }
+  rows.sort((a, b) => b.scores[sortBy] - a.scores[sortBy]);
+  rows.forEach((r, i) => r.rank = i + 1);
+  return rows;
+}
+
+/* ============================================================================
+   4. TICK, AI SIMULATION, DAILY +7 WAVES & 6-ROUND COMBAT
+   ============================================================================ */
+function addLog(text) {
+  state.logs.unshift({ time: Date.now(), text });
+  if (state.logs.length > 35) state.logs.pop();
+}
+function addReport(kind, title, html) {
+  state.reports.unshift({ id: 'r_' + Date.now() + Math.random(), kind, title, html, time: Date.now(), read: false });
+  if (state.reports.length > 50) state.reports.pop();
+}
+
+function applyResourcesAll(deltaSec) {
+  if (deltaSec <= 0 || state.speed === 0) return { m: 0, c: 0, d: 0 };
+  const hrs = deltaSec / 3600;
+  let tm = 0, tc = 0, td = 0;
+  for (const p of state.planets) {
+    const prod = getProduction(p), caps = getCaps(p);
+    const bm = p.res.m, bc = p.res.c, bd = p.res.d;
+    if (p.res.m < caps.m) p.res.m = Math.min(caps.m, p.res.m + prod.mHr * hrs);
+    if (p.res.c < caps.c) p.res.c = Math.min(caps.c, p.res.c + prod.cHr * hrs);
+    if (prod.dHr >= 0) { if (p.res.d < caps.d) p.res.d = Math.min(caps.d, p.res.d + prod.dHr * hrs); }
+    else p.res.d = Math.max(0, p.res.d + prod.dHr * hrs);
+    tm += p.res.m - bm; tc += p.res.c - bc; td += p.res.d - bd;
+  }
+  return { m: tm, c: tc, d: td };
+}
+
+function simulateAiGrowth(deltaSec) {
+  if (deltaSec <= 0 || state.speed === 0) return;
+  const hrs = (deltaSec / 3600) * Math.max(1, state.speed / 4);
+  // Save previous ranks before growing
+  const prevBoard = getLeaderboard('total');
+  prevBoard.forEach(r => {
+    if (r.isPlayer) state.playerPrevRank = r.rank;
+    else { const ai = state.ais.find(a => a.id === r.id); if (ai) ai.prevRank = r.rank; }
+  });
+
+  for (const ai of state.ais) {
+    const prof = AI_PROFILES[ai.profile] || AI_PROFILES.dengeli;
+    ai.scores.eco += Math.floor((8 + Math.random() * 14) * prof.eco * ai.growth * hrs);
+    ai.scores.res += Math.floor((4 + Math.random() * 9) * prof.res * ai.growth * hrs);
+    ai.scores.mil += Math.floor((6 + Math.random() * 12) * prof.mil * ai.growth * hrs);
+    // Regenerate AI planet resources
+    const sl = state.galaxy[ai.home.s]?.[ai.home.p];
+    if (sl && sl.res) {
+      const cap = 40000 * (sl.tier || 1) * prof.loot;
+      sl.res.m = Math.min(cap, sl.res.m + Math.floor(900 * prof.eco * hrs));
+      sl.res.c = Math.min(cap, sl.res.c + Math.floor(600 * prof.eco * hrs));
+      sl.res.d = Math.min(cap * 0.5, sl.res.d + Math.floor(250 * prof.eco * hrs));
+    }
+  }
+}
+
+function triggerManualAiWave() {
+  state.universeDay++;
+  state.nextAiWaveAt = Date.now() + DAY_MS;
+  const spawned = spawnAiWave(7, state.universeDay);
+  addLog(`🌌 Gün ${state.universeDay}: ${spawned.length} yeni AI imparatorluğu galaksiye katıldı!`);
+  addReport('system', `🌌 Yeni Gün (${state.universeDay}. Gün): +${spawned.length} AI Katıldı`,
+    spawned.length > 0
+      ? `Evrene yeni katılan imparatorluklar:<br/>` + spawned.map(a => `• <strong>${a.name}</strong> (${AI_PROFILES[a.profile].icon} ${AI_PROFILES[a.profile].label}) — [1:${a.home.s}:${a.home.p}]`).join('<br/>')
+      : 'Galakside boş gezegen kalmadığı için yeni AI yerleşemedi.'
+  );
+  toast(`🌌 +${spawned.length} yeni AI imparatorluğu katıldı!`, 'info');
+  renderView();
+  updateChrome(Date.now());
+  saveGame();
+}
+
+function tick() {
+  const now = Date.now();
+  const delta = (now - state.lastTick) / 1000;
+  state.lastTick = now;
+
+  applyResourcesAll(delta);
+
+  let dirty = false;
+
+  // Planet queues
+  for (const p of state.planets) {
+    if (p.queues.building && now >= p.queues.building.end) {
+      const q = p.queues.building;
+      p.buildings[q.id] = q.lvl;
+      p.queues.building = null;
+      addLog(`✅ ${p.name}: ${BUILDINGS[q.id].name} Sv.${q.lvl} tamamlandı.`);
+      toast(`✅ ${BUILDINGS[q.id].name} Sv.${q.lvl} tamamlandı!`, 'success');
+      dirty = true;
+    }
+    if (p.queues.shipyard.length > 0) {
+      const q = p.queues.shipyard[0];
+      while (q.rem > 0 && now >= q.nextEnd) {
+        if (q.kind === 'ship') p.ships[q.id]++; else p.defense[q.id]++;
+        q.rem--;
+        q.nextEnd += q.unitSec * 1000;
+        dirty = true;
+      }
+      if (q.rem <= 0) {
+        const name = (q.kind === 'ship' ? SHIPS[q.id] : DEFENSES[q.id]).name;
+        addLog(`🚀 ${p.name}: ${q.total}x ${name} üretildi.`);
+        toast(`🚀 ${q.total}x ${name} hazır!`, 'info');
+        p.queues.shipyard.shift();
+        if (p.queues.shipyard.length > 0) p.queues.shipyard[0].nextEnd = now + p.queues.shipyard[0].unitSec * 1000;
+        dirty = true;
+      }
+    }
+  }
+
+  // Global Research Queue
+  if (state.researchQueue && now >= state.researchQueue.end) {
+    const q = state.researchQueue;
+    state.research[q.id] = q.lvl;
+    state.researchQueue = null;
+    addLog(`🔬 ${RESEARCH[q.id].name} Sv.${q.lvl} araştırıldı.`);
+    toast(`🔬 ${RESEARCH[q.id].name} Sv.${q.lvl} tamamlandı!`, 'success');
+    dirty = true;
+  }
+
+  // Fleets
+  for (let i = state.fleets.length - 1; i >= 0; i--) {
+    if (now >= state.fleets[i].arrival) {
+      resolveFleet(state.fleets[i], i, now);
+      dirty = true;
+    }
+  }
+
+  // Daily +7 AI Wave Check
+  if (now >= state.nextAiWaveAt) {
+    const waves = Math.min(5, Math.floor((now - state.nextAiWaveAt) / DAY_MS) + 1);
+    for (let w = 0; w < waves; w++) {
+      state.universeDay++;
+      spawnAiWave(7, state.universeDay);
+    }
+    state.nextAiWaveAt = now + DAY_MS;
+    addLog(`🌌 Yeni Gün (${state.universeDay}): +${waves * 7} yeni AI imparatorluğu katıldı.`);
+    dirty = true;
+  }
+
+  if (state.speed > 0) {
+    if (now >= state.timers.nextAiGrow) {
+      state.timers.nextAiGrow = now + 30000;
+      simulateAiGrowth(30);
+    }
+    if (state.modes.warlike && now >= state.timers.nextAiAttack) {
+      state.timers.nextAiAttack = now + Math.max(100000, 280000 / Math.sqrt(state.speed));
+      maybeAiAttack(now);
+    }
+    if (state.modes.peaceful && now >= state.timers.nextPeaceGift) {
+      state.timers.nextPeaceGift = now + Math.max(95000, 240000 / Math.sqrt(state.speed));
+      triggerPeaceGift();
+    }
+  }
+
+  updateChrome(now);
+  if (dirty) renderView();
+}
+
+function maybeAiAttack(now) {
+  if (!state.modes.warlike || getPlayerScores().total < 15) return;
+  if (state.fleets.some(f => f.mission === 'hostile')) return;
+  const agresif = state.ais.filter(a => a.profile === 'filocu');
+  const attacker = agresif.length ? agresif[Math.floor(Math.random() * agresif.length)] : state.ais[0];
+  if (!attacker) return;
+  const targetP = state.planets[Math.floor(Math.random() * state.planets.length)];
+  const sc = Math.max(1, Math.floor(getPlayerScores().total / 50));
+  const aiShips = { lightFighter: Math.min(35, 3 + sc * 2), heavyFighter: sc >= 2 ? sc : 0, cruiser: sc >= 4 ? Math.floor(sc / 2) : 0 };
+  const sec = Math.max(45, Math.round(140 / Math.max(1, state.speed / 3)));
+
+  state.fleets.push({
+    id: 'ai_atk_' + now, mission: 'hostile', attackerName: attacker.name,
+    from: { s: attacker.home.s, p: attacker.home.p },
+    to: { s: targetP.sys, p: targetP.pos, planetId: targetP.id },
+    ships: aiShips, cargo: { m: 0, c: 0, d: 0 }, arrival: now + sec * 1000, durMs: sec * 1000
+  });
+  addLog(`🚨 SALDIRI UYARISI: ${attacker.name} -> ${targetP.name} [1:${targetP.sys}:${targetP.pos}]`);
+  toast(`🚨 ${attacker.name} saldırıya geçti (${fmtTime(sec)})!`, 'danger');
+}
+
+function triggerPeaceGift() {
+  if (!state.modes.peaceful) return;
+  const p = getActivePlanet();
+  const caps = getCaps(p);
+  const gm = Math.floor((900 + Math.random() * 1400) * Math.max(1, state.speed / 3));
+  const gc = Math.floor((550 + Math.random() * 900) * Math.max(1, state.speed / 3));
+  p.res.m = Math.min(caps.m, p.res.m + gm);
+  p.res.c = Math.min(caps.c, p.res.c + gc);
+  addReport('peaceful', '🕊️ Diplomatik Yardım Konvoyu', `Barışçıl Mod bonusuyla <strong>${p.name}</strong> gezegenine <strong>+${fmt(gm)} Metal</strong> ve <strong>+${fmt(gc)} Kristal</strong> teslim edildi.`);
+  toast(`🕊️ Diplomatik Yardım: +${fmt(gm)} M, +${fmt(gc)} K`, 'success');
+}
+
+function simulateCombat(atkShips, atkT, defShips, defDefs, defT) {
+  const build = (sm, dm, t) => {
+    const arr = [];
+    const am = 1 + (t.w || 0) * 0.1, smul = 1 + (t.s || 0) * 0.1, hm = 1 + (t.a || 0) * 0.1;
+    for (const [id, n] of Object.entries(sm || {})) { const sp = SHIPS[id]; if (!sp) continue; for (let i = 0; i < n; i++) arr.push({ id, isShip: true, atk: sp.atk*am, maxShd: sp.shd*smul, shd: sp.shd*smul, hull: sp.hull*hm }); }
+    for (const [id, n] of Object.entries(dm || {})) { const sp = DEFENSES[id]; if (!sp) continue; for (let i = 0; i < n; i++) arr.push({ id, isShip: false, atk: sp.atk*am, maxShd: sp.shd*smul, shd: sp.shd*smul, hull: sp.hull*hm }); }
+    return arr;
+  };
+  let A = build(atkShips, {}, atkT), D = build(defShips, defDefs, defT), rounds = 0;
+  for (let r = 1; r <= 6; r++) {
+    if (!A.length || !D.length) break;
+    rounds = r;
+    A.forEach(u => u.shd = u.maxShd); D.forEach(u => u.shd = u.maxShd);
+    const fire = (sh, tg) => {
+      for (const s of sh) {
+        if (!tg.length || s.atk <= 0) continue;
+        const t = tg[Math.floor(Math.random() * tg.length)];
+        if (s.atk < t.maxShd * 0.01) continue;
+        if (t.shd >= s.atk) t.shd -= s.atk; else { const rem = s.atk - t.shd; t.shd = 0; t.hull -= rem; }
+      }
+    };
+    fire(A, D); fire(D, A);
+    A = A.filter(u => u.hull > 0); D = D.filter(u => u.hull > 0);
+  }
+  const survA = {}, survDS = {}, survDD = {};
+  A.forEach(u => survA[u.id] = (survA[u.id] || 0) + 1);
+  D.forEach(u => { if (u.isShip) survDS[u.id] = (survDS[u.id] || 0) + 1; else survDD[u.id] = (survDD[u.id] || 0) + 1; });
+
+  let dm = 0, dc = 0;
+  for (const [id, o] of Object.entries(atkShips || {})) { const lost = o - (survA[id] || 0); if (lost > 0 && SHIPS[id]) { dm += Math.floor(SHIPS[id].cost.m * lost * 0.3); dc += Math.floor(SHIPS[id].cost.c * lost * 0.3); } }
+  for (const [id, o] of Object.entries(defShips || {})) { const lost = o - (survDS[id] || 0); if (lost > 0 && SHIPS[id]) { dm += Math.floor(SHIPS[id].cost.m * lost * 0.3); dc += Math.floor(SHIPS[id].cost.c * lost * 0.3); } }
+  for (const [id, o] of Object.entries(defDefs || {})) { const lost = o - (survDD[id] || 0); if (lost > 0) survDD[id] = (survDD[id] || 0) + Math.round(lost * 0.7); }
+
+  const winner = (D.length === 0 && A.length > 0) ? 'attacker' : (A.length === 0 && D.length > 0) ? 'defender' : 'draw';
+  return { winner, rounds, survA, survDS, survDD, debris: { m: dm, c: dc } };
+}
+
+const getCargoCap = (sm) => Object.entries(sm || {}).reduce((acc, [id, n]) => acc + (SHIPS[id]?.cargo || 0) * n, 0);
+
+function resolveFleet(f, idx, now) {
+  if (f.returning) {
+    const homeP = state.planets.find(x => x.id === f.originPlanetId) || state.planets[0];
+    for (const [id, n] of Object.entries(f.ships)) homeP.ships[id] = (homeP.ships[id] || 0) + n;
+    const caps = getCaps(homeP);
+    homeP.res.m = Math.min(caps.m, homeP.res.m + (f.cargo.m || 0));
+    homeP.res.c = Math.min(caps.c, homeP.res.c + (f.cargo.c || 0));
+    homeP.res.d = Math.min(caps.d, homeP.res.d + (f.cargo.d || 0));
+    addLog(`🛬 ${homeP.name}: Filo döndü (+${fmt(f.cargo.m)} M, +${fmt(f.cargo.c)} K, +${fmt(f.cargo.d)} D).`);
+    toast(`🛬 Filo ${homeP.name} üssüne döndü!`, 'info');
+    state.fleets.splice(idx, 1);
+    return;
+  }
+
+  if (f.mission === 'hostile') {
+    if (!state.modes.warlike) { state.fleets.splice(idx, 1); return; }
+    const tp = state.planets.find(x => x.id === f.to.planetId) || state.planets[0];
+    const res = simulateCombat(f.ships, { w: 2, s: 2, a: 2 }, tp.ships, tp.defense, { w: state.research.weaponsTech, s: state.research.shieldTech, a: state.research.armorTech });
+    for (const id of Object.keys(tp.ships)) tp.ships[id] = res.survDS[id] || 0;
+    for (const id of Object.keys(tp.defense)) tp.defense[id] = res.survDD[id] || 0;
+    state.galaxy[tp.sys][tp.pos].debris.m += res.debris.m;
+    state.galaxy[tp.sys][tp.pos].debris.c += res.debris.c;
+    let lootTxt = 'Savunman düşmanı püskürttü!';
+    if (res.winner === 'attacker') {
+      const lm = Math.floor(tp.res.m * 0.35), lc = Math.floor(tp.res.c * 0.35), ld = Math.floor(tp.res.d * 0.35);
+      tp.res.m -= lm; tp.res.c -= lc; tp.res.d -= ld;
+      lootTxt = `Düşman <strong>${fmt(lm)} M, ${fmt(lc)} K, ${fmt(ld)} D</strong> yağmaladı!`;
+    } else {
+      state.honor += 25;
+    }
+    addReport('combat', `⚔️ Savunma Savaşı: ${tp.name}`, `<strong>${f.attackerName}</strong> saldırdı (${res.rounds} tur). Sonuç: <strong>${res.winner === 'defender' ? 'ZAFER' : 'YENİLGİ'}</strong>.<br/>${lootTxt}<br/>Harabe: ${fmt(res.debris.m)} M / ${fmt(res.debris.c)} K.`);
+    toast(`⚔️ ${tp.name} saldırıya uğradı!`, 'danger');
+    state.fleets.splice(idx, 1);
+    return;
+  }
+
+  const { s, p } = f.to;
+  if (f.mission === 'colonize') {
+    const slot = state.galaxy[s]?.[p];
+    if (slot && slot.type === 'empty' && state.planets.length < getMaxPlanets()) {
+      const col = createPlanet(`Koloni ${state.planets.length}`, s, p, false);
+      state.planets.push(col);
+      state.galaxy[s][p] = { type: 'player', planetId: col.id, name: col.name, owner: 'Sen', color: col.color, debris: slot.debris || { m: 0, c: 0 } };
+      addReport('system', `🌍 Kolonileştirme Başarılı [1:${s}:${p}]`, `Yeni gezegenin <strong>${col.name}</strong> kuruldu! Sağdaki gezegen listesinden geçiş yapabilirsin.`);
+      toast(`🌍 Yeni koloni [1:${s}:${p}] kuruldu!`, 'success');
+      f.ships.colonyShip = Math.max(0, (f.ships.colonyShip || 1) - 1);
+      if (Object.values(f.ships).reduce((a, b) => a + b, 0) > 0) { f.returning = true; f.arrival = now + f.durMs; }
+      else state.fleets.splice(idx, 1);
+    } else {
+      addReport('system', `🌍 Kolonileştirme Başarısız [1:${s}:${p}]`, 'Hedef konum dolu veya Astrofizik seviyen yeni koloni için yetersiz.');
+      f.returning = true; f.arrival = now + f.durMs;
+    }
+    return;
+  }
+
+  if (f.mission === 'expedition') {
+    const bonus = state.modes.peaceful ? 1.35 : 1.0;
+    const roll = Math.random();
+    let msg = '';
+    if (roll < (state.modes.peaceful ? 0.55 : 0.4)) {
+      const fm = Math.floor((2500 + Math.random() * 5500) * bonus * Math.max(1, state.speed / 4));
+      const fc = Math.floor((1500 + Math.random() * 3800) * bonus * Math.max(1, state.speed / 4));
+      f.cargo.m += fm; f.cargo.c += fc;
+      msg = `Zengin asteroit kuşağı bulundu! <strong>+${fmt(fm)} Metal</strong> ve <strong>+${fmt(fc)} Kristal</strong> toplandı.`;
+    } else if (roll < 0.72) {
+      const dmGain = Math.floor(80 + Math.random() * 170);
+      state.dm += dmGain;
+      msg = `Derin uzay anomalisinden <strong>+${dmGain} Karanlık Madde</strong> elde edildi!`;
+    } else if (roll < 0.88) {
+      f.ships.lightFighter = (f.ships.lightFighter || 0) + 2;
+      f.ships.smallCargo = (f.ships.smallCargo || 0) + 1;
+      msg = `Terk edilmiş gemiler bulundu! <strong>+2 Hafif Avcı</strong> ve <strong>+1 Küçük Nakliye</strong> filona katıldı.`;
+    } else if (state.modes.warlike) {
+      const res = simulateCombat(f.ships, { w: state.research.weaponsTech, s: state.research.shieldTech, a: state.research.armorTech }, { lightFighter: 3 }, {}, { w: 1, s: 1, a: 1 });
+      f.ships = res.survA;
+      msg = `Korsan pususu yaşandı (${res.rounds} tur). Hayatta kalan gemiler üsse dönüyor.`;
+    } else {
+      msg = `Keşif sakin geçti, yeni yıldız haritaları kaydedildi.`;
+    }
+    addReport('expedition', `🌌 Keşif Raporu [1:${s}:16]`, msg);
+    f.returning = true; f.arrival = now + f.durMs;
+    return;
+  }
+
+  const target = state.galaxy[s]?.[p];
+  if (f.mission === 'spy') {
+    if (!target || target.type === 'empty') {
+      addReport('spy', `📡 Casusluk [1:${s}:${p}]`, 'Bu koordinatta gezegen yok.');
+    } else {
+      let html = `<strong>${target.name}</strong> (${target.owner})<br/>Kaynaklar: <strong>${fmt(target.res.m)} M</strong>, <strong>${fmt(target.res.c)} K</strong>, <strong>${fmt(target.res.d)} D</strong>`;
+      if (state.research.espionageTech >= 1) html += `<br/>Filo: <span class="text-[#5eb8ff]">${Object.entries(target.ships||{}).filter(([,v])=>v>0).map(([k,v])=>`${SHIPS[k].name}: ${v}`).join(', ') || 'Yok'}</span>`;
+      if (state.research.espionageTech >= 2) html += `<br/>Savunma: <span class="text-[#ffcc33]">${Object.entries(target.defense||{}).filter(([,v])=>v>0).map(([k,v])=>`${DEFENSES[k].name}: ${v}`).join(', ') || 'Yok'}</span>`;
+      addReport('spy', `📡 Casusluk Raporu [1:${s}:${p}]`, html);
+    }
+    f.returning = true; f.arrival = now + f.durMs;
+    return;
+  }
+
+  if (f.mission === 'harvest') {
+    const df = target?.debris || { m: 0, c: 0 };
+    const cap = getCargoCap(f.ships);
+    const tm = Math.min(df.m, Math.floor(cap / 2)), tc = Math.min(df.c, cap - tm);
+    df.m -= tm; df.c -= tc; f.cargo.m += tm; f.cargo.c += tc;
+    addReport('expedition', `♻️ Harabe Toplama [1:${s}:${p}]`, `<strong>${fmt(tm)} Metal</strong> ve <strong>${fmt(tc)} Kristal</strong> toplandı.`);
+    f.returning = true; f.arrival = now + f.durMs;
+    return;
+  }
+
+  if (f.mission === 'attack') {
+    if (!target || target.type === 'empty' || target.type === 'player') { f.returning = true; f.arrival = now + f.durMs; return; }
+    const res = simulateCombat(f.ships, { w: state.research.weaponsTech, s: state.research.shieldTech, a: state.research.armorTech }, target.ships, target.defense, { w: target.tier || 1, s: target.tier || 1, a: target.tier || 1 });
+    f.ships = res.survA; target.ships = res.survDS; target.defense = res.survDD;
+    target.debris.m += res.debris.m; target.debris.c += res.debris.c;
+    let lootTxt = 'Ganimet yok.';
+    if (res.winner === 'attacker') {
+      const cap = getCargoCap(f.ships);
+      const mm = Math.floor(target.res.m * 0.5), mc = Math.floor(target.res.c * 0.5), md = Math.floor(target.res.d * 0.5);
+      const ratio = Math.min(1, cap / (mm + mc + md || 1));
+      const lm = Math.floor(mm * ratio), lc = Math.floor(mc * ratio), ld = Math.floor(md * ratio);
+      target.res.m -= lm; target.res.c -= lc; target.res.d -= ld;
+      f.cargo.m += lm; f.cargo.c += lc; f.cargo.d += ld;
+      state.honor += 15;
+      lootTxt = `Ganimet: <strong class="text-[#76e05b]">${fmt(lm)} M, ${fmt(lc)} K, ${fmt(ld)} D</strong> (+15 Onur)`;
+    }
+    addReport('combat', `⚔️ Saldırı Raporu: ${target.name} [1:${s}:${p}]`,
+      `${res.rounds} tur sürdü. Sonuç: <strong>${res.winner==='attacker'?'ZAFER!':res.winner==='draw'?'BERABERE':'YENİLGİ'}</strong><br/>${lootTxt}<br/>Harabe: ${fmt(res.debris.m)} M / ${fmt(res.debris.c)} K.`
+    );
+    if (Object.values(f.ships).reduce((a, b) => a + b, 0) > 0) { f.returning = true; f.arrival = now + f.durMs; }
+    else state.fleets.splice(idx, 1);
+  }
+}
+
+/* ============================================================================
+   5. PLAYER ACTIONS
+   ============================================================================ */
+function setSpeed(spd) {
+  state.speed = spd;
+  updateChrome(Date.now());
+  if (activeTab === 'overview' || activeTab === 'settings') renderView();
+  saveGame();
+  toast(spd === 0 ? '⏸️ Evren duraklatıldı.' : `⚡ Evren hızı ${spd}x`, 'info');
+}
+
+function toggleMode(key) {
+  state.modes[key] = !state.modes[key];
+  if (key === 'warlike' && !state.modes.warlike) {
+    state.fleets = state.fleets.filter(f => f.mission !== 'hostile');
+  }
+  updateChrome(Date.now());
+  renderView();
+  saveGame();
+  toast(`${key === 'warlike' ? '⚔️ Savaşçıl Mod' : '🕊️ Barışçıl Mod'} ${state.modes[key] ? 'AÇILDI' : 'KAPATILDI'}.`, state.modes[key] ? 'success' : 'info');
+}
+
+function switchPlanet(idx) {
+  if (idx < 0 || idx >= state.planets.length) return;
+  state.activePlanetIdx = idx;
+  updateChrome(Date.now());
+  renderView();
+  saveGame();
+}
+
+function startBuilding(id) {
+  const p = getActivePlanet();
+  if (p.queues.building) return toast('Bu gezegende zaten bina inşaatı var!', 'danger');
+  if (getUsedFields(p) >= p.maxFields) return toast('Gezegende boş alan kalmadı!', 'danger');
+  const def = BUILDINGS[id];
+  if (!checkReq(p, def).ok) return toast('Gereksinimler karşılanmıyor!', 'danger');
+  const next = (p.buildings[id] || 0) + 1;
+  const cost = getCost(def, next - 1);
+  if (!canAfford(p, cost)) return toast('Yetersiz kaynak!', 'danger');
+  spend(p, cost);
+  const sec = getBuildSec(p, cost);
+  p.queues.building = { id, lvl: next, start: Date.now(), end: Date.now() + sec * 1000, cost };
+  addLog(`🏗️ ${p.name}: ${def.name} Sv.${next} inşaatı başladı.`);
+  renderView(); updateChrome(Date.now()); saveGame();
+}
+
+function cancelBuilding() {
+  const p = getActivePlanet();
+  if (!p.queues.building) return;
+  const c = p.queues.building.cost;
+  if (c) { p.res.m += c.m; p.res.c += c.c; p.res.d += c.d; }
+  p.queues.building = null;
+  toast('İnşaat iptal edildi, kaynaklar iade edildi.', 'info');
+  renderView(); updateChrome(Date.now()); saveGame();
+}
+
+function startResearch(id) {
+  const p = getActivePlanet();
+  if (state.researchQueue) return toast('Zaten devam eden bir araştırma var!', 'danger');
+  const def = RESEARCH[id];
+  if (!checkReq(p, def).ok) return toast('Gereksinimler karşılanmıyor!', 'danger');
+  const next = (state.research[id] || 0) + 1;
+  const cost = getCost(def, next - 1);
+  if (!canAfford(p, cost)) return toast('Yetersiz kaynak!', 'danger');
+  spend(p, cost);
+  const sec = getResSec(p, cost);
+  state.researchQueue = { id, lvl: next, start: Date.now(), end: Date.now() + sec * 1000, cost, planetId: p.id };
+  addLog(`🔬 ${def.name} Sv.${next} araştırması başladı.`);
+  renderView(); updateChrome(Date.now()); saveGame();
+}
+
+function cancelResearch() {
+  if (!state.researchQueue) return;
+  const p = state.planets.find(x => x.id === state.researchQueue.planetId) || getActivePlanet();
+  const c = state.researchQueue.cost;
+  if (c) { p.res.m += c.m; p.res.c += c.c; p.res.d += c.d; }
+  state.researchQueue = null;
+  toast('Araştırma iptal edildi, kaynaklar iade edildi.', 'info');
+  renderView(); updateChrome(Date.now()); saveGame();
+}
+
+function startUnit(id, kind) {
+  const p = getActivePlanet();
+  const def = kind === 'ship' ? SHIPS[id] : DEFENSES[id];
+  if (!checkReq(p, def).ok) return toast('Gereksinimler karşılanmıyor!', 'danger');
+  let qty = Math.max(1, parseInt(document.getElementById(`qty_${id}`)?.value || '1', 10) || 1);
+  if (def.max) {
+    const owned = (p.defense[id] || 0) + p.queues.shipyard.filter(q => q.id === id).reduce((a, b) => a + b.rem, 0);
+    if (owned >= def.max) return toast(`En fazla ${def.max} adet yapılabilir!`, 'danger');
+    qty = Math.min(qty, def.max - owned);
+  }
+  if (!canAfford(p, def.cost, qty)) return toast('Yetersiz kaynak!', 'danger');
+  spend(p, def.cost, qty);
+  const unitSec = getUnitSec(p, def.cost);
+  p.queues.shipyard.push({ id, kind, total: qty, rem: qty, unitSec, nextEnd: p.queues.shipyard.length === 0 ? Date.now() + unitSec * 1000 : 0 });
+  addLog(`🚀 ${p.name}: ${qty}x ${def.name} sıraya eklendi.`);
+  renderView(); updateChrome(Date.now()); saveGame();
+}
+
+function setMaxQty(id, kind) {
+  const p = getActivePlanet();
+  const def = kind === 'ship' ? SHIPS[id] : DEFENSES[id];
+  const m = def.cost.m ? Math.floor(p.res.m / def.cost.m) : 9999;
+  const c = def.cost.c ? Math.floor(p.res.c / def.cost.c) : 9999;
+  const d = def.cost.d ? Math.floor(p.res.d / def.cost.d) : 9999;
+  let max = Math.max(1, Math.min(m, c, d));
+  if (def.max) max = Math.min(max, def.max);
+  const el = document.getElementById(`qty_${id}`);
+  if (el) el.value = max;
+}
+
+function launchFleet(custom = null) {
+  const p = getActivePlanet();
+  if (state.fleets.filter(f => f.mission !== 'hostile').length >= getMaxFleets()) return toast(`Maksimum filo slotu (${getMaxFleets()}) dolu!`, 'danger');
+  let s, pos, mission, chosen = {};
+  if (custom) ({ s, pos, mission, chosen } = custom);
+  else {
+    s = Math.max(1, Math.min(15, parseInt(document.getElementById('flt-sys').value, 10) || 1));
+    pos = Math.max(1, Math.min(16, parseInt(document.getElementById('flt-pos').value, 10) || 4));
+    mission = document.getElementById('flt-mission').value;
+    for (const id of Object.keys(SHIPS)) {
+      const v = parseInt(document.getElementById(`flt_ship_${id}`)?.value || '0', 10);
+      if (v > 0) chosen[id] = Math.min(v, p.ships[id] || 0);
+    }
+  }
+  const total = Object.values(chosen).reduce((a, b) => a + b, 0);
+  if (total <= 0) return toast('En az 1 gemi seçmelisin!', 'danger');
+  if (mission === 'colonize' && !(chosen.colonyShip >= 1)) return toast('Kolonileştirme için en az 1 Koloni Gemisi gerekir!', 'danger');
+  const dist = Math.abs(s - p.sys) * 10 + Math.abs(pos - p.pos) + 5;
+  const fuel = Math.max(5, Math.floor(dist * total * 0.35));
+  if (p.res.d < fuel) return toast(`Yetersiz Deuterium yakıtı! (Gerekli: ${fmt(fuel)})`, 'danger');
+  p.res.d -= fuel;
+  for (const [id, n] of Object.entries(chosen)) p.ships[id] -= n;
+  const sec = Math.max(8, Math.round((dist * 4) / Math.max(1, state.speed / 2)));
+  const now = Date.now();
+  state.fleets.push({
+    id: 'f_' + now, originPlanetId: p.id, mission,
+    from: { s: p.sys, p: p.pos }, to: { s, p: pos },
+    ships: chosen, cargo: { m: 0, c: 0, d: 0 }, returning: false,
+    arrival: now + sec * 1000, durMs: sec * 1000
+  });
+  addLog(`🛰️ ${p.name} -> [1:${s}:${pos}] (${mission}) filosu gönderildi.`);
+  toast(`🛰️ Filo [1:${s}:${pos}] hedefine fırlatıldı!`, 'success');
+  renderView(); updateChrome(now); saveGame();
+}
+
+function quickGalaxy(s, pos, mission) {
+  const p = getActivePlanet();
+  if (mission === 'spy') {
+    if ((p.ships.espionageProbe || 0) < 1) return toast('Bu gezegende Casus Sondası yok!', 'danger');
+    launchFleet({ s, pos, mission: 'spy', chosen: { espionageProbe: 1 } });
+  } else if (mission === 'harvest') {
+    if ((p.ships.recycler || 0) < 1) return toast('Bu gezegende Geri Dönüşümcü yok!', 'danger');
+    launchFleet({ s, pos, mission: 'harvest', chosen: { recycler: p.ships.recycler } });
+  } else if (mission === 'colonize') {
+    if ((p.ships.colonyShip || 0) < 1) return toast('Koloni Gemisi üretmelisin (Tersane)!', 'danger');
+    launchFleet({ s, pos, mission: 'colonize', chosen: { colonyShip: 1 } });
+  } else {
+    fleetPrefill = { system: s, pos, mission };
+    goTab('fleet');
+  }
+}
+
+function doTrade() {
+  const p = getActivePlanet();
+  const from = document.getElementById('tr-from').value, to = document.getElementById('tr-to').value;
+  const amt = parseInt(document.getElementById('tr-amt').value, 10) || 0;
+  if (from === to) return toast('Farklı kaynaklar seç!', 'danger');
+  if (amt <= 0 || p.res[from] < amt) return toast('Yetersiz kaynak!', 'danger');
+  const rate = state.modes.peaceful ? { m: 1, c: 1.5, d: 3 } : { m: 1, c: 1.8, d: 3.6 };
+  const got = Math.floor((amt * rate[from]) / rate[to]);
+  const caps = getCaps(p);
+  p.res[from] -= amt;
+  p.res[to] = Math.min(caps[to], p.res[to] + got);
+  toast(`⚖️ Takas tamamlandı (+${fmt(got)})`, 'success');
+  renderView(); updateChrome(Date.now()); saveGame();
+}
+
+function openRenameModal() {
+  const p = getActivePlanet();
+  openModal(`
+    <div class="og-box-title mb-3">Gezegen Ayarları — ${p.name}</div>
+    <label class="block text-[11px] text-[#6f9fc8] mb-1">Yeni Gezegen Adı</label>
+    <input id="inp-pname" type="text" maxlength="20" value="${p.name}" class="w-full bg-[#060a10] border border-[#26394d] rounded px-2.5 py-1.5 text-xs text-white mb-4" />
+    <div class="flex justify-between items-center">
+      ${state.activePlanetIdx > 0 ? `<button onclick="abandonPlanet()" class="og-btn og-btn-red">Koloniyi Terk Et</button>` : `<span></span>`}
+      <div class="flex gap-2">
+        <button onclick="closeModal()" class="og-btn">İptal</button>
+        <button onclick="savePlanetName()" class="og-btn og-btn-green">Kaydet</button>
+      </div>
+    </div>
+  `);
+}
+
+function savePlanetName() {
+  const v = document.getElementById('inp-pname')?.value.trim();
+  if (v) {
+    const p = getActivePlanet();
+    p.name = v;
+    state.galaxy[p.sys][p.pos].name = v;
+    saveGame(); updateChrome(Date.now()); renderView();
+  }
+  closeModal();
+}
+
+function abandonPlanet() {
+  if (state.activePlanetIdx === 0) return;
+  const p = getActivePlanet();
+  state.galaxy[p.sys][p.pos] = { type: 'empty', debris: { m: 0, c: 0 } };
+  state.planets.splice(state.activePlanetIdx, 1);
+  state.activePlanetIdx = 0;
+  closeModal(); updateChrome(Date.now()); renderView(); saveGame();
+  toast('Koloni terk edildi.', 'info');
+}
+
+/* ============================================================================
+   6. RENDERING & CHROME UPDATES
+   ============================================================================ */
+function goTab(id) {
+  activeTab = id;
+  if (id === 'reports') state.reports.forEach(r => r.read = true);
+  renderNav();
+  renderView();
+}
+
+function renderNav() {
+  document.getElementById('desktop-nav').innerHTML = MENU_ITEMS.map(item => `
+    <div class="og-menu-row">
+      <button onclick="goTab('${item.id}')" class="og-menu-btn ${item.gold ? 'gold' : ''} ${activeTab === item.id ? 'active' : ''}">
+        ${item.label}
+      </button>
+      <button onclick="goTab('${item.id}')" class="og-menu-ico" title="${item.label}">${item.icon}</button>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.mob-btn').forEach(btn => {
+    const active = btn.dataset.mtab === activeTab;
+    btn.style.color = active ? '#ffcc33' : '#8a9db3';
+  });
+
+  document.getElementById('mobile-drawer-links').innerHTML = MENU_ITEMS.map(item => `
+    <button onclick="goTab('${item.id}'); toggleMobileDrawer()" class="og-btn flex flex-col items-center py-2 ${activeTab===item.id ? 'og-btn-gold' : ''}">
+      <span class="text-base mb-0.5">${item.icon}</span>
+      <span class="text-[10px]">${item.label}</span>
+    </button>
+  `).join('');
+}
+
+function updateChrome(now) {
+  const p = getActivePlanet();
+  const prod = getProduction(p);
+  const caps = getCaps(p);
+
+  // Header resources
+  document.getElementById('hdr-metal').textContent = fmtCompact(p.res.m);
+  document.getElementById('bar-metal').style.width = `${Math.min(100, (p.res.m / caps.m) * 100)}%`;
+  document.getElementById('tip-metal').innerHTML = `<div class="font-bold text-white">Metal</div><div>Mevcut: ${fmt(p.res.m)} / ${fmt(caps.m)}</div><div class="text-[#76e05b]">Üretim: +${fmt(prod.mHr)}/sa</div>`;
+
+  document.getElementById('hdr-crystal').textContent = fmtCompact(p.res.c);
+  document.getElementById('bar-crystal').style.width = `${Math.min(100, (p.res.c / caps.c) * 100)}%`;
+  document.getElementById('tip-crystal').innerHTML = `<div class="font-bold text-[#7dd3fc]">Kristal</div><div>Mevcut: ${fmt(p.res.c)} / ${fmt(caps.c)}</div><div class="text-[#76e05b]">Üretim: +${fmt(prod.cHr)}/sa</div>`;
+
+  document.getElementById('hdr-deut').textContent = fmtCompact(p.res.d);
+  document.getElementById('bar-deut').style.width = `${Math.min(100, (p.res.d / caps.d) * 100)}%`;
+  document.getElementById('tip-deut').innerHTML = `<div class="font-bold text-[#5eead4]">Deuterium</div><div>Mevcut: ${fmt(p.res.d)} / ${fmt(caps.d)}</div><div class="${prod.dHr>=0?'text-[#76e05b]':'text-[#ff5252]'}">Üretim: ${prod.dHr>=0?'+':''}${fmt(prod.dHr)}/sa</div>`;
+
+  const he = document.getElementById('hdr-energy');
+  he.textContent = fmt(prod.energyNet);
+  he.style.color = prod.energyNet < 0 ? '#ff5252' : '#76e05b';
+  document.getElementById('bar-energy').style.width = `${Math.round(prod.eff * 100)}%`;
+  document.getElementById('bar-energy').style.backgroundColor = prod.eff < 1 ? '#ff5252' : '#76e05b';
+  document.getElementById('tip-energy').innerHTML = `<div class="font-bold text-[#ffcc33]">Enerji</div><div>Üretilen: ${fmt(prod.energyTotal)} | Tüketilen: ${fmt(prod.energyNeed)}</div><div>Verimlilik: %${Math.round(prod.eff*100)}</div>`;
+
+  document.getElementById('hdr-dm').textContent = fmt(state.dm);
+
+  // Speed buttons
+  document.querySelectorAll('.spd-btn').forEach(btn => {
+    const s = parseInt(btn.dataset.spd, 10);
+    btn.className = `spd-btn px-1.5 py-1 rounded cursor-pointer ${s === state.speed ? 'bg-[#d98a18] text-white' : 'text-slate-400 hover:text-white'}`;
+  });
+
+  // Mode buttons
+  const hw = document.getElementById('hdr-war');
+  hw.className = `px-2 py-1 rounded border text-[10px] font-bold flex items-center gap-1 cursor-pointer transition ${state.modes.warlike ? 'bg-[#5c1212] border-[#ff5252] text-white' : 'bg-[#0a1118] border-[#24374c] text-slate-500'}`;
+  const hp = document.getElementById('hdr-peace');
+  hp.className = `px-2 py-1 rounded border text-[10px] font-bold flex items-center gap-1 cursor-pointer transition ${state.modes.peaceful ? 'bg-[#124520] border-[#76e05b] text-white' : 'bg-[#0a1118] border-[#24374c] text-slate-500'}`;
+
+  // Unread badge
+  const unread = state.reports.filter(r => !r.read).length;
+  const ub = document.getElementById('unread-badge');
+  if (unread > 0) { ub.textContent = unread; ub.classList.remove('hidden'); } else ub.classList.add('hidden');
+
+  // Event bar
+  const eb = document.getElementById('event-bar');
+  const hostile = state.fleets.find(f => f.mission === 'hostile');
+  if (hostile && state.modes.warlike) {
+    eb.className = 'flex-1 rounded-sm px-3 py-1.5 flex items-center justify-between text-[11px] font-bold text-white cursor-pointer border hostile-flash';
+    eb.innerHTML = `<span>🚨 SALDIRI! ${hostile.attackerName} -> [1:${hostile.to.s}:${hostile.to.p}]</span><span class="font-mono">${fmtTime((hostile.arrival - now)/1000)}</span>`;
+  } else if (state.fleets.length > 0) {
+    const f = state.fleets[0];
+    eb.className = 'flex-1 og-frame rounded-sm px-3 py-1.5 flex items-center justify-between text-[11px] font-bold text-[#76e05b] cursor-pointer';
+    eb.innerHTML = `<span>🛰️ ${f.returning ? 'Dönüş' : f.mission.toUpperCase()} [1:${f.to.s}:${f.to.p}] (${state.fleets.length} filo)</span><span class="font-mono text-[#ffcc33]">${fmtTime((f.arrival - now)/1000)}</span>`;
+  } else {
+    eb.className = 'flex-1 og-frame rounded-sm px-3 py-1.5 flex items-center justify-center text-[11px] font-bold tracking-wide text-[#6f9fc8] cursor-pointer';
+    eb.textContent = 'FİLO HAREKETİ YOK';
+  }
+
+  // Right Planet List & Mobile Planet List
+  const maxP = getMaxPlanets();
+  document.getElementById('right-planet-count').textContent = `${state.planets.length}/${maxP} Gezegenler`;
+  document.getElementById('mob-planet-count').textContent = `${state.planets.length}/${maxP}`;
+  const pHtml = state.planets.map((pl, idx) => `
+    <div onclick="switchPlanet(${idx})" class="planet-item ${idx === state.activePlanetIdx ? 'active' : ''}">
+      <div class="min-w-0 pr-1">
+        <div class="text-[11px] font-bold truncate ${idx === state.activePlanetIdx ? 'text-[#ffcc33]' : 'text-[#e4edf5]'}">${pl.name}</div>
+        <div class="text-[10px] font-mono text-[#6f9fc8]">1:${pl.sys}:${pl.pos}</div>
+      </div>
+      <div class="w-7 h-7 rounded-full shrink-0 border border-black/60" style="background: radial-gradient(circle at 32% 30%, #fff 0%, ${pl.color} 35%, #060b12 90%); box-shadow: 0 0 8px ${pl.color}66;"></div>
+    </div>
+  `).join('');
+  document.getElementById('right-planet-list').innerHTML = pHtml;
+  document.getElementById('mobile-planet-list').innerHTML = pHtml;
+
+  // Live update timers on Overview if active
+  if (activeTab === 'overview') updateOverviewTimers(now);
+}
+
+function updateOverviewTimers(now) {
+  const p = getActivePlanet();
+  const bt = document.getElementById('ov-b-timer');
+  if (bt && p.queues.building) bt.textContent = fmtTime((p.queues.building.end - now) / 1000);
+  const rt = document.getElementById('ov-r-timer');
+  if (rt && state.researchQueue) rt.textContent = fmtTime((state.researchQueue.end - now) / 1000);
+  const st = document.getElementById('ov-s-timer');
+  if (st && p.queues.shipyard[0]) st.textContent = fmtTime((p.queues.shipyard[0].nextEnd - now) / 1000);
+  const wt = document.getElementById('ov-wave-timer');
+  if (wt) wt.textContent = fmtTime((state.nextAiWaveAt - now) / 1000);
+}
+
+function renderView() {
+  renderNav();
+  const root = document.getElementById('main-view');
+  if (activeTab === 'overview') root.innerHTML = viewOverview();
+  else if (activeTab === 'resources') root.innerHTML = viewBuildings('resources', 'Kaynak Binaları');
+  else if (activeTab === 'facilities') root.innerHTML = viewBuildings('facilities', 'Gezegen Tesisleri');
+  else if (activeTab === 'research') root.innerHTML = viewResearch();
+  else if (activeTab === 'shipyard') root.innerHTML = viewUnits('ship', 'Tersane — Uzay Gemileri');
+  else if (activeTab === 'defense') root.innerHTML = viewUnits('defense', 'Gezegen Savunma Sistemleri');
+  else if (activeTab === 'fleet') root.innerHTML = viewFleet();
+  else if (activeTab === 'galaxy') root.innerHTML = viewGalaxy();
+  else if (activeTab === 'trader') root.innerHTML = viewTrader();
+  else if (activeTab === 'ranking') root.innerHTML = viewRanking();
+  else if (activeTab === 'reports') root.innerHTML = viewReports();
+  else if (activeTab === 'settings') root.innerHTML = viewSettings();
+}
+
+/* ---------- OVERVIEW (Matches Official OGame Screenshot) ---------- */
+function viewOverview() {
+  const p = getActivePlanet();
+  const now = Date.now();
+  const board = getLeaderboard('total');
+  const me = board.find(r => r.isPlayer);
+  const bq = p.queues.building;
+  const rq = state.researchQueue;
+  const sq = p.queues.shipyard[0];
+
+  return `
+    <!-- HERO PLANET BANNER -->
+    <div class="hero-planet-banner flex flex-col justify-between p-3">
+      <div class="hero-stars"></div>
+      <div class="hero-planet-horizon"></div>
+
+      <!-- Top Center Title -->
+      <div class="relative z-10 text-center">
+        <h1 class="text-base sm:text-lg font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+          Genel Bakış - ${p.name}
+        </h1>
+      </div>
+
+      <!-- Right-Aligned Stats Overlay -->
+      <div class="relative z-10 flex justify-end my-2">
+        <div class="bg-[#070d16]/75 border border-[#23364c]/80 rounded px-3 py-2 w-full sm:w-[330px] text-[11px] space-y-1 backdrop-blur-[2px]">
+          <div class="flex justify-between gap-2">
+            <span class="text-[#6f9fc8] font-bold">Çap:</span>
+            <span class="text-white font-semibold">${fmt(p.diameter)}km (${getUsedFields(p)}/${p.maxFields})</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-[#6f9fc8] font-bold">Sıcaklık:</span>
+            <span class="text-white">${p.tempMin} °C ile ${p.tempMax} °C arası</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-[#6f9fc8] font-bold">Pozisyon:</span>
+            <span class="text-[#5eb8ff] font-bold cursor-pointer hover:underline" onclick="currentSystem=${p.sys}; goTab('galaxy')">[1:${p.sys}:${p.pos}]</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-[#6f9fc8] font-bold">Puanlar:</span>
+            <span class="text-white font-bold cursor-pointer hover:text-[#ffcc33]" onclick="goTab('ranking')">${fmt(me.scores.total)} (${board.length} oyuncu içinde ${me.rank}. sırada)</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-[#6f9fc8] font-bold">Onur puanı:</span>
+            <span class="text-[#76e05b] font-bold">${fmt(state.honor)}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Bar Inside Banner -->
+      <div class="relative z-10 flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+        <button onclick="goTab('galaxy')" class="og-btn !py-1 !px-2.5 text-[10px]">🌍 İskân et / Koloni</button>
+        <button onclick="openRenameModal()" class="og-btn !py-1 !px-2.5 text-[10px]">⚙️ terket / ismini değiştir</button>
+      </div>
+    </div>
+
+    <!-- ROW 1: 3-CARD GRID (Bina, Araştırma, Tersane) -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+      <!-- Bina -->
+      <div class="og-box flex flex-col">
+        <div class="og-box-title">Bina</div>
+        <div class="p-3 flex-1 flex flex-col items-center justify-center text-center min-h-[108px]">
+          ${bq ? `
+            <div class="text-xs font-bold text-[#ffcc33]">${BUILDINGS[bq.id].icon} ${BUILDINGS[bq.id].name} (Sv.${bq.lvl})</div>
+            <div id="ov-b-timer" class="font-mono text-sm font-bold text-white my-1.5">${fmtTime((bq.end - now)/1000)}</div>
+            <button onclick="cancelBuilding()" class="og-btn og-btn-red !py-0.5 !px-2 text-[10px]">İptal Et</button>
+          ` : `
+            <div class="text-[11px] text-[#8a9db3] mb-2">Şu an bina inşaatı yok.</div>
+            <div class="flex gap-1.5">
+              <button onclick="goTab('resources')" class="og-btn !py-1 !px-2 text-[10px]">Kaynaklar</button>
+              <button onclick="goTab('facilities')" class="og-btn !py-1 !px-2 text-[10px]">Tesisler</button>
+            </div>
+          `}
+        </div>
+      </div>
+
+      <!-- Araştırma -->
+      <div class="og-box flex flex-col">
+        <div class="og-box-title">Araştırma</div>
+        <div class="p-3 flex-1 flex flex-col items-center justify-center text-center min-h-[108px]">
+          ${rq ? `
+            <div class="text-xs font-bold text-[#5eb8ff]">${RESEARCH[rq.id].icon} ${RESEARCH[rq.id].name} (Sv.${rq.lvl})</div>
+            <div id="ov-r-timer" class="font-mono text-sm font-bold text-white my-1.5">${fmtTime((rq.end - now)/1000)}</div>
+            <button onclick="cancelResearch()" class="og-btn og-btn-red !py-0.5 !px-2 text-[10px]">İptal Et</button>
+          ` : `
+            <div class="text-[11px] text-[#8a9db3] mb-2">Şu an araştırma yapılmıyor.</div>
+            <button onclick="goTab('research')" class="og-btn !py-1 !px-2.5 text-[10px]">Araştırmaya Git</button>
+          `}
+        </div>
+      </div>
+
+      <!-- Tersane -->
+      <div class="og-box flex flex-col">
+        <div class="og-box-title">Tersane</div>
+        <div class="p-3 flex-1 flex flex-col items-center justify-center text-center min-h-[108px]">
+          ${sq ? `
+            <div class="text-xs font-bold text-[#76e05b]">${(sq.kind==='ship'?SHIPS[sq.id]:DEFENSES[sq.id]).name} (${sq.rem} adet)</div>
+            <div id="ov-s-timer" class="font-mono text-sm font-bold text-white my-1.5">${fmtTime((sq.nextEnd - now)/1000)}</div>
+            <div class="text-[10px] text-[#8a9db3]">Kuyrukta ${p.queues.shipyard.length} sipariş</div>
+          ` : `
+            <div class="text-[11px] text-[#8a9db3] mb-2">Şu an gemi veya savunma üretimi yok.</div>
+            <div class="flex gap-1.5">
+              <button onclick="goTab('shipyard')" class="og-btn !py-1 !px-2 text-[10px]">Tersane</button>
+              <button onclick="goTab('defense')" class="og-btn !py-1 !px-2 text-[10px]">Savunma</button>
+            </div>
+          `}
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 2: 2-CARD GRID (Evren Kuralları & AI Evren Akışı) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+      <!-- Evren Kuralları (7x & Modlar) -->
+      <div class="og-box">
+        <div class="og-box-title">Evren Kuralları (${state.speed === 0 ? 'DURAKLATILDI' : state.speed + 'x Hız'})</div>
+        <div class="p-3 space-y-2 text-[11px]">
+          <div class="flex items-center justify-between bg-[#080d14] border border-[#1d2c3c] rounded px-2.5 py-1.5">
+            <div>
+              <div class="font-bold text-white">⚔️ Savaşçıl Mod</div>
+              <div class="text-[10px] text-[#8a9db3]">AI Filocuların saldırılarını kontrol eder</div>
+            </div>
+            <button onclick="toggleMode('warlike')" class="og-btn ${state.modes.warlike ? 'og-btn-red' : ''}">${state.modes.warlike ? 'AÇIK' : 'KAPALI'}</button>
+          </div>
+          <div class="flex items-center justify-between bg-[#080d14] border border-[#1d2c3c] rounded px-2.5 py-1.5">
+            <div>
+              <div class="font-bold text-white">🕊️ Barışçıl Mod</div>
+              <div class="text-[10px] text-[#8a9db3]">+%15 üretim, tüccar avantajı ve hediyeler</div>
+            </div>
+            <button onclick="toggleMode('peaceful')" class="og-btn ${state.modes.peaceful ? 'og-btn-green' : ''}">${state.modes.peaceful ? 'AÇIK' : 'KAPALI'}</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Evren Akışı (+7 AI/Gün) -->
+      <div class="og-box">
+        <div class="og-box-title">AI Evren Akışı (+7 AI / Gün)</div>
+        <div class="p-3 flex flex-col justify-between gap-2 text-[11px]">
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="bg-[#080d14] border border-[#1d2c3c] rounded p-1.5">
+              <div class="text-[10px] text-[#6f9fc8]">Aktif AI / Gün</div>
+              <div class="font-bold text-white text-xs">${state.ais.length} AI • ${state.universeDay}. Gün</div>
+            </div>
+            <div class="bg-[#080d14] border border-[#1d2c3c] rounded p-1.5">
+              <div class="text-[10px] text-[#6f9fc8]">Sonraki +7 AI</div>
+              <div id="ov-wave-timer" class="font-mono font-bold text-[#ffcc33] text-xs">${fmtTime((state.nextAiWaveAt - now)/1000)}</div>
+            </div>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="triggerManualAiWave()" class="flex-1 og-btn og-btn-gold">+7 AI Şimdi Katılsın</button>
+            <button onclick="goTab('ranking')" class="og-btn">🏆 Sıralama</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- BUILDINGS (Kaynaklar / Tesisler) ---------- */
+function viewBuildings(cat, title) {
+  const p = getActivePlanet();
+  const items = Object.values(BUILDINGS).filter(b => b.cat === cat);
+  const busy = p.queues.building;
+  return `
+    <div class="og-box">
+      <div class="og-box-title flex justify-between px-3">
+        <span>${title} — ${p.name}</span>
+        <span class="text-[#ffcc33]">Alan: ${getUsedFields(p)}/${p.maxFields}</span>
+      </div>
+      <div class="p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+        ${items.map(b => {
+          const lvl = p.buildings[b.id] || 0;
+          const cost = getCost(b, lvl);
+          const req = checkReq(p, b);
+          const aff = canAfford(p, cost);
+          const sec = getBuildSec(p, cost);
+          return `
+            <div class="bg-[#0b121b] border border-[#22354a] rounded p-2.5 flex flex-col justify-between gap-2">
+              <div class="flex gap-2.5">
+                <div class="w-11 h-11 rounded bg-[#14202e] border border-[#2f4763] flex items-center justify-center text-2xl shrink-0">${b.icon}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex justify-between items-start gap-1">
+                    <span class="font-bold text-white text-xs">${b.name}</span>
+                    <span class="text-[10px] font-bold text-[#5eb8ff] shrink-0">Sv.${lvl}</span>
+                  </div>
+                  <p class="text-[10px] text-[#8a9db3] mt-0.5 leading-snug">${b.desc}</p>
+                  ${req.list.length ? `<div class="mt-1 flex flex-wrap gap-1">${req.list.map(r=>`<span class="text-[9px] px-1 py-0.5 rounded ${r.met?'bg-emerald-950 text-[#76e05b]':'bg-red-950 text-[#ff5252]'}">${r.text}</span>`).join('')}</div>` : ''}
+                </div>
+              </div>
+              <div class="pt-1.5 border-t border-[#1a293a] flex flex-wrap items-center justify-between gap-1.5">
+                <div class="text-[10px] font-mono space-x-1.5">
+                  ${cost.m?`<span class="${p.res.m>=cost.m?'text-[#76e05b]':'text-[#ff5252]'}">M:${fmtCompact(cost.m)}</span>`:''}
+                  ${cost.c?`<span class="${p.res.c>=cost.c?'text-[#76e05b]':'text-[#ff5252]'}">K:${fmtCompact(cost.c)}</span>`:''}
+                  ${cost.d?`<span class="${p.res.d>=cost.d?'text-[#76e05b]':'text-[#ff5252]'}">D:${fmtCompact(cost.d)}</span>`:''}
+                  <span class="text-[#8a9db3]">⏱️${fmtTime(sec)}</span>
+                </div>
+                <button onclick="startBuilding('${b.id}')" ${(!req.ok||!aff||busy)?'disabled':''} class="og-btn ${(!req.ok||!aff||busy)?'':'og-btn-green'} !py-1 !px-2.5 text-[10px]">
+                  ${busy && busy.id===b.id ? 'İnşa Ediliyor' : `Geliştir (${lvl+1})`}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- RESEARCH ---------- */
+function viewResearch() {
+  const p = getActivePlanet();
+  const busy = state.researchQueue;
+  return `
+    <div class="og-box">
+      <div class="og-box-title">🔬 Araştırma Laboratuvarı (Sv.${p.buildings.researchLab})</div>
+      <div class="p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+        ${Object.values(RESEARCH).map(r => {
+          const lvl = state.research[r.id] || 0;
+          const cost = getCost(r, lvl);
+          const req = checkReq(p, r);
+          const aff = canAfford(p, cost);
+          const sec = getResSec(p, cost);
+          return `
+            <div class="bg-[#0b121b] border border-[#22354a] rounded p-2.5 flex flex-col justify-between gap-2">
+              <div class="flex gap-2.5">
+                <div class="w-11 h-11 rounded bg-[#14202e] border border-[#2f4763] flex items-center justify-center text-2xl shrink-0">${r.icon}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex justify-between items-start gap-1">
+                    <span class="font-bold text-white text-xs">${r.name}</span>
+                    <span class="text-[10px] font-bold text-[#5eb8ff] shrink-0">Sv.${lvl}</span>
+                  </div>
+                  <p class="text-[10px] text-[#8a9db3] mt-0.5 leading-snug">${r.desc}</p>
+                  ${req.list.length ? `<div class="mt-1 flex flex-wrap gap-1">${req.list.map(x=>`<span class="text-[9px] px-1 py-0.5 rounded ${x.met?'bg-emerald-950 text-[#76e05b]':'bg-red-950 text-[#ff5252]'}">${x.text}</span>`).join('')}</div>` : ''}
+                </div>
+              </div>
+              <div class="pt-1.5 border-t border-[#1a293a] flex flex-wrap items-center justify-between gap-1.5">
+                <div class="text-[10px] font-mono space-x-1.5">
+                  ${cost.m?`<span class="${p.res.m>=cost.m?'text-[#76e05b]':'text-[#ff5252]'}">M:${fmtCompact(cost.m)}</span>`:''}
+                  ${cost.c?`<span class="${p.res.c>=cost.c?'text-[#76e05b]':'text-[#ff5252]'}">K:${fmtCompact(cost.c)}</span>`:''}
+                  ${cost.d?`<span class="${p.res.d>=cost.d?'text-[#76e05b]':'text-[#ff5252]'}">D:${fmtCompact(cost.d)}</span>`:''}
+                  <span class="text-[#8a9db3]">⏱️${fmtTime(sec)}</span>
+                </div>
+                <button onclick="startResearch('${r.id}')" ${(!req.ok||!aff||busy)?'disabled':''} class="og-btn ${(!req.ok||!aff||busy)?'':'og-btn-green'} !py-1 !px-2.5 text-[10px]">
+                  ${busy && busy.id===r.id ? 'Araştırılıyor' : `Araştır (${lvl+1})`}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- SHIPYARD & DEFENSE ---------- */
+function viewUnits(kind, title) {
+  const p = getActivePlanet();
+  const dict = kind === 'ship' ? SHIPS : DEFENSES;
+  const owned = kind === 'ship' ? p.ships : p.defense;
+  return `
+    <div class="og-box">
+      <div class="og-box-title">${title} — ${p.name}</div>
+      <div class="p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+        ${Object.values(dict).map(u => {
+          const req = checkReq(p, u);
+          const sec = getUnitSec(p, u.cost);
+          return `
+            <div class="bg-[#0b121b] border border-[#22354a] rounded p-2.5 flex flex-col justify-between gap-2">
+              <div class="flex gap-2.5">
+                <div class="w-11 h-11 rounded bg-[#14202e] border border-[#2f4763] flex items-center justify-center text-2xl shrink-0">${u.icon}</div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex justify-between">
+                    <span class="font-bold text-white text-xs">${u.name}</span>
+                    <span class="text-[10px] font-bold text-[#76e05b]">${fmt(owned[u.id] || 0)}</span>
+                  </div>
+                  <p class="text-[10px] text-[#8a9db3] mt-0.5">${u.desc}</p>
+                  <div class="text-[9px] font-mono text-[#6f9fc8] mt-1">⚔️${fmt(u.atk)} 🛡️${fmt(u.shd)} 🔩${fmt(u.hull)} ${u.cargo?`📦${fmt(u.cargo)}`:''} • ⏱️${fmtTime(sec)}</div>
+                  ${req.list.length ? `<div class="mt-1 flex flex-wrap gap-1">${req.list.map(x=>`<span class="text-[9px] px-1 py-0.5 rounded ${x.met?'bg-emerald-950 text-[#76e05b]':'bg-red-950 text-[#ff5252]'}">${x.text}</span>`).join('')}</div>` : ''}
+                </div>
+              </div>
+              <div class="pt-1.5 border-t border-[#1a293a] flex flex-wrap items-center justify-between gap-1.5">
+                <div class="text-[10px] font-mono space-x-1">
+                  ${u.cost.m?`<span class="${p.res.m>=u.cost.m?'text-[#76e05b]':'text-[#ff5252]'}">M:${fmtCompact(u.cost.m)}</span>`:''}
+                  ${u.cost.c?`<span class="${p.res.c>=u.cost.c?'text-[#76e05b]':'text-[#ff5252]'}">K:${fmtCompact(u.cost.c)}</span>`:''}
+                  ${u.cost.d?`<span class="${p.res.d>=u.cost.d?'text-[#76e05b]':'text-[#ff5252]'}">D:${fmtCompact(u.cost.d)}</span>`:''}
+                </div>
+                <div class="flex items-center gap-1">
+                  <input id="qty_${u.id}" type="number" min="1" value="1" class="w-12 bg-[#05080d] border border-[#26394d] rounded px-1 py-0.5 text-[11px] font-mono text-white text-center" />
+                  <button onclick="setMaxQty('${u.id}','${kind}')" class="og-btn !py-0.5 !px-1.5 text-[10px]">Maks</button>
+                  <button onclick="startUnit('${u.id}','${kind}')" ${!req.ok?'disabled':''} class="og-btn ${req.ok?'og-btn-green':''} !py-0.5 !px-2 text-[10px]">Üret</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- FLEET ---------- */
+function viewFleet() {
+  const p = getActivePlanet();
+  return `
+    <div class="og-box">
+      <div class="og-box-title flex justify-between px-3">
+        <span>🛰️ Filo Gönderimi — ${p.name} [1:${p.sys}:${p.pos}]</span>
+        <span class="text-[#ffcc33]">Slot: ${state.fleets.filter(f=>f.mission!=='hostile').length}/${getMaxFleets()}</span>
+      </div>
+      <div class="p-3 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+          ${Object.values(SHIPS).map(s => {
+            const cnt = p.ships[s.id] || 0;
+            return `
+              <div class="bg-[#0b121b] border border-[#1e2f42] rounded px-2.5 py-1.5 flex items-center justify-between">
+                <div class="text-[11px] font-bold text-white">${s.icon} ${s.name} <span class="text-[#6f9fc8] font-mono">(${fmt(cnt)})</span></div>
+                <div class="flex items-center gap-1">
+                  <input id="flt_ship_${s.id}" type="number" min="0" max="${cnt}" value="0" class="w-14 bg-[#05080d] border border-[#26394d] rounded px-1 py-0.5 text-[11px] font-mono text-white text-center" />
+                  <button onclick="document.getElementById('flt_ship_${s.id}').value=${cnt}" class="og-btn !py-0.5 !px-1.5 text-[10px]">Tümü</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-[#1e2f42]">
+          <div>
+            <label class="block text-[10px] text-[#6f9fc8] mb-1">Sistem (1-15)</label>
+            <input id="flt-sys" type="number" min="1" max="15" value="${fleetPrefill.system}" class="w-full bg-[#05080d] border border-[#26394d] rounded px-2 py-1 text-xs font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-[#6f9fc8] mb-1">Pozisyon (1-16)</label>
+            <input id="flt-pos" type="number" min="1" max="16" value="${fleetPrefill.pos}" class="w-full bg-[#05080d] border border-[#26394d] rounded px-2 py-1 text-xs font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-[#6f9fc8] mb-1">Görev</label>
+            <select id="flt-mission" class="w-full bg-[#05080d] border border-[#26394d] rounded px-2 py-1 text-xs text-white">
+              <option value="attack" ${fleetPrefill.mission==='attack'?'selected':''}>⚔️ Saldırı</option>
+              <option value="spy" ${fleetPrefill.mission==='spy'?'selected':''}>📡 Casusluk</option>
+              <option value="harvest" ${fleetPrefill.mission==='harvest'?'selected':''}>♻️ Harabe Topla</option>
+              <option value="colonize" ${fleetPrefill.mission==='colonize'?'selected':''}>🌍 Kolonileştir</option>
+              <option value="expedition" ${fleetPrefill.mission==='expedition'?'selected':''}>🌌 Keşif (Poz 16)</option>
+            </select>
+          </div>
+        </div>
+        <button onclick="launchFleet()" class="w-full og-btn og-btn-green !py-2">🚀 Filoyu Fırlat</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- GALAXY ---------- */
+function viewGalaxy() {
+  const sys = state.galaxy[currentSystem];
+  const board = getLeaderboard('total');
+  const rankMap = {};
+  board.forEach(r => rankMap[r.id] = r.rank);
+
+  return `
+    <div class="og-box">
+      <div class="og-box-title flex items-center justify-between px-3">
+        <span>🌌 Galaksi 1 — Sistem ${currentSystem}</span>
+        <div class="flex items-center gap-1.5">
+          <button onclick="currentSystem=Math.max(1,currentSystem-1); renderView()" class="og-btn !py-0.5 !px-2">◀</button>
+          <span class="font-mono text-[#ffcc33] px-1">1:${currentSystem}</span>
+          <button onclick="currentSystem=Math.min(15,currentSystem+1); renderView()" class="og-btn !py-0.5 !px-2">▶</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-[11px]">
+          <thead class="bg-[#080d14] text-[#6f9fc8] border-b border-[#1e2f42]">
+            <tr>
+              <th class="px-2 py-1.5">Poz</th>
+              <th class="px-2 py-1.5">Gezegen</th>
+              <th class="px-2 py-1.5">Oyuncu / AI</th>
+              <th class="px-2 py-1.5">Harabe</th>
+              <th class="px-2 py-1.5 text-right">Eylem</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#162230]">
+            ${Array.from({length:15}, (_,i)=>i+1).map(pos => {
+              const sl = sys[pos];
+              const df = sl.debris && (sl.debris.m > 0 || sl.debris.c > 0);
+              const prof = sl.profile ? AI_PROFILES[sl.profile] : null;
+              const rk = sl.aiId ? `#${rankMap[sl.aiId] || '?'}` : '';
+              return `
+                <tr class="hover:bg-[#131f2d]">
+                  <td class="px-2 py-1.5 font-mono text-[#6f9fc8]">${pos}</td>
+                  <td class="px-2 py-1.5">
+                    ${sl.type==='empty' ? '<span class="text-[#3e536b]">— Boş Yörünge —</span>' : `
+                      <div class="flex items-center gap-1.5">
+                        <span class="w-4 h-4 rounded-full shrink-0" style="background:radial-gradient(circle at 30% 30%, #fff, ${sl.color||'#38bdf8'} 40%, #05080d 90%)"></span>
+                        <span class="font-bold text-white">${sl.name}</span>
+                      </div>
+                    `}
+                  </td>
+                  <td class="px-2 py-1.5">
+                    ${sl.type==='player' ? `<span class="text-[#76e05b] font-bold">Sen</span>` :
+                      sl.type==='ai' ? `<span class="text-[#e4edf5] font-semibold">${sl.owner}</span> <span class="text-[9px] px-1 py-0.5 rounded bg-[#080d14] border border-[#26394d]" style="color:${prof?.color||'#fff'}">${prof?.icon||''} ${prof?.label||''} ${rk}</span>` : ''}
+                  </td>
+                  <td class="px-2 py-1.5 font-mono text-[10px]">${df ? `<span class="text-[#ffcc33]">♻️ ${fmtCompact(sl.debris.m)}/${fmtCompact(sl.debris.c)}</span>` : '-'}</td>
+                  <td class="px-2 py-1.5 text-right whitespace-nowrap space-x-1">
+                    ${sl.type==='ai' ? `
+                      <button onclick="quickGalaxy(${currentSystem},${pos},'spy')" class="og-btn !py-0.5 !px-1.5" title="Casusluk">📡</button>
+                      <button onclick="quickGalaxy(${currentSystem},${pos},'attack')" class="og-btn og-btn-red !py-0.5 !px-1.5" title="Saldır">⚔️</button>
+                    ` : ''}
+                    ${sl.type==='empty' ? `<button onclick="quickGalaxy(${currentSystem},${pos},'colonize')" class="og-btn !py-0.5 !px-1.5 text-[10px]" title="Kolonileştir">🌍</button>` : ''}
+                    ${df ? `<button onclick="quickGalaxy(${currentSystem},${pos},'harvest')" class="og-btn og-btn-green !py-0.5 !px-1.5" title="Harabe Topla">♻️</button>` : ''}
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+            <tr class="bg-[#11192e]">
+              <td class="px-2 py-2 font-mono text-[#c084fc]">16</td>
+              <td class="px-2 py-2 font-bold text-[#c084fc]" colspan="3">Derin Uzay — Keşif Bölgesi</td>
+              <td class="px-2 py-2 text-right"><button onclick="quickGalaxy(${currentSystem},16,'expedition')" class="og-btn og-btn-gold !py-0.5 !px-2 text-[10px]">🌌 Keşif</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- RANKING / HIGHSCORE ---------- */
+function viewRanking() {
+  const board = getLeaderboard(rankFilter.tab);
+  const filtered = board.filter(r => {
+    if (rankFilter.profile !== 'all' && !r.isPlayer && r.profile !== rankFilter.profile) return false;
+    if (rankFilter.search && !r.name.toLowerCase().includes(rankFilter.search.toLowerCase())) return false;
+    return true;
+  });
+
+  return `
+    <div class="og-box">
+      <div class="og-box-title flex flex-wrap items-center justify-between gap-2 px-3">
+        <span>🏆 İstatistikler / Sıralama (${board.length} İmparatorluk)</span>
+        <button onclick="triggerManualAiWave()" class="og-btn og-btn-gold !py-0.5 !px-2 text-[10px]">+7 AI Şimdi Katılsın</button>
+      </div>
+      <div class="p-2.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex gap-1">
+            ${[['total','Toplam'],['eco','Ekonomi'],['res','Araştırma'],['mil','Askeri']].map(([k,lbl])=>`
+              <button onclick="rankFilter.tab='${k}'; renderView()" class="og-btn ${rankFilter.tab===k?'og-btn-gold':''} !py-1 !px-2.5 text-[10px]">${lbl}</button>
+            `).join('')}
+          </div>
+          <div class="flex gap-1.5">
+            <select onchange="rankFilter.profile=this.value; renderView()" class="bg-[#05080d] border border-[#26394d] rounded px-2 py-1 text-[10px] text-white">
+              <option value="all" ${rankFilter.profile==='all'?'selected':''}>Tüm Profiller</option>
+              ${Object.values(AI_PROFILES).map(p=>`<option value="${p.id}" ${rankFilter.profile===p.id?'selected':''}>${p.icon} ${p.label}</option>`).join('')}
+            </select>
+            <input type="text" placeholder="Ara..." value="${rankFilter.search}" oninput="rankFilter.search=this.value; renderView()" class="w-28 bg-[#05080d] border border-[#26394d] rounded px-2 py-1 text-[10px] text-white" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-[11px]">
+            <thead class="bg-[#080d14] text-[#6f9fc8] border-b border-[#1e2f42]">
+              <tr>
+                <th class="px-2 py-1.5">Sıra</th>
+                <th class="px-2 py-1.5">İmparator</th>
+                <th class="px-2 py-1.5">Profil</th>
+                <th class="px-2 py-1.5 text-right">Puan</th>
+                <th class="px-2 py-1.5 text-right">Konum</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#162230]">
+              ${filtered.slice(0, 60).map(r => {
+                const diff = r.prevRank ? r.prevRank - r.rank : 0;
+                const arrow = diff > 0 ? `<span class="text-[#76e05b] text-[10px]">▲${diff}</span>` : diff < 0 ? `<span class="text-[#ff5252] text-[10px]">▼${Math.abs(diff)}</span>` : `<span class="text-[#566b82] text-[10px]">•</span>`;
+                const prof = r.profile ? AI_PROFILES[r.profile] : null;
+                return `
+                  <tr class="${r.isPlayer ? 'bg-[#1a2e1a] border-l-2 border-[#76e05b]' : 'hover:bg-[#131f2d]'}">
+                    <td class="px-2 py-1.5 font-mono font-bold">${r.rank}. ${arrow}</td>
+                    <td class="px-2 py-1.5 font-bold ${r.isPlayer ? 'text-[#76e05b]' : 'text-white'}">${r.name}</td>
+                    <td class="px-2 py-1.5 text-[10px]">${r.isPlayer ? '<span class="text-[#ffcc33]">★ Oyuncu</span>' : `<span style="color:${prof.color}">${prof.icon} ${prof.label} (${r.growth}x)</span>`}</td>
+                    <td class="px-2 py-1.5 text-right font-mono font-bold text-[#ffcc33]">${fmt(r.scores[rankFilter.tab])}</td>
+                    <td class="px-2 py-1.5 text-right">
+                      <button onclick="currentSystem=${r.home.s}; goTab('galaxy')" class="og-btn !py-0.5 !px-1.5 text-[10px]">[1:${r.home.s}:${r.home.p}]</button>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- TRADER ---------- */
+function viewTrader() {
+  const p = getActivePlanet();
+  return `
+    <div class="og-box">
+      <div class="og-box-title text-[#ffcc33]">⚖️ Galaktik Tüccar ${state.modes.peaceful ? '(Barışçıl Mod Avantajlı Kur: 3:2:1)' : '(Standart Kur: 3.6:2:1)'}</div>
+      <div class="p-3 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[10px] text-[#6f9fc8] mb-1">Verilecek</label>
+            <select id="tr-from" class="w-full bg-[#05080d] border border-[#26394d] rounded px-2 py-1.5 text-xs text-white">
+              <option value="m">Metal (${fmt(p.res.m)})</option>
+              <option value="c">Kristal (${fmt(p.res.c)})</option>
+              <option value="d">Deuterium (${fmt(p.res.d)})</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] text-[#6f9fc8] mb-1">Alınacak</label>
+            <select id="tr-to" class="w-full bg-[#05080d] border border-[#26394d] rounded px-2 py-1.5 text-xs text-white">
+              <option value="c">Kristal</option>
+              <option value="d">Deuterium</option>
+              <option value="m">Metal</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] text-[#6f9fc8] mb-1">Miktar</label>
+            <input id="tr-amt" type="number" min="100" step="100" value="1000" class="w-full bg-[#05080d] border border-[#26394d] rounded px-2 py-1.5 text-xs font-mono text-white" />
+          </div>
+        </div>
+        <button onclick="doTrade()" class="w-full og-btn og-btn-gold !py-2">⚖️ Takası Gerçekleştir</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- REPORTS ---------- */
+function viewReports() {
+  return `
+    <div class="og-box">
+      <div class="og-box-title flex justify-between px-3">
+        <span>📜 Savaş, Casusluk ve Sistem Raporları</span>
+        <button onclick="state.reports=[]; renderView(); saveGame()" class="text-[10px] text-[#8a9db3] hover:text-white">Tümünü Sil</button>
+      </div>
+      <div class="p-2.5 space-y-2">
+        ${state.reports.length === 0 ? `<div class="text-center text-[#8a9db3] py-6">Rapor bulunmuyor.</div>` : state.reports.map(r => `
+          <div class="bg-[#0b121b] border border-[#22354a] border-l-4 ${r.kind==='combat'?'border-l-[#ff5252]':r.kind==='spy'?'border-l-[#5eb8ff]':r.kind==='peaceful'?'border-l-[#76e05b]':'border-l-[#ffcc33]'} rounded p-2.5">
+            <div class="flex justify-between gap-2 mb-1">
+              <span class="font-bold text-white text-xs">${r.title}</span>
+              <span class="text-[10px] font-mono text-[#6f9fc8]">${new Date(r.time).toLocaleString('tr-TR')}</span>
+            </div>
+            <div class="text-[11px] text-[#c5d6e8] leading-relaxed">${r.html}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- SETTINGS ---------- */
+function viewSettings() {
+  return `
+    <div class="og-box">
+      <div class="og-box-title text-[#ffcc33]">⚙️ Evren Ayarları ve Kayıt Yönetimi</div>
+      <div class="p-3 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="bg-[#0b121b] border border-[#22354a] rounded p-3 space-y-2">
+            <div class="font-bold text-[#ff5252]">⚔️ Savaşçıl Mod</div>
+            <p class="text-[10px] text-[#8a9db3]">Açıkken Filocu AI'lar gezegenlerine saldırabilir. Kapattığında tüm gelen saldırılar iptal edilir.</p>
+            <button onclick="toggleMode('warlike')" class="w-full og-btn ${state.modes.warlike?'og-btn-red':''}">${state.modes.warlike?'AÇIK (Kapat)':'KAPALI (Aç)'}</button>
+          </div>
+          <div class="bg-[#0b121b] border border-[#22354a] rounded p-3 space-y-2">
+            <div class="font-bold text-[#76e05b]">🕊️ Barışçıl Mod</div>
+            <p class="text-[10px] text-[#8a9db3]">Açıkken +%15 maden bonusu, avantajlı tüccar kuru, diplomatik hediyeler ve yüksek keşif ödülleri verir.</p>
+            <button onclick="toggleMode('peaceful')" class="w-full og-btn ${state.modes.peaceful?'og-btn-green':''}">${state.modes.peaceful?'AÇIK (Kapat)':'KAPALI (Aç)'}</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-2 border-t border-[#1e2f42]">
+          <button onclick="triggerManualAiWave()" class="og-btn og-btn-gold">+7 AI Şimdi Katılsın (Yeni Gün)</button>
+          <button onclick="saveGame(); toast('💾 Kaydedildi!','success')" class="og-btn og-btn-green">💾 Kaydet</button>
+          <button onclick="exportSave()" class="og-btn">⬇️ JSON İndir</button>
+          <label class="og-btn cursor-pointer">⬆️ JSON Yükle <input type="file" accept=".json" onchange="importSave(event)" class="hidden" /></label>
+          <button onclick="confirmReset()" class="og-btn og-btn-red ml-auto">🗑️ Evreni Sıfırla</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   7. MODALS, PERSISTENCE & OFFLINE PROGRESS
+   ============================================================================ */
+function showGuideModal() {
+  openModal(`
+    <div class="og-box-title mb-3">Yönerge Genel — Hızlı Başlangıç</div>
+    <ul class="text-[11px] text-[#c5d6e8] space-y-1.5 list-disc pl-4 mb-3">
+      <li>Önce <strong>Kaynaklar</strong> sekmesinden Solar Enerji Santrali ve madenlerini geliştir.</li>
+      <li><strong>Tesisler</strong>'den Robot Fabrikası Sv.2 ve Tersane kurarak gemi üretimini aç.</li>
+      <li><strong>Araştırma</strong>'dan Astrofizik geliştirip <strong>Koloni Gemisi</strong> ile Galaksideki boş gezegenleri kolonileştir.</li>
+      <li>Her gün <strong>+7 yeni AI</strong> evrene katılır; <strong>Sıralama</strong> sekmesinden rakiplerini takip edebilirsin.</li>
+    </ul>
+    <button onclick="closeModal()" class="w-full og-btn og-btn-gold">Anlaşıldı</button>
+  `);
+}
+
+function showLogModal() {
+  openModal(`
+    <div class="og-box-title mb-3">💬 İmparatorluk Olay Günlüğü</div>
+    <div class="space-y-1.5 max-h-64 overflow-y-auto mb-3">
+      ${state.logs.map(l => `<div class="text-[11px] border-b border-[#1c2b3c] pb-1"><span class="font-mono text-[#5eb8ff] mr-1.5">${new Date(l.time).toLocaleTimeString('tr-TR')}</span>${l.text}</div>`).join('')}
+    </div>
+    <button onclick="closeModal()" class="w-full og-btn">Kapat</button>
+  `);
+}
+
+function showStatusModal() {
+  openModal(`
+    <div class="og-box-title mb-3">Evren Durumu</div>
+    <div class="text-[11px] space-y-1.5 mb-3 text-[#c5d6e8]">
+      <div>Evren Hızı: <strong class="text-[#ffcc33]">${state.speed}x</strong></div>
+      <div>Evren Günü: <strong class="text-white">${state.universeDay}. Gün</strong></div>
+      <div>Toplam AI İmparatorluğu: <strong class="text-[#5eb8ff]">${state.ais.length}</strong></div>
+      <div>Savaşçıl Mod: <strong class="${state.modes.warlike?'text-[#ff5252]':'text-slate-400'}">${state.modes.warlike?'AÇIK':'KAPALI'}</strong></div>
+      <div>Barışçıl Mod: <strong class="${state.modes.peaceful?'text-[#76e05b]':'text-slate-400'}">${state.modes.peaceful?'AÇIK':'KAPALI'}</strong></div>
+    </div>
+    <button onclick="closeModal()" class="w-full og-btn">Kapat</button>
+  `);
+}
+
+function toggleMobileDrawer() {
+  const d = document.getElementById('mobile-drawer');
+  if (d.classList.contains('hidden')) { d.classList.remove('hidden'); d.classList.add('flex'); }
+  else { d.classList.add('hidden'); d.classList.remove('flex'); }
+}
+
+function openModal(html) {
+  document.getElementById('modal-box').innerHTML = html;
+  const bg = document.getElementById('modal-bg');
+  bg.classList.remove('hidden'); bg.classList.add('flex');
+}
+function closeModal() {
+  const bg = document.getElementById('modal-bg');
+  bg.classList.add('hidden'); bg.classList.remove('flex');
+}
+
+function toast(msg, type = 'info') {
+  const cls = { success: 'border-[#76e05b] text-[#76e05b]', danger: 'border-[#ff5252] text-[#ff5252]', info: 'border-[#5eb8ff] text-[#e4edf5]' };
+  const el = document.createElement('div');
+  el.className = `pointer-events-auto bg-[#0b131c]/95 border rounded px-3 py-2 text-[11px] font-bold shadow-xl transition-opacity duration-300 ${cls[type] || cls.info}`;
+  el.textContent = msg;
+  document.getElementById('toast-wrap').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
+}
+
+function saveGame() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.version === 4 && Array.isArray(parsed.planets) && parsed.planets.length > 0) {
+        state = parsed;
+        const now = Date.now();
+        const awaySec = Math.floor((now - (state.lastTick || now)) / 1000);
+        if (awaySec > 60 && state.speed > 0) {
+          const cappedSec = Math.min(awaySec, 7 * 86400);
+          const gained = applyResourcesAll(cappedSec);
+          simulateAiGrowth(cappedSec);
+          let spawnedTotal = 0;
+          if (now >= state.nextAiWaveAt) {
+            const waves = Math.min(5, Math.floor((now - state.nextAiWaveAt) / DAY_MS) + 1);
+            for (let w = 0; w < waves; w++) { state.universeDay++; spawnedTotal += spawnAiWave(7, state.universeDay).length; }
+            state.nextAiWaveAt = now + DAY_MS;
+          }
+          state.lastTick = now;
+          setTimeout(() => openModal(`
+            <div class="og-box-title mb-3">⏳ Çevrimdışı Özet (${fmtTime(awaySec)})</div>
+            <div class="grid grid-cols-3 gap-2 text-center font-mono text-xs mb-3">
+              <div class="bg-[#080d14] p-2 rounded border border-[#1e2f42]"><div class="text-[#8a9db3] text-[10px]">Metal</div><div class="text-[#76e05b] font-bold">+${fmtCompact(gained.m)}</div></div>
+              <div class="bg-[#080d14] p-2 rounded border border-[#1e2f42]"><div class="text-[#5eb8ff] text-[10px]">Kristal</div><div class="text-[#76e05b] font-bold">+${fmtCompact(gained.c)}</div></div>
+              <div class="bg-[#080d14] p-2 rounded border border-[#1e2f42]"><div class="text-[#5eead4] text-[10px]">Deut</div><div class="text-[#76e05b] font-bold">+${fmtCompact(gained.d)}</div></div>
+            </div>
+            ${spawnedTotal > 0 ? `<div class="text-[11px] text-[#ffcc33] text-center mb-3">🌌 Yokluğunda +${spawnedTotal} yeni AI imparatorluğu evrene katıldı!</div>` : ''}
+            <button onclick="closeModal()" class="w-full og-btn og-btn-green">İmparatorluğa Dön</button>
+          `), 300);
+        } else {
+          state.lastTick = now;
+        }
+        return;
+      }
+    }
+  } catch (e) {}
+  createNewState();
+}
+
+function exportSave() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+  a.download = `ogame-solo-v4-${Date.now()}.json`;
+  a.click();
+}
+
+function importSave(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const p = JSON.parse(r.result);
+      if (p && p.version === 4) { state = p; state.lastTick = Date.now(); saveGame(); updateChrome(Date.now()); renderView(); toast('✅ Kayıt yüklendi!', 'success'); }
+      else toast('Geçersiz kayıt dosyası!', 'danger');
+    } catch { toast('Dosya okunamadı!', 'danger'); }
+  };
+  r.readAsText(file);
+}
+
+function confirmReset() {
+  openModal(`
+    <div class="og-box-title text-[#ff5252] mb-3">⚠️ Evreni Sıfırla</div>
+    <p class="text-[11px] text-[#c5d6e8] mb-4">Tüm gezegenlerin, filon ve ilerlemen silinecek. Emin misin?</p>
+    <div class="flex justify-end gap-2">
+      <button onclick="closeModal()" class="og-btn">İptal</button>
+      <button onclick="localStorage.removeItem(SAVE_KEY); createNewState(); closeModal(); updateChrome(Date.now()); renderView(); toast('Evren sıfırlandı.','info')" class="og-btn og-btn-red">Sıfırla</button>
+    </div>
+  `);
+}
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.warn('Service Worker kaydı başarısız:', err);
+      });
+    });
+  }
+/* ============================================================================
+   8. BOOTSTRAP
+   ============================================================================ */
+window.addEventListener('beforeunload', saveGame);
+window.onload = () => {
+  loadGame();
+  updateChrome(Date.now());
+  renderView();
+  setInterval(tick, 1000);
+  setInterval(saveGame, 5000);
+};
+</script>
+</body>
+</html>
