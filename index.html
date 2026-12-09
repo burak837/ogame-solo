@@ -287,6 +287,8 @@
     .card.building-active { border-color: var(--accent-cyan); box-shadow: 0 0 14px rgba(56, 189, 248, 0.16); }
 
     .card-top { display: flex; gap: 10px; align-items: flex-start; }
+    .card-top.clickable { cursor: pointer; border-radius: 8px; padding: 3px; margin: -3px; transition: background 0.15s; }
+    .card-top.clickable:hover { background: rgba(56, 189, 248, 0.08); }
     .card-icon {
       width: 42px;
       height: 42px;
@@ -619,10 +621,25 @@
       box-shadow: var(--shadow);
       padding: 16px;
     }
+    .modal-box.wide { max-width: 760px; }
+    .detail-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 7px;
+      margin: 10px 0;
+    }
+    .detail-stat-box {
+      background: #101d32;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+    }
+    .detail-stat-box strong { display: block; font-size: 13.5px; color: #fff; margin-top: 2px; }
 
     .toast-wrap {
       position: fixed;
-      top: 66px;
+      top: 12px;
       right: 12px;
       z-index: 95;
       display: flex;
@@ -632,8 +649,8 @@
       pointer-events: none;
     }
     .toast {
-      background: #13233d;
-      border: 1px solid var(--accent-cyan);
+      background: rgba(13, 22, 38, 0.96);
+      border: 1px solid var(--border-bright);
       color: #fff;
       padding: 9px 12px;
       border-radius: 10px;
@@ -739,7 +756,7 @@
     const BACKUP_KEY = 'OGAME_SOLO_SAVE_BACKUP';
     const LAST_GOOD_KEY = 'OGAME_SOLO_LAST_GOOD_SAVE';
     const LEGACY_RAW_KEY = 'OGAME_SOLO_LEGACY_RAW';
-    const SAVE_SCHEMA_VERSION = 8;
+    const SAVE_SCHEMA_VERSION = 9;
     const IDB_NAME = 'OGameSoloDB';
     const IDB_STORE = 'saves';
     const MAX_BUILD_QUEUE = 5;
@@ -906,11 +923,11 @@
       wrap.appendChild(el);
       setTimeout(() => { el.remove(); }, 3400);
     }
-
-    function openModal(html) {
+    function openModal(html, wide = false) {
       const box = document.getElementById('modalBox');
       const bd = document.getElementById('modalBackdrop');
       if (!box || !bd) return;
+      box.classList.toggle('wide', Boolean(wide));
       box.innerHTML = html;
       bd.classList.add('open');
     }
@@ -1807,90 +1824,327 @@
       };
     }
 
-    function canAfford(planet, cost) {
-      return planet.res.m >= cost.m && planet.res.c >= cost.c && planet.res.d >= cost.d;
+    /* =========================================================================
+       SEVİYE İLERLEME & DETAY BİLGİ MODALI (SONRAKİ 10 SEVİYE TABLOSU)
+       ========================================================================= */
+    function getBuildingLevelStat(p, bId, lvl) {
+      const plasma = num(state.research.plasmaTech, 0);
+      const alMine = getAllianceBonus('mine');
+      if (bId === 'metalMine') {
+        const val = lvl > 0 ? 30 * lvl * Math.pow(1.1, lvl) * state.speed * (1 + plasma * 0.01) * alMine : 0;
+        return { val, unit: '/sa', energy: -getMineEnergyNeed(bId, lvl), fuel: 0 };
+      }
+      if (bId === 'crystalMine') {
+        const val = lvl > 0 ? 20 * lvl * Math.pow(1.1, lvl) * state.speed * (1 + plasma * 0.0066) * alMine : 0;
+        return { val, unit: '/sa', energy: -getMineEnergyNeed(bId, lvl), fuel: 0 };
+      }
+      if (bId === 'deutSynth') {
+        const tempFactor = Math.max(0.5, 1.36 - 0.004 * num(p.temp, 30));
+        const val = lvl > 0 ? 10 * lvl * Math.pow(1.1, lvl) * tempFactor * state.speed * alMine : 0;
+        return { val, unit: '/sa', energy: -getMineEnergyNeed(bId, lvl), fuel: 0 };
+      }
+      if (bId === 'solarPlant') {
+        return { val: getEnergyProducedBy('solarPlant', lvl), unit: ' Enerji', energy: getEnergyProducedBy('solarPlant', lvl), fuel: 0 };
+      }
+      if (bId === 'fusionPlant') {
+        const fuel = lvl > 0 ? Math.floor(10 * lvl * Math.pow(1.1, lvl) * state.speed) : 0;
+        return { val: getEnergyProducedBy('fusionPlant', lvl), unit: ' Enerji', energy: getEnergyProducedBy('fusionPlant', lvl), fuel };
+      }
+      if (bId === 'metalStore' || bId === 'crystalStore' || bId === 'deutStore') {
+        return { val: getStorageCap(lvl), unit: ' Kapasite', energy: 0, fuel: 0 };
+      }
+      return { val: 0, unit: '', energy: 0, fuel: 0 };
     }
 
-    function getMaxBuildableUnits(planet, cost) {
-      let maxN = Infinity;
-      if (cost.m > 0) maxN = Math.min(maxN, Math.floor(planet.res.m / cost.m));
-      if (cost.c > 0) maxN = Math.min(maxN, Math.floor(planet.res.c / cost.c));
-      if (cost.d > 0) maxN = Math.min(maxN, Math.floor(planet.res.d / cost.d));
-      return Number.isFinite(maxN) ? Math.max(0, maxN) : 0;
+    function getFacilityEffectText(bId, lvl) {
+      if (bId === 'robotFactory') return `İnşaat Hızı: ${(1 + lvl)}x`;
+      if (bId === 'shipyard') return `Tersane Hızı: ${(1 + lvl)}x`;
+      if (bId === 'researchLab') return `Araştırma Hızı: ${(1 + lvl)}x`;
+      if (bId === 'naniteFactory') return `Tüm İnşaat & Tersane: ${Math.pow(2, lvl)}x Hız`;
+      if (bId === 'terraformer') return `Toplam +${lvl * 5} Gezegen Alanı`;
+      if (bId === 'allianceDepot') return `İttifak Destek Kapasitesi Sv.${lvl}`;
+      if (bId === 'missileSilo') return `Maks ${lvl * 10} Savunma Füzesi`;
+      return `Kademe ${lvl}`;
     }
 
-    function setMaxUnitQty(id, maxVal) {
-      const inp = document.getElementById('qty_' + id);
-      if (inp) inp.value = Math.max(1, maxVal);
+    function getResearchEffectText(rId, lvl) {
+      if (rId === 'energyTech') return `Füzyon Verimi: +%${lvl} taban`;
+      if (rId === 'plasmaTech') return `Metal +%${lvl} · Kristal +%${(lvl * 0.66).toFixed(2)}`;
+      if (rId === 'weapons') return `Saldırı Gücü: +%${lvl * 10}`;
+      if (rId === 'shielding') return `Kalkan Gücü: +%${lvl * 10}`;
+      if (rId === 'armour') return `Zırh / Yapı: +%${lvl * 10}`;
+      if (rId === 'computer') return `Maks Filo Slotu: ${1 + lvl}`;
+      if (rId === 'astrophysics') {
+        const cols = Math.min(MAX_COLONIES, Math.floor((lvl + 1) / 2));
+        return `Maks Koloni: ${cols}/${MAX_COLONIES} (${cols + 1} Gezegen)`;
+      }
+      if (rId === 'combustion') return `Küçük Gemi Hızı: +%${lvl * 10}`;
+      if (rId === 'impulse') return `Orta Gemi Hızı: +%${lvl * 20}`;
+      if (rId === 'hyperDrive') return `Ağır Gemi Hızı: +%${lvl * 30}`;
+      if (rId === 'hyperspaceTech') return `Kargo Kapasitesi: +%${lvl * 5}`;
+      if (rId === 'espionage') return `İstihbarat Derinliği Sv.${lvl}`;
+      if (rId === 'laserTech' || rId === 'ionTech') return `İleri Silah & Gemi Teknolojisi Sv.${lvl}`;
+      return `Kademe ${lvl}`;
     }
 
-    function deductRes(planet, cost) {
-      planet.res.m = Math.max(0, planet.res.m - cost.m);
-      planet.res.c = Math.max(0, planet.res.c - cost.c);
-      planet.res.d = Math.max(0, planet.res.d - cost.d);
+    function openDetailModal(kind, id) {
+      const p = getCurPlanet();
+      if (!p) return;
+
+      if (kind === 'building') {
+        const b = BUILDINGS[id];
+        if (!b) return;
+        const curLvl = num(p.buildings[id], 0);
+        const isRes = b.cat === 'res';
+        let rowsHtml = '';
+
+        for (let step = 1; step <= 10; step++) {
+          const lvl = curLvl + step;
+          const cost = getBuildingCost(id, lvl);
+          const dur = getBuildingDuration(p, cost);
+
+          if (isRes) {
+            const st = getBuildingLevelStat(p, id, lvl);
+            const prev = getBuildingLevelStat(p, id, lvl - 1);
+            const diff = Math.floor(st.val) - Math.floor(prev.val);
+            let eCol = '-';
+            if (b.id === 'metalMine' || b.id === 'crystalMine' || b.id === 'deutSynth') {
+              const eDiff = st.energy - prev.energy;
+              eCol = `<span style="color:#fde047;">⚡ ${eDiff}</span> <span style="color:var(--text-dim);font-size:10.5px;">(Top: ${st.energy})</span>`;
+            } else if (b.id === 'solarPlant') {
+              eCol = `<span style="color:#86efac;">⚡ +${Math.floor(st.energy - prev.energy)}</span>`;
+            } else if (b.id === 'fusionPlant') {
+              eCol = `<span style="color:#86efac;">⚡ +${Math.floor(st.energy - prev.energy)}</span> · <span style="color:#fca5a5;">-${fmt(st.fuel)}D/sa</span>`;
+            }
+
+            rowsHtml += `<tr>
+              <td><strong style="color:var(--accent-gold);">Sv.${lvl}</strong></td>
+              <td>${fmt(cost.m)}</td>
+              <td>${fmt(cost.c)}</td>
+              <td>${fmt(cost.d)}</td>
+              <td><strong>${fmt(st.val)}${st.unit}</strong> <span style="color:var(--accent-green);font-size:11px;">(+${fmt(diff)})</span></td>
+              <td>${eCol}</td>
+              <td style="color:var(--accent-cyan);">⏱ ${formatDuration(dur)}</td>
+            </tr>`;
+          } else {
+            rowsHtml += `<tr>
+              <td><strong style="color:var(--accent-gold);">Sv.${lvl}</strong></td>
+              <td>${fmt(cost.m)}</td>
+              <td>${fmt(cost.c)}</td>
+              <td>${fmt(cost.d)}</td>
+              <td style="color:var(--accent-green);">${getFacilityEffectText(id, lvl)}</td>
+              <td style="color:var(--accent-cyan);">⏱ ${formatDuration(dur)}</td>
+            </tr>`;
+          }
+        }
+
+        const curStat = isRes ? getBuildingLevelStat(p, id, curLvl) : null;
+        const curSummary = isRes
+          ? `Mevcut: <strong>${fmt(curStat.val)}${curStat.unit}</strong>`
+          : `Mevcut Etki: <strong>${getFacilityEffectText(id, curLvl)}</strong>`;
+
+        const headCols = isRes
+          ? `<tr><th>Seviye</th><th>Metal</th><th>Kristal</th><th>Deut</th><th>Üretim / Kapasite</th><th>Enerji / Yakıt</th><th>Süre</th></tr>`
+          : `<tr><th>Seviye</th><th>Metal</th><th>Kristal</th><th>Deut</th><th>Etki / Bonus</th><th>Süre</th></tr>`;
+
+        openModal(`
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
+            <div>
+              <h3 style="font-size:15px;color:#fff;">${b.icon} ${b.name} <span style="color:var(--accent-gold);font-size:12.5px;">(Kademe ${curLvl})</span></h3>
+              <p style="font-size:12px;color:var(--text-dim);margin-top:2px;">${b.desc}</p>
+            </div>
+            <button class="btn btn-sm" onclick="closeModal()">✕</button>
+          </div>
+          <div style="font-size:12px;color:var(--accent-cyan);margin-bottom:10px;">
+            ${curSummary} · Robot Sv.${num(p.buildings.robotFactory, 0)} · Nanit Sv.${num(p.buildings.naniteFactory, 0)} · ${state.speed}x Hız
+          </div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--text-dim);margin-bottom:6px;">📊 SONRAKİ 10 SEVİYE MALİYET & ÜRETİM TABLOSU</div>
+          <div class="table-wrap">
+            <table>
+              <thead>${headCols}</thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+            <button class="btn" onclick="closeModal()">Kapat</button>
+          </div>
+        `, true);
+        return;
+      }
+
+      if (kind === 'research') {
+        const r = RESEARCHES[id];
+        if (!r) return;
+        const curLvl = num(state.research[id], 0);
+        let rowsHtml = '';
+        for (let step = 1; step <= 10; step++) {
+          const lvl = curLvl + step;
+          const cost = getResearchCost(id, lvl);
+          const dur = getResearchDuration(p, cost);
+          rowsHtml += `<tr>
+            <td><strong style="color:var(--accent-gold);">Sv.${lvl}</strong></td>
+            <td>${fmt(cost.m)}</td>
+            <td>${fmt(cost.c)}</td>
+            <td>${fmt(cost.d)}</td>
+            <td style="color:var(--accent-green);">${getResearchEffectText(id, lvl)}</td>
+            <td style="color:var(--accent-cyan);">⏱ ${formatDuration(dur)}</td>
+          </tr>`;
+        }
+
+        openModal(`
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
+            <div>
+              <h3 style="font-size:15px;color:#fff;">${r.icon} ${r.name} <span style="color:var(--accent-gold);font-size:12.5px;">(Kademe ${curLvl})</span></h3>
+              <p style="font-size:12px;color:var(--text-dim);margin-top:2px;">${r.desc}</p>
+            </div>
+            <button class="btn btn-sm" onclick="closeModal()">✕</button>
+          </div>
+          <div style="font-size:12px;color:var(--accent-cyan);margin-bottom:10px;">
+            Mevcut Etki: <strong>${getResearchEffectText(id, curLvl)}</strong> · Gereksinim: Araştırma Lab Sv.1 (Mevcut: ${num(p.buildings.researchLab, 0)})
+          </div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--text-dim);margin-bottom:6px;">🔬 SONRAKİ 10 SEVİYE MALİYET & BONUS TABLOSU</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Seviye</th><th>Metal</th><th>Kristal</th><th>Deut</th><th>Etki / Bonus</th><th>Süre</th></tr></thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+            <button class="btn" onclick="closeModal()">Kapat</button>
+          </div>
+        `, true);
+        return;
+      }
+
+      if (kind === 'ship' || kind === 'def') {
+        const u = kind === 'ship' ? SHIPS[id] : DEFENSES[id];
+        if (!u) return;
+        const owned = kind === 'ship' ? num(p.ships[id], 0) : num(p.defenses[id], 0);
+        const dur = getUnitDuration(p, u.cost);
+        const maxCan = getMaxBuildableUnits(p, u.cost);
+        const satEnergy = u.id === 'solarSat' ? Math.max(10, Math.floor((num(p.temp, 40) + 140) / 6)) : 0;
+
+        openModal(`
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
+            <div>
+              <h3 style="font-size:15px;color:#fff;">${u.icon} ${u.name} <span style="color:var(--accent-gold);font-size:12.5px;">(Mevcut: ${fmt(owned)})</span></h3>
+              <p style="font-size:12px;color:var(--text-dim);margin-top:2px;">Gereksinim: Tersane Kademe 1 (Mevcut: ${num(p.buildings.shipyard, 0)})</p>
+            </div>
+            <button class="btn btn-sm" onclick="closeModal()">✕</button>
+          </div>
+          <div class="detail-stats-grid">
+            <div class="detail-stat-box">⚔️ Saldırı<strong>${fmt(u.atk)}</strong></div>
+            <div class="detail-stat-box">🛡️ Kalkan<strong>${fmt(u.shd)}</strong></div>
+            <div class="detail-stat-box">🧱 Yapı / Zırh<strong>${fmt(u.hull)}</strong></div>
+            ${kind === 'ship' ? `<div class="detail-stat-box">📦 Kargo<strong>${fmt(u.cap || 0)}</strong></div>` : ''}
+            ${kind === 'ship' ? `<div class="detail-stat-box">💨 Hız<strong>${fmt(u.spd || 0)}</strong></div>` : ''}
+            ${satEnergy > 0 ? `<div class="detail-stat-box">☀️ Enerji / Uydu<strong style="color:#86efac;">+${satEnergy}</strong></div>` : ''}
+            <div class="detail-stat-box">⏱ Birim Süre<strong style="color:var(--accent-cyan);">${formatDuration(dur)}</strong></div>
+            <div class="detail-stat-box">🛠️ Üretilebilir<strong style="color:var(--accent-green);">${fmt(maxCan)} adet</strong></div>
+          </div>
+          <div class="cost-row" style="margin-top:8px;">
+            <span class="cost-chip">Metal: ${fmt(u.cost.m)}</span>
+            <span class="cost-chip">Kristal: ${fmt(u.cost.c)}</span>
+            <span class="cost-chip">Deuterium: ${fmt(u.cost.d)}</span>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+            <button class="btn" onclick="closeModal()">Kapat</button>
+          </div>
+        `, false);
+      }
+    }
+
+    /* =========================================================================
+       TEMEL KAYNAK, PUAN, KUYRUK, FİLO & İTTİFAK YARDIMCILARI
+       ========================================================================= */
+    function canAfford(p, cost) {
+      return num(p.res.m, 0) >= num(cost?.m, 0) &&
+             num(p.res.c, 0) >= num(cost?.c, 0) &&
+             num(p.res.d, 0) >= num(cost?.d, 0);
+    }
+
+    function deductRes(p, cost) {
+      p.res.m = Math.max(0, num(p.res.m, 0) - num(cost?.m, 0));
+      p.res.c = Math.max(0, num(p.res.c, 0) - num(cost?.c, 0));
+      p.res.d = Math.max(0, num(p.res.d, 0) - num(cost?.d, 0));
+    }
+
+    function addRes(p, cost) {
+      p.res.m = num(p.res.m, 0) + num(cost?.m, 0);
+      p.res.c = num(p.res.c, 0) + num(cost?.c, 0);
+      p.res.d = num(p.res.d, 0) + num(cost?.d, 0);
     }
 
     function addSpentPoints(cat, cost) {
-      const totalRes = num(cost.m, 0) + num(cost.c, 0) + num(cost.d, 0);
-      state.spentPoints[cat] = num(state.spentPoints[cat], 0) + totalRes;
+      const total = num(cost?.m, 0) + num(cost?.c, 0) + num(cost?.d, 0);
+      state.spentPoints[cat] = num(state.spentPoints[cat], 0) + total;
     }
 
     function getPlayerPoints() {
-      // Harcanan her 1000 kaynak = 1 puan
-      const eco = Math.floor(num(state.spentPoints.eco, 0) / 1000);
-      const res = Math.floor(num(state.spentPoints.res, 0) / 1000);
-      // Askeri puan canlı mevcut gemi + savunma değerinden hesaplanır
-      let milRes = 0;
-      state.planets.forEach(p => {
-        Object.entries(p.ships).forEach(([id, cnt]) => {
-          const u = SHIPS[id];
-          if (u && cnt > 0) milRes += cnt * (u.cost.m + u.cost.c + u.cost.d);
-        });
-        Object.entries(p.defenses).forEach(([id, cnt]) => {
-          const u = DEFENSES[id];
-          if (u && cnt > 0) milRes += cnt * (u.cost.m + u.cost.c + u.cost.d);
-        });
-      });
-      const mil = Math.floor(milRes / 1000);
+      const eco = Math.floor(num(state.spentPoints?.eco, 0) / 1000);
+      const res = Math.floor(num(state.spentPoints?.res, 0) / 1000);
+      const mil = Math.floor(num(state.spentPoints?.mil, 0) / 1000);
       return { eco, res, mil, total: eco + res + mil };
+    }
+
+    function getMaxBuildableUnits(p, cost) {
+      let maxVal = Infinity;
+      if (num(cost?.m, 0) > 0) maxVal = Math.min(maxVal, Math.floor(num(p.res.m, 0) / cost.m));
+      if (num(cost?.c, 0) > 0) maxVal = Math.min(maxVal, Math.floor(num(p.res.c, 0) / cost.c));
+      if (num(cost?.d, 0) > 0) maxVal = Math.min(maxVal, Math.floor(num(p.res.d, 0) / cost.d));
+      return Number.isFinite(maxVal) ? Math.max(0, maxVal) : 0;
+    }
+
+    function setMaxUnitQty(id, maxVal) {
+      const el = document.getElementById('qty_' + id);
+      if (el) el.value = Math.max(1, Math.floor(num(maxVal, 1)));
     }
 
     function getResourceEtaHtml(p, cost) {
       if (canAfford(p, cost)) return '';
       const prod = getProductionPerHour(p);
-      let maxSec = 0;
-      let bottleName = '';
-      let noProd = '';
-
       const checks = [
-        { k:'m', name:'Metal', need: cost.m - p.res.m, rate: prod.m / 3600 },
-        { k:'c', name:'Kristal', need: cost.c - p.res.c, rate: prod.c / 3600 },
-        { k:'d', name:'Deuterium', need: cost.d - p.res.d, rate: prod.d / 3600 }
+        { key: 'm', name: 'Metal', need: Math.max(0, num(cost.m, 0) - num(p.res.m, 0)), rate: prod.m },
+        { key: 'c', name: 'Kristal', need: Math.max(0, num(cost.c, 0) - num(p.res.c, 0)), rate: prod.c },
+        { key: 'd', name: 'Deuterium', need: Math.max(0, num(cost.d, 0) - num(p.res.d, 0)), rate: prod.d }
       ];
-
+      let maxSec = 0;
+      let bottleneck = '';
       for (const ch of checks) {
-        if (ch.need > 0) {
-          if (ch.rate <= 0.0001) {
-            noProd = ch.name;
-            break;
-          }
-          const sec = ch.need / ch.rate;
-          if (sec > maxSec) { maxSec = sec; bottleName = ch.name; }
+        if (ch.need <= 0) continue;
+        if (ch.rate <= 0) {
+          return `<div class="eta-note warn">⚠️ ${ch.name} üretimi yok — maden/sentezleyici inşa etmelisin.</div>`;
+        }
+        const sec = (ch.need / ch.rate) * 3600;
+        if (sec > maxSec) {
+          maxSec = sec;
+          bottleneck = ch.name;
         }
       }
-
-      if (noProd) {
-        return `<div class="eta-note warn">⚠️ ${noProd} üretimi yok — maden inşa etmelisin.</div>`;
-      }
-      return `<div class="eta-note">⌛ Kaynak hazır (${bottleName}): <strong>${formatDuration(maxSec)}</strong></div>`;
+      if (maxSec <= 0) return '';
+      return `<div class="eta-note">⌛ Kaynak hazır (${bottleneck}): <strong>${formatDuration(maxSec)}</strong></div>`;
     }
 
     function addAiFeed(st, text) {
+      if (!st || !Array.isArray(st.aiFeed)) return;
       st.aiFeed.unshift({ time: Date.now(), text });
       if (st.aiFeed.length > 40) st.aiFeed.length = 40;
     }
 
+    function pushGlobalChat(msg) {
+      if (!state || !Array.isArray(state.globalChat)) return;
+      state.globalChat.push(msg);
+      if (state.globalChat.length > 80) state.globalChat.shift();
+    }
+
+    function pushAllianceChat(msg) {
+      if (!state || !Array.isArray(state.allianceChat)) return;
+      state.allianceChat.push(msg);
+      if (state.allianceChat.length > 80) state.allianceChat.shift();
+    }
+
     function addMessage(title, body, type = 'system') {
+      if (!state) return;
       state.messages.unshift({
         id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
         time: Date.now(),
@@ -1899,236 +2153,205 @@
         title,
         body
       });
-      if (state.messages.length > 60) state.messages.length = 60;
+      if (state.messages.length > 50) state.messages.length = 50;
     }
 
-    function pushGlobalChat(entry) {
-      state.globalChat.push(entry);
-      if (state.globalChat.length > 60) state.globalChat.shift();
-    }
-
-    function pushAllianceChat(entry) {
-      state.allianceChat.push(entry);
-      if (state.allianceChat.length > 60) state.allianceChat.shift();
-    }
-
-    /* =========================================================================
-       İNŞAAT KUYRUĞU, ARAŞTIRMA & TERSANE İŞLEMLERİ
-       ========================================================================= */
     function queueBuilding(bId) {
       const p = getCurPlanet();
-      if (p.buildQueue.length >= MAX_BUILD_QUEUE) {
-        return showToast(`İnşaat sırası dolu (maks ${MAX_BUILD_QUEUE}).`, 'warn');
-      }
-      if (getUsedFields(p) + p.buildQueue.length >= getPlanetMaxFields(p) && bId !== 'terraformer') {
-        return showToast('Gezegen alanı dolu! Terraformer inşa edebilirsin.', 'err');
+      const b = BUILDINGS[bId];
+      if (!p || !b) return;
+      if (p.buildQueue.length >= MAX_BUILD_QUEUE) return showToast(`İnşaat sırası dolu (Maks ${MAX_BUILD_QUEUE}).`, 'warn');
+      if (getUsedFields(p) + p.buildQueue.length >= getPlanetMaxFields(p)) {
+        return showToast('Gezegende yeterli boş alan yok! Terraformer geliştirebilirsin.', 'warn');
       }
       const nextLvl = getQueuedTargetLevel(p, bId) + 1;
       const cost = getBuildingCost(bId, nextLvl);
-      if (!canAfford(p, cost)) return showToast('Yeterli kaynak yok!', 'warn');
+      if (!canAfford(p, cost)) return showToast('Yeterli kaynağın yok!', 'warn');
 
       deductRes(p, cost);
       const dur = getBuildingDuration(p, cost);
-      p.buildQueue.push({
-        id: bId,
-        targetLvl: nextLvl,
-        cost,
-        totalSec: dur,
-        remSec: dur
-      });
-      showToast(`🏗️ ${BUILDINGS[bId].name} Kademe ${nextLvl} sıraya eklendi.`, 'ok');
-      saveGame(true);
+      p.buildQueue.push({ id: bId, targetLvl: nextLvl, cost, totalSec: dur, remSec: dur });
+      showToast(`🏗️ ${b.name} Kademe ${nextLvl} sıraya eklendi.`, 'ok');
+      saveGame(false);
       renderAll();
     }
 
     function cancelQueuedBuilding(idx) {
       const p = getCurPlanet();
+      if (!p || idx < 0 || idx >= p.buildQueue.length) return;
       const item = p.buildQueue[idx];
-      if (!item) return;
-      // Aynı binanın daha sonraki kuyruklarını da iptal edip %100 iade et
-      const removed = [];
-      for (let i = p.buildQueue.length - 1; i >= idx; i--) {
-        if (i === idx || p.buildQueue[i].id === item.id) {
-          const r = p.buildQueue.splice(i, 1)[0];
-          removed.push(r);
-          p.res.m += r.cost.m;
-          p.res.c += r.cost.c;
-          p.res.d += r.cost.d;
+      p.buildQueue.splice(idx, 1);
+      if (item?.cost) addRes(p, item.cost);
+      // Aynı binanın sıradaki sonraki kademelerini 1 düşürerek tutarlılığı koru
+      for (let i = idx; i < p.buildQueue.length; i++) {
+        if (p.buildQueue[i].id === item.id && p.buildQueue[i].targetLvl > item.targetLvl) {
+          p.buildQueue[i].targetLvl -= 1;
         }
       }
-      showToast(`↩️ ${BUILDINGS[item.id].name} iptal edildi (%100 kaynak iadesi).`, 'info');
-      saveGame(true);
+      showToast(`↩️ ${BUILDINGS[item.id]?.name || 'Bina'} iptal edildi (%100 kaynak iadesi).`, 'info');
+      saveGame(false);
       renderAll();
     }
 
     function startResearch(rId) {
-      if (state.activeResearch) return showToast('Zaten devam eden bir araştırma var!', 'warn');
       const p = getCurPlanet();
-      if (num(p.buildings.researchLab, 0) < 1) {
-        return showToast('Önce Araştırma Laboratuvarı Kademe 1 inşa etmelisin!', 'warn');
-      }
+      const r = RESEARCHES[rId];
+      if (!p || !r) return;
+      if (num(p.buildings.researchLab, 0) < 1) return showToast('Önce Araştırma Laboratuvarı Kademe 1 inşa etmelisin.', 'warn');
+      if (state.activeResearch) return showToast('Zaten devam eden bir araştırma var!', 'warn');
       const nextLvl = num(state.research[rId], 0) + 1;
       const cost = getResearchCost(rId, nextLvl);
-      if (!canAfford(p, cost)) return showToast('Yeterli kaynak yok!', 'warn');
+      if (!canAfford(p, cost)) return showToast('Yeterli kaynağın yok!', 'warn');
 
       deductRes(p, cost);
       const dur = getResearchDuration(p, cost);
       state.activeResearch = { id: rId, targetLvl: nextLvl, cost, totalSec: dur, remSec: dur };
-      showToast(`🔬 ${RESEARCHES[rId].name} Kademe ${nextLvl} başlatıldı.`, 'ok');
-      saveGame(true);
+      showToast(`🔬 ${r.name} Kademe ${nextLvl} başlatıldı.`, 'ok');
+      saveGame(false);
       renderAll();
     }
 
     function cancelResearch() {
       if (!state.activeResearch) return;
       const p = getCurPlanet();
-      const r = state.activeResearch;
-      p.res.m += r.cost.m;
-      p.res.c += r.cost.c;
-      p.res.d += r.cost.d;
+      const act = state.activeResearch;
+      addRes(p, act.cost);
       state.activeResearch = null;
-      showToast('↩️ Araştırma iptal edildi (%100 iade).', 'info');
-      saveGame(true);
+      showToast(`↩️ ${RESEARCHES[act.id]?.name || 'Araştırma'} iptal edildi (%100 iade).`, 'info');
+      saveGame(false);
       renderAll();
     }
 
     function buildUnit(kind, id) {
       const p = getCurPlanet();
-      if (num(p.buildings.shipyard, 0) < 1) {
-        return showToast('Önce Tersane Kademe 1 inşa etmelisin!', 'warn');
-      }
-      const map = kind === 'ship' ? SHIPS : DEFENSES;
-      const u = map[id];
-      if (!u) return;
-      const inp = document.getElementById('qty_' + id);
-      const qty = Math.max(1, Math.floor(num(inp?.value, 1)));
-      const totalCost = { m: u.cost.m * qty, c: u.cost.c * qty, d: u.cost.d * qty };
-      if (!canAfford(p, totalCost)) return showToast('Bu adet için yeterli kaynak yok!', 'warn');
+      const u = kind === 'ship' ? SHIPS[id] : DEFENSES[id];
+      if (!p || !u) return;
+      if (num(p.buildings.shipyard, 0) < 1) return showToast('Önce Tersane Kademe 1 inşa etmelisin.', 'warn');
 
+      const inp = document.getElementById('qty_' + id);
+      const reqQty = Math.max(1, Math.floor(num(inp?.value, 1)));
+      const maxCan = getMaxBuildableUnits(p, u.cost);
+      if (maxCan <= 0) return showToast('Yeterli kaynağın yok!', 'warn');
+
+      const qty = Math.min(reqQty, maxCan);
+      const totalCost = { m: u.cost.m * qty, c: u.cost.c * qty, d: u.cost.d * qty };
       deductRes(p, totalCost);
+      addSpentPoints('mil', totalCost);
       const unitSec = getUnitDuration(p, u.cost);
       p.shipQueue.push({ kind, id, qty, unitSec, remSec: unitSec });
-      showToast(`🚀 ${qty}x ${u.name} üretim sırasına alındı.`, 'ok');
-      saveGame(true);
+      showToast(`🚀 ${fmt(qty)}x ${u.name} üretim sırasına eklendi.`, 'ok');
+      saveGame(false);
       renderAll();
     }
 
-    /* =========================================================================
-       FİLO GÖREVLERİ: SALDIRI, CASUSLUK, KOLONİ, KEŞİF, GERİ DÖNÜŞÜM, KARGO
-       ========================================================================= */
-    function launchFleet(opts) {
+    function launchFleet({ mission, target, targetAiId = null, ships = {}, cargo = { m:0, c:0, d:0 } }) {
       const p = getCurPlanet();
-      if (state.fleets.filter(f => !f.isAiIncoming).length >= getMaxFleets()) {
-        return showToast(`Maksimum eşzamanlı filo limitine (${getMaxFleets()}) ulaştın!`, 'warn');
-      }
+      if (!p) return;
+      const activePlayerFleets = state.fleets.filter(f => !f.isAiIncoming).length;
+      if (activePlayerFleets >= getMaxFleets()) return showToast(`Filo slotun dolu (Maks ${getMaxFleets()}).`, 'warn');
 
-      const shipsToSend = {};
       let totalShips = 0;
       let totalCap = 0;
-      Object.entries(opts.ships || {}).forEach(([id, cnt]) => {
-        cnt = Math.floor(num(cnt, 0));
-        if (cnt > 0 && num(p.ships[id], 0) >= cnt) {
-          shipsToSend[id] = cnt;
-          totalShips += cnt;
-          totalCap += cnt * num(SHIPS[id]?.cap, 0);
-        }
-      });
+      const cleanShips = {};
+      for (const [sid, cnt] of Object.entries(ships)) {
+        const c = Math.floor(num(cnt, 0));
+        if (c <= 0 || !SHIPS[sid] || sid === 'solarSat') continue;
+        if (num(p.ships[sid], 0) < c) return showToast(`Yeterli ${SHIPS[sid].name} gemin yok!`, 'warn');
+        cleanShips[sid] = c;
+        totalShips += c;
+        totalCap += (SHIPS[sid].cap || 0) * c;
+      }
+      if (totalShips <= 0) return showToast('En az 1 gemi seçmelisin!', 'warn');
 
-      if (totalShips <= 0) return showToast('Göndermek için en az 1 gemi seçmelisin!', 'warn');
-
-      const cargo = {
-        m: Math.max(0, Math.floor(num(opts.cargo?.m, 0))),
-        c: Math.max(0, Math.floor(num(opts.cargo?.c, 0))),
-        d: Math.max(0, Math.floor(num(opts.cargo?.d, 0)))
+      const cleanCargo = {
+        m: Math.max(0, Math.floor(num(cargo?.m, 0))),
+        c: Math.max(0, Math.floor(num(cargo?.c, 0))),
+        d: Math.max(0, Math.floor(num(cargo?.d, 0)))
       };
-      if (cargo.m + cargo.c + cargo.d > totalCap) {
-        return showToast(`Kargo kapasitesi yetersiz! (Kapasite: ${fmt(totalCap)})`, 'warn');
-      }
-      if (!canAfford(p, cargo)) return showToast('Seçilen kargo için yeterli kaynağın yok!', 'warn');
+      const cargoSum = cleanCargo.m + cleanCargo.c + cleanCargo.d;
+      if (cargoSum > totalCap) return showToast(`Kargo kapasitesi yetersiz! (Kapasite: ${fmt(totalCap)})`, 'warn');
+      if (!canAfford(p, cleanCargo)) return showToast('Yüklemek istediğin kadar kaynağın yok!', 'warn');
 
-      if (opts.mission === 'colonize') {
-        if (!shipsToSend.colonyShip) return showToast('Kolonileştirme için Koloni Gemisi gerekli!', 'warn');
+      if (mission === 'colonize') {
+        if (!cleanShips.colonyShip) return showToast('Kolonileştirme için Koloni Gemisi seçmelisin!', 'warn');
         if (state.planets.length >= getMaxPlanets()) {
-          return showToast(`Maksimum gezegen limitindesin (${state.planets.length}/${getMaxPlanets()} — Maks 7 koloni).`, 'warn');
+          return showToast(`Maksimum gezegen sınırındasın (${state.planets.length}/${getMaxPlanets()}, maks ${MAX_COLONIES} koloni).`, 'warn');
         }
       }
 
-      // Gemileri ve kargoyu düş
-      Object.entries(shipsToSend).forEach(([id, cnt]) => { p.ships[id] -= cnt; });
-      deductRes(p, cargo);
+      // Gemileri ve kargoyu gezegenden düş
+      Object.entries(cleanShips).forEach(([sid, c]) => { p.ships[sid] -= c; });
+      deductRes(p, cleanCargo);
 
-      const dist = Math.abs(p.coords.g - opts.target.g) * 60 + Math.abs(p.coords.s - opts.target.s) * 8 + Math.abs(p.coords.p - opts.target.p) + 12;
-      const travelSec = Math.max(8, Math.floor((dist * 4) / Math.max(1, state.speed * 0.6)));
+      const dist = Math.abs(target.g - p.coords.g) * 40 + Math.abs(target.s - p.coords.s) * 4 + Math.abs(target.p - p.coords.p) + 8;
+      const travelSec = Math.max(8, Math.floor((dist * 6) / Math.max(1, state.speed * 0.45)));
 
       state.fleets.push({
         id: 'fl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        mission: opts.mission,
+        mission,
         fromPlanetId: p.id,
         fromCoords: { ...p.coords },
-        target: { ...opts.target },
-        targetAiId: opts.targetAiId || null,
-        targetPlanetId: opts.targetPlanetId || null,
-        ships: shipsToSend,
-        cargo,
+        target: { ...target },
+        targetAiId,
+        ships: cleanShips,
+        cargo: cleanCargo,
         returning: false,
         totalSec: travelSec,
         remSec: travelSec,
         isAiIncoming: false
       });
 
-      showToast(`🚀 Filo göreve çıktı (${opts.target.g}:${opts.target.s}:${opts.target.p}) — ${formatDuration(travelSec)}`, 'ok');
+      showToast(`🚀 Filo [${target.g}:${target.s}:${target.p}] koordinatına hareket etti (${formatDuration(travelSec)})!`, 'ok');
       saveGame(true);
       renderAll();
     }
 
     function resolveFleetArrival(fl) {
-      // 1. AI'dan oyuncuya gelen kargo desteği
-      if (fl.isAiIncoming && fl.mission === 'aiCargo') {
-        const dest = state.planets.find(x => x.id === fl.targetPlanetId) || state.planets[0];
-        dest.res.m += fl.cargo.m;
-        dest.res.c += fl.cargo.c;
-        dest.res.d += fl.cargo.d;
-        addMessage(
-          `📦 İttifak Kargo Desteği Ulaştı (${fl.senderName})`,
-          `${fl.senderName} tarafından gönderilen yardım kargosu ${dest.name} gezegenine ulaştı: +${fmt(fl.cargo.m)} Metal, +${fmt(fl.cargo.c)} Kristal, +${fmt(fl.cargo.d)} Deuterium. ${fl.note || ''}`,
-          'cargo'
-        );
-        showToast(`📦 ${fl.senderName} kargosu ulaştı! (+${fmt(fl.cargo.m)}M, +${fmt(fl.cargo.c)}K)`, 'ok');
-        return true; // kaldır
-      }
-
-      // 2. Oyuncu filosunun dönüşü
-      if (fl.returning) {
-        const home = state.planets.find(x => x.id === fl.fromPlanetId) || state.planets[0];
-        Object.entries(fl.ships).forEach(([id, cnt]) => { home.ships[id] = num(home.ships[id], 0) + cnt; });
-        home.res.m += fl.cargo.m;
-        home.res.c += fl.cargo.c;
-        home.res.d += fl.cargo.d;
-        showToast(`🏠 Filo ${home.name} gezegenine döndü.`, 'info');
+      // 1. AI'dan oyuncuya gelen kargo
+      if (fl.isAiIncoming) {
+        const dest = state.planets.find(pl => pl.id === fl.targetPlanetId) || state.planets[0];
+        if (dest && fl.cargo) {
+          addRes(dest, fl.cargo);
+          addMessage(
+            `📦 İttifak Kargosu Ulaştı (${fl.senderName})`,
+            `${fl.senderName} tarafından gönderilen ${fmt(fl.cargo.m)} Metal, ${fmt(fl.cargo.c)} Kristal, ${fmt(fl.cargo.d)} Deuterium ${dest.name} gezegenine indirildi.`,
+            'cargo'
+          );
+          showToast(`📦 ${fl.senderName} kargosu ${dest.name} gezegenine ulaştı!`, 'ok');
+        }
         return true;
       }
 
-      // 3. Hedefe varış
+      const origin = state.planets.find(pl => pl.id === fl.fromPlanetId) || state.planets[0];
+
+      // 2. Eve dönen oyuncu filosu
+      if (fl.returning) {
+        if (origin) {
+          Object.entries(fl.ships || {}).forEach(([sid, c]) => {
+            origin.ships[sid] = num(origin.ships[sid], 0) + num(c, 0);
+          });
+          if (fl.cargo) addRes(origin, fl.cargo);
+          showToast(`↩️ Filon ${origin.name} gezegenine döndü.`, 'ok');
+        }
+        return true;
+      }
+
+      // 3. Hedefe varan oyuncu filosu
       const coordKey = `${fl.target.g}:${fl.target.s}:${fl.target.p}`;
-      const targetAi = state.ais.find(a => a.id === fl.targetAiId || `${a.coords.g}:${a.coords.s}:${a.coords.p}` === coordKey);
+      const ownTarget = state.planets.find(pl => `${pl.coords.g}:${pl.coords.s}:${pl.coords.p}` === coordKey);
+      const aiTarget = state.ais.find(a => a.id === fl.targetAiId || `${a.coords.g}:${a.coords.s}:${a.coords.p}` === coordKey);
 
       if (fl.mission === 'transport') {
-        // Kendi kolonine mi yoksa AI'a mı?
-        const myDest = state.planets.find(x => x.id === fl.targetPlanetId || `${x.coords.g}:${x.coords.s}:${x.coords.p}` === coordKey);
-        if (myDest) {
-          myDest.res.m += fl.cargo.m;
-          myDest.res.c += fl.cargo.c;
-          myDest.res.d += fl.cargo.d;
-          addMessage(`📦 Nakliye Tamamlandı`, `${myDest.name} gezegenine ${fmt(fl.cargo.m)}M, ${fmt(fl.cargo.c)}K, ${fmt(fl.cargo.d)}D teslim edildi.`, 'cargo');
-        } else if (targetAi) {
-          targetAi.resStock.m += fl.cargo.m;
-          targetAi.resStock.c += fl.cargo.c;
-          targetAi.resStock.d += fl.cargo.d;
-          const totalSent = fl.cargo.m + fl.cargo.c + fl.cargo.d;
-          const relGain = Math.min(25, Math.max(4, Math.floor(totalSent / 1200)));
-          targetAi.relation = Math.min(100, num(targetAi.relation, 0) + relGain);
-          appendAiDm(targetAi.id, targetAi.name, `🙏 Harikasın komutan! Gönderdiğin kargo (${fmt(fl.cargo.m)}M, ${fmt(fl.cargo.c)}K, ${fmt(fl.cargo.d)}D) elime ulaştı. İlişkimiz güçlendi! (+${relGain})`, false);
-          addMessage(`🎁 AI Kargo Teslimatı (${targetAi.name})`, `${targetAi.name} gezegenine yardım kargon teslim edildi. İlişki +${relGain} arttı.`, 'cargo');
+        if (ownTarget) {
+          addRes(ownTarget, fl.cargo);
+          addMessage(`📦 Nakliye Tamamlandı [${coordKey}]`, `${ownTarget.name} gezegenine ${fmt(fl.cargo.m)}M, ${fmt(fl.cargo.c)}K, ${fmt(fl.cargo.d)}D teslim edildi.`, 'cargo');
+        } else if (aiTarget) {
+          aiTarget.resStock.m += num(fl.cargo.m, 0);
+          aiTarget.resStock.c += num(fl.cargo.c, 0);
+          aiTarget.resStock.d += num(fl.cargo.d, 0);
+          aiTarget.relation = Math.min(100, num(aiTarget.relation, 0) + 12);
+          appendAiDm(aiTarget.id, aiTarget.name, `🙏 Kargo desteğin ulaştı komutan (${fmt(fl.cargo.m)}M, ${fmt(fl.cargo.c)}K, ${fmt(fl.cargo.d)}D). Teşekkürler! (+12 ilişki)`, false);
+          addMessage(`🎁 AI Kargo Teslimi: ${aiTarget.name}`, `${aiTarget.name} gezegenine yardım kargon ulaştı (+12 ilişki).`, 'cargo');
         }
         fl.cargo = { m: 0, c: 0, d: 0 };
         fl.returning = true;
@@ -2137,14 +2360,53 @@
       }
 
       if (fl.mission === 'spy') {
-        if (targetAi) {
+        if (aiTarget) {
           addMessage(
-            `🛰️ Casusluk Raporu: ${targetAi.name} [${coordKey}]`,
-            `Profil: ${targetAi.profile} | Puan: ${fmt(targetAi.points.total)} | Kaynaklar: ${fmt(targetAi.resStock.m)}M, ${fmt(targetAi.resStock.c)}K, ${fmt(targetAi.resStock.d)}D | Filo Gücü: ${fmt(targetAi.fleetPower)} | Savunma: ${fmt(targetAi.defensePower)}`,
+            `🛰️ Casusluk Raporu: ${aiTarget.name} [${coordKey}]`,
+            `Profil: ${aiTarget.profile} | Puan: ${fmt(aiTarget.points.total)} | Kaynaklar: ${fmt(aiTarget.resStock.m)}M, ${fmt(aiTarget.resStock.c)}K, ${fmt(aiTarget.resStock.d)}D | Filo Gücü: ${fmt(aiTarget.fleetPower)} | Savunma: ${fmt(aiTarget.defensePower)}`,
             'spy'
           );
         } else {
-          addMessage(`🛰️ Casusluk Raporu [${coordKey}]`, `Koordinat boş görünüyor.`, 'spy');
+          addMessage(`🛰️ Casusluk Raporu [${coordKey}]`, 'Hedef koordinatta yerleşim bulunamadı.', 'spy');
+        }
+        fl.returning = true;
+        fl.remSec = fl.totalSec;
+        return false;
+      }
+
+      if (fl.mission === 'attack') {
+        if (aiTarget) {
+          let myPower = 0;
+          let cap = 0;
+          const wBonus = 1 + num(state.research.weapons, 0) * 0.1;
+          Object.entries(fl.ships).forEach(([sid, cnt]) => {
+            const s = SHIPS[sid];
+            if (s) {
+              myPower += (s.atk + s.shd * 0.5) * cnt * wBonus;
+              cap += (s.cap || 0) * cnt;
+            }
+          });
+          const enemyPower = num(aiTarget.fleetPower, 150) + num(aiTarget.defensePower, 100);
+          if (myPower >= enemyPower * 0.85) {
+            const lootM = Math.min(Math.floor(aiTarget.resStock.m * 0.45), Math.floor(cap * 0.5));
+            const lootC = Math.min(Math.floor(aiTarget.resStock.c * 0.45), Math.floor(cap * 0.35));
+            const lootD = Math.min(Math.floor(aiTarget.resStock.d * 0.45), Math.floor(cap * 0.15));
+            aiTarget.resStock.m = Math.max(0, aiTarget.resStock.m - lootM);
+            aiTarget.resStock.c = Math.max(0, aiTarget.resStock.c - lootC);
+            aiTarget.resStock.d = Math.max(0, aiTarget.resStock.d - lootD);
+            aiTarget.relation = Math.max(-100, num(aiTarget.relation, 0) - 25);
+            fl.cargo = { m: fl.cargo.m + lootM, c: fl.cargo.c + lootC, d: fl.cargo.d + lootD };
+            state.debris[coordKey] = {
+              m: num(state.debris[coordKey]?.m, 0) + Math.floor(enemyPower * 1.2),
+              c: num(state.debris[coordKey]?.c, 0) + Math.floor(enemyPower * 0.7)
+            };
+            addMessage(`⚔️ Zafer: ${aiTarget.name} [${coordKey}]`, `Savaşı kazandın! Ganimet: ${fmt(lootM)}M, ${fmt(lootC)}K, ${fmt(lootD)}D. Harabe alanı oluştu.`, 'combat');
+          } else {
+            // Kısmi kayıp ile geri çekilme
+            Object.keys(fl.ships).forEach(sid => { fl.ships[sid] = Math.floor(fl.ships[sid] * 0.65); });
+            aiTarget.relation = Math.max(-100, num(aiTarget.relation, 0) - 15);
+            addMessage(`💥 Yenilgi: ${aiTarget.name} [${coordKey}]`, `Rakip savunması (${fmt(enemyPower)}) filondan (${fmt(myPower)}) güçlüydü. Kalan gemilerin geri dönüyor.`, 'combat');
+          }
         }
         fl.returning = true;
         fl.remSec = fl.totalSec;
@@ -2152,39 +2414,18 @@
       }
 
       if (fl.mission === 'colonize') {
-        const occupied = state.planets.some(x => `${x.coords.g}:${x.coords.s}:${x.coords.p}` === coordKey) || Boolean(targetAi);
-        if (!occupied && state.planets.length < getMaxPlanets()) {
-          const colNum = state.planets.length;
-          const newPl = createPlanet(`Koloni ${colNum}`, fl.target.g, fl.target.s, fl.target.p, false);
-          newPl.res.m += fl.cargo.m;
-          newPl.res.c += fl.cargo.c;
-          newPl.res.d += fl.cargo.d;
+        if (!ownTarget && !aiTarget && state.planets.length < getMaxPlanets()) {
+          const newPl = createPlanet(`Koloni ${state.planets.length}`, fl.target.g, fl.target.s, fl.target.p, false);
+          addRes(newPl, fl.cargo);
           state.planets.push(newPl);
-          addMessage(`🌍 Yeni Koloni Kuruldu!`, `[${coordKey}] koordinatında ${newPl.name} (${newPl.maxFields} alan) kuruldu!`, 'system');
-          showToast(`🌍 ${newPl.name} başarıyla kuruldu!`, 'ok');
-          return true; // koloni gemisi yerleşti
+          fl.ships.colonyShip = Math.max(0, num(fl.ships.colonyShip, 1) - 1);
+          fl.cargo = { m: 0, c: 0, d: 0 };
+          addMessage(`🌍 Yeni Koloni Kuruldu [${coordKey}]`, `${newPl.name} başarıyla imparatorluğuna katıldı! (Alan: ${newPl.maxFields}, Sıcaklık: ${newPl.temp}°C)`, 'system');
+          showToast(`🌍 Yeni koloni kuruldu: ${newPl.name}!`, 'ok');
+          const remShips = Object.values(fl.ships).reduce((a, b) => a + b, 0);
+          if (remShips <= 0) return true;
         } else {
-          addMessage(`🌍 Kolonileştirme Başarısız`, `[${coordKey}] dolu veya maksimum 7 koloni limitine ulaştın.`, 'system');
-          fl.returning = true;
-          fl.remSec = fl.totalSec;
-          return false;
-        }
-      }
-
-      if (fl.mission === 'expedition') {
-        const roll = Math.random();
-        if (roll < 0.45) {
-          const bonusM = 1500 + Math.floor(Math.random() * 5000 * state.speed * 0.25);
-          const bonusC = 800 + Math.floor(Math.random() * 3000 * state.speed * 0.25);
-          fl.cargo.m += bonusM;
-          fl.cargo.c += bonusC;
-          addMessage(`🌌 Keşif Başarısı!`, `Derin uzayda terk edilmiş kargo konteyneri bulundu: +${fmt(bonusM)}M, +${fmt(bonusC)}K.`, 'expedition');
-        } else if (roll < 0.72) {
-          const dm = 120 + Math.floor(Math.random() * 280);
-          state.darkMatter += dm;
-          addMessage(`🔮 Karanlık Madde Bulundu!`, `Keşif filon nadir bir bulutsudan +${fmt(dm)} Karanlık Madde topladı!`, 'expedition');
-        } else {
-          addMessage(`🌌 Keşif Raporu`, `Filo sektörü taradı ancak kayda değer bir anomali bulamadı.`, 'expedition');
+          addMessage(`⚠️ Kolonileştirme Başarısız [${coordKey}]`, 'Hedef koordinat dolu veya maksimum koloni sınırına (7) ulaşıldı.', 'system');
         }
         fl.returning = true;
         fl.remSec = fl.totalSec;
@@ -2194,139 +2435,83 @@
       if (fl.mission === 'recycle') {
         const deb = state.debris[coordKey];
         if (deb && (deb.m > 0 || deb.c > 0)) {
-          const cap = Object.entries(fl.ships).reduce((s, [id, c]) => s + c * num(SHIPS[id]?.cap, 0), 0);
-          const takeM = Math.min(deb.m, Math.floor(cap / 2));
-          const takeC = Math.min(deb.c, cap - takeM);
+          const cap = Object.entries(fl.ships).reduce((s, [sid, c]) => s + (SHIPS[sid]?.cap || 0) * c, 0);
+          const takeM = Math.min(deb.m, Math.floor(cap * 0.6));
+          const takeC = Math.min(deb.c, Math.max(0, cap - takeM));
           deb.m -= takeM;
           deb.c -= takeC;
+          if (deb.m <= 0 && deb.c <= 0) delete state.debris[coordKey];
           fl.cargo.m += takeM;
           fl.cargo.c += takeC;
-          if (deb.m + deb.c <= 0) delete state.debris[coordKey];
-          addMessage(`♻️ Harabe Toplandı [${coordKey}]`, `Geri dönüşüm filon ${fmt(takeM)}M ve ${fmt(takeC)}K harabe topladı.`, 'cargo');
+          addMessage(`♻️ Harabe Toplandı [${coordKey}]`, `${fmt(takeM)} Metal ve ${fmt(takeC)} Kristal geri dönüştürüldü.`, 'cargo');
         }
         fl.returning = true;
         fl.remSec = fl.totalSec;
         return false;
       }
 
-      if (fl.mission === 'attack') {
-        if (!targetAi) {
-          fl.returning = true;
-          fl.remSec = fl.totalSec;
-          return false;
-        }
-        let atkPower = 0;
-        let cap = 0;
-        const wMult = 1 + num(state.research.weapons, 0) * 0.1;
-        Object.entries(fl.ships).forEach(([id, cnt]) => {
-          const u = SHIPS[id];
-          if (u) {
-            atkPower += cnt * (u.atk + u.shd * 0.5) * wMult;
-            cap += cnt * u.cap;
-          }
-        });
-        const defPower = num(targetAi.fleetPower, 100) + num(targetAi.defensePower, 100);
-        const win = atkPower >= defPower * 0.9;
-        const lossRatio = win ? Math.min(0.45, defPower / Math.max(1, atkPower * 2.2)) : 0.72;
-
-        let debrisM = 0, debrisC = 0;
-        Object.keys(fl.ships).forEach(id => {
-          const lost = Math.floor(fl.ships[id] * lossRatio);
-          fl.ships[id] = Math.max(0, fl.ships[id] - lost);
-          debrisM += Math.floor(lost * SHIPS[id].cost.m * 0.3);
-          debrisC += Math.floor(lost * SHIPS[id].cost.c * 0.3);
-        });
-
-        if (win) {
-          const lootM = Math.min(Math.floor(targetAi.resStock.m * 0.5), Math.floor(cap * 0.5));
-          const lootC = Math.min(Math.floor(targetAi.resStock.c * 0.5), Math.floor(cap * 0.35));
-          const lootD = Math.min(Math.floor(targetAi.resStock.d * 0.5), Math.floor(cap * 0.15));
-          targetAi.resStock.m -= lootM;
-          targetAi.resStock.c -= lootC;
-          targetAi.resStock.d -= lootD;
-          targetAi.fleetPower = Math.floor(targetAi.fleetPower * 0.55);
-          targetAi.relation = Math.max(-100, num(targetAi.relation, 0) - 30);
-          fl.cargo.m += lootM;
-          fl.cargo.c += lootC;
-          fl.cargo.d += lootD;
-          addMessage(`⚔️ Zafer: ${targetAi.name} [${coordKey}]`, `Savaşı kazandın! Yağma: +${fmt(lootM)}M, +${fmt(lootC)}K, +${fmt(lootD)}D.`, 'combat');
-        } else {
-          targetAi.relation = Math.max(-100, num(targetAi.relation, 0) - 20);
-          addMessage(`💥 Yenilgi: ${targetAi.name} [${coordKey}]`, `Savunma hattı aşılamadı; sağ kalan gemiler geri dönüyor.`, 'combat');
-        }
-
-        if (debrisM + debrisC > 0) {
-          state.debris[coordKey] = {
-            m: num(state.debris[coordKey]?.m, 0) + debrisM,
-            c: num(state.debris[coordKey]?.c, 0) + debrisC
-          };
-        }
-
-        const survivors = Object.values(fl.ships).reduce((a, b) => a + b, 0);
-        if (survivors <= 0) return true;
-        fl.returning = true;
-        fl.remSec = fl.totalSec;
-        return false;
+      // Keşif (expedition)
+      const roll = Math.random();
+      if (roll < 0.45) {
+        const dm = 120 + Math.floor(Math.random() * 380);
+        state.darkMatter += dm;
+        addMessage(`🌌 Keşif Ödülü [${coordKey}]`, `Derin uzayda ${fmt(dm)} Karanlık Madde (DM) bulundu!`, 'system');
+      } else if (roll < 0.85) {
+        const fm = 2500 + Math.floor(Math.random() * 8000);
+        const fc = 1500 + Math.floor(Math.random() * 5000);
+        fl.cargo.m += fm;
+        fl.cargo.c += fc;
+        addMessage(`🌌 Keşif Kaynağı [${coordKey}]`, `Terk edilmiş bir kargo gemisinden ${fmt(fm)} Metal ve ${fmt(fc)} Kristal toplandı!`, 'system');
+      } else {
+        fl.ships.lightFighter = num(fl.ships.lightFighter, 0) + 3;
+        addMessage(`🌌 Keşif Filosu [${coordKey}]`, 'Uzay enkazında sağlam durumda 3x Hafif Avcı bulundu ve filona katıldı!', 'system');
       }
-
-      return true;
+      fl.returning = true;
+      fl.remSec = fl.totalSec;
+      return false;
     }
 
-    /* =========================================================================
-       DİNAMİK AI İTTİFAKLARI, SAVAŞLAR, İLETİŞİM & KARGO YARDIMLAŞMA MOTORU
-       ========================================================================= */
     function processAllianceDynamics(now, isOffline) {
-      if (now - state.lastAllianceTick < 45000) return;
+      if (now - state.lastAllianceTick < 75000) return;
       state.lastAllianceTick = now;
+      if (state.ais.length < 4) return;
 
-      // 1. Yeni AI ittifakı kurulması (her 4 AI başına 1 ittifak potansiyeli)
-      const maxPotential = Math.max(3, Math.floor(state.ais.length / 4));
-      if (state.alliances.length < maxPotential && Math.random() < 0.35) {
-        const founders = state.ais.filter(a => !a.allianceId && a.socialTrait >= 0.6 && a.points.total >= 60);
-        if (founders.length > 0) {
-          const leader = founders[Math.floor(Math.random() * founders.length)];
-          const usedTags = new Set(state.alliances.map(x => x.tag));
-          const preset = ALLIANCE_PRESETS.find(pr => !usedTags.has(pr.tag)) || {
-            tag: ('A' + Math.floor(10 + Math.random() * 89)),
-            name: leader.name + ' Birliği',
-            focus: ['mine','ship','res','general'][Math.floor(Math.random() * 4)]
-          };
+      // 1. Sosyal solo AI'ların mevcut ittifaka katılması veya yeni ittifak kurması
+      const soloSocial = state.ais.filter(a => !a.allianceId && a.socialTrait >= 0.48);
+      if (soloSocial.length > 0 && Math.random() < 0.45) {
+        const ai = soloSocial[Math.floor(Math.random() * soloSocial.length)];
+        const maxAlliances = Math.max(3, Math.floor(state.ais.length / 4));
+        if (state.alliances.length < maxAlliances && ai.points.total >= 60 && Math.random() < 0.35) {
+          const preset = ALLIANCE_PRESETS[state.alliances.length % ALLIANCE_PRESETS.length];
+          const tag = preset.tag + (state.alliances.length >= ALLIANCE_PRESETS.length ? state.alliances.length : '');
           const alId = 'al_' + now + '_' + Math.random().toString(36).slice(2, 5);
-          leader.allianceId = alId;
+          ai.allianceId = alId;
           state.alliances.push({
             id: alId,
-            tag: preset.tag,
+            tag,
             name: preset.name,
             focus: preset.focus,
-            leaderId: leader.id,
-            leaderName: leader.name,
+            leaderId: ai.id,
+            leaderName: ai.name,
             isPlayerOwned: false,
             createdAt: now
           });
-          addAiFeed(state, `🏛️ ${leader.name}, [${preset.tag}] ${preset.name} ittifakını kurdu!`);
-        }
-      }
-
-      // 2. Bağımsız sosyal AI'ların mevcut ittifaklara katılması
-      if (state.alliances.length > 0 && Math.random() < 0.45) {
-        const solos = state.ais.filter(a => !a.allianceId && a.socialTrait >= 0.48);
-        if (solos.length > 0) {
-          const joiner = solos[Math.floor(Math.random() * solos.length)];
-          const aiAlliances = state.alliances.filter(al => !al.isPlayerOwned);
-          if (aiAlliances.length > 0) {
-            const al = aiAlliances[Math.floor(Math.random() * aiAlliances.length)];
-            joiner.allianceId = al.id;
-            addAiFeed(state, `🤝 ${joiner.name}, [${al.tag}] ${al.name} ittifakına katıldı.`);
+          addAiFeed(state, `🏛️ ${ai.name}, [${tag}] ${preset.name} ittifakını kurdu!`);
+        } else if (state.alliances.length > 0) {
+          const targetAl = state.alliances[Math.floor(Math.random() * state.alliances.length)];
+          if (!targetAl.isPlayerOwned) {
+            ai.allianceId = targetAl.id;
+            addAiFeed(state, `🤝 ${ai.name}, [${targetAl.tag}] ittifakına katıldı.`);
           }
         }
       }
 
-      // 3. Oyuncu ittifaksızsa AI liderlerinden davet gelmesi
-      if (!state.playerAllianceId && state.allianceInvites.length < 3 && Math.random() < 0.35) {
-        const invIds = new Set(state.allianceInvites.map(i => i.allianceId));
-        const cand = state.alliances.filter(al => !al.isPlayerOwned && !invIds.has(al.id));
-        if (cand.length > 0) {
-          const al = cand[Math.floor(Math.random() * cand.length)];
+      // 2. Oyuncu ittifaksızsa AI ittifaklarından davet gelmesi
+      if (!state.playerAllianceId && state.allianceInvites.length < 2 && state.alliances.length > 0 && Math.random() < 0.35) {
+        const invitedIds = new Set(state.allianceInvites.map(i => i.allianceId));
+        const openAls = state.alliances.filter(a => !a.isPlayerOwned && !invitedIds.has(a.id));
+        if (openAls.length > 0) {
+          const al = openAls[Math.floor(Math.random() * openAls.length)];
           state.allianceInvites.unshift({
             id: 'inv_' + now,
             allianceId: al.id,
@@ -2334,10 +2519,9 @@
             name: al.name,
             focus: al.focus,
             leaderName: al.leaderName,
-            msg: `Selam ${state.playerName}! [${al.tag}] ${al.name} ittifakında seni de aramızda görmek isteriz.`,
-            time: now
+            msg: `Selam ${state.playerName}! [${al.tag}] ittifakımıza katılmak ister misin? (${ALLIANCE_FOCUSES[al.focus]?.bonusText || ''})`
           });
-          if (!isOffline) showToast(`📩 [${al.tag}] ${al.name} seni ittifaka davet etti!`, 'info');
+          if (!isOffline) showToast(`📩 [${al.tag}] ${al.name} seni ittifaka davet etti!`, 'ok');
         }
       }
     }
@@ -3290,7 +3474,7 @@
           : `Sıraya Ekle (Kademe ${nextLvl})`;
 
         return `<div class="card ${isBuildingNow ? 'building-active' : ''}">
-          <div class="card-top">
+          <div class="card-top clickable" onclick="openDetailModal('building','${b.id}')" title="Sonraki seviyeleri ve detayları gör">
             <div class="card-icon">${b.icon}</div>
             <div class="card-head">
               <div class="card-title-row">
@@ -3310,6 +3494,7 @@
           ${etaHtml}
           ${activeHtml}
           <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm" onclick="openDetailModal('building','${b.id}')">ℹ️ Detay</button>
             <button class="btn btn-green" style="flex:1;" ${(!affordable || p.buildQueue.length >= MAX_BUILD_QUEUE) ? 'disabled' : ''} onclick="queueBuilding('${b.id}')">${btnLabel}</button>
             ${isBuildingNow ? `<button class="btn btn-sm btn-red" onclick="cancelQueuedBuilding(0)">İptal</button>` : ''}
           </div>
@@ -3353,7 +3538,7 @@
         const isCurrent = act && act.id === r.id;
 
         return `<div class="card ${isCurrent ? 'building-active' : ''}">
-          <div class="card-top">
+          <div class="card-top clickable" onclick="openDetailModal('research','${r.id}')" title="Sonraki seviyeleri ve detayları gör">
             <div class="card-icon">${r.icon}</div>
             <div class="card-head">
               <div class="card-title-row"><span class="card-name">${r.name}</span><span class="card-lvl">Kademe ${curLvl}</span></div>
@@ -3367,9 +3552,12 @@
             <span class="cost-chip time-chip">⏱ ${formatDuration(dur)}</span>
           </div>
           ${etaHtml}
-          <button class="btn btn-purple" ${(!affordable || labLvl < 1 || Boolean(act)) ? 'disabled' : ''} onclick="startResearch('${r.id}')">
-            ${isCurrent ? `⏳ ${formatDuration(act.remSec)}` : `Araştır (Kademe ${nextLvl})`}
-          </button>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm" onclick="openDetailModal('research','${r.id}')">ℹ️ Detay</button>
+            <button class="btn btn-purple" style="flex:1;" ${(!affordable || labLvl < 1 || Boolean(act)) ? 'disabled' : ''} onclick="startResearch('${r.id}')">
+              ${isCurrent ? `⏳ ${formatDuration(act.remSec)}` : `Araştır (Kademe ${nextLvl})`}
+            </button>
+          </div>
         </div>`;
       }).join('');
 
@@ -3388,27 +3576,33 @@
     function viewShipyard(kind, title) {
       const p = getCurPlanet();
       const syLvl = num(p.buildings.shipyard, 0);
-      const map = kind === 'ship' ? SHIPS : DEFENSES;
+      const dict = kind === 'ship' ? SHIPS : DEFENSES;
       const owned = kind === 'ship' ? p.ships : p.defenses;
+      const relevantQueue = p.shipQueue.filter(q => q && q.kind === kind);
 
-      const qHtml = p.shipQueue.length > 0 ? `
+      const qHtml = relevantQueue.length > 0 ? `
         <div class="queue-box">
-          <strong style="font-size:12px;color:var(--accent-cyan);">⚙️ Tersane Üretim Sırası</strong>
-          ${p.shipQueue.map(q => {
-            const u = q.kind === 'ship' ? SHIPS[q?.id] : DEFENSES[q?.id];
+          <strong style="font-size:12px;color:var(--accent-cyan);">⚙️ Üretim Sırası</strong>
+          ${relevantQueue.map((q, idx) => {
+            const u = dict[q.id];
             if (!u) return '';
-            return `<div class="queue-row"><span>${u.icon} <strong>${u.name}</strong> (Kalan: ${q.qty} adet)</span><strong>⏳ ${formatDuration(q.remSec)}</strong></div>`;
+            const totalRem = q.remSec + Math.max(0, q.qty - 1) * q.unitSec;
+            return `<div class="queue-row">
+              <span>${idx === 0 ? '⏳' : '📋'} <strong>${u.name}</strong> × ${fmt(q.qty)}</span>
+              <span><strong>${formatDuration(totalRem)}</strong></span>
+            </div>`;
           }).join('')}
         </div>
       ` : '';
 
-      const cards = Object.values(map).map(u => {
+      const cards = Object.values(dict).map(u => {
         const dur = getUnitDuration(p, u.cost);
-        const etaHtml = getResourceEtaHtml(p, u.cost);
         const maxCanBuild = getMaxBuildableUnits(p, u.cost);
-        const satNote = u.id === 'solarSat' ? ` · +${Math.max(10, Math.floor((num(p.temp, 40) + 140) / 6))} Enerji` : '';
+        const etaHtml = getResourceEtaHtml(p, u.cost);
+        const satNote = u.id === 'solarSat' ? ` · ⚡ +${Math.max(10, Math.floor((num(p.temp, 40) + 140) / 6))} Enerji` : '';
+
         return `<div class="card">
-          <div class="card-top">
+          <div class="card-top clickable" onclick="openDetailModal('${kind}','${u.id}')" title="Birim detaylarını gör">
             <div class="card-icon">${u.icon}</div>
             <div class="card-head">
               <div class="card-title-row"><span class="card-name">${u.name}</span><span class="card-lvl">Mevcut: ${fmt(owned[u.id] || 0)}</span></div>
@@ -3424,7 +3618,8 @@
           </div>
           ${etaHtml}
           <div style="display:flex;gap:6px;">
-            <input type="number" id="qty_${u.id}" value="1" min="1" max="${Math.max(1, maxCanBuild)}" style="width:68px;">
+            <button class="btn btn-sm" onclick="openDetailModal('${kind}','${u.id}')">ℹ️</button>
+            <input type="number" id="qty_${u.id}" value="1" min="1" max="${Math.max(1, maxCanBuild)}" style="width:62px;">
             <button class="btn btn-sm btn-gold" ${maxCanBuild <= 0 ? 'disabled' : ''} onclick="setMaxUnitQty('${u.id}', ${maxCanBuild})">Maks (${fmt(maxCanBuild)})</button>
             <button class="btn btn-green" style="flex:1;" ${(maxCanBuild <= 0 || syLvl < 1) ? 'disabled' : ''} onclick="buildUnit('${kind}','${u.id}')">Üret</button>
           </div>
@@ -3687,30 +3882,39 @@
             <div class="panel-header"><div class="panel-title">🏛️ KENDİ İTTİFAĞINI KUR</div></div>
             <div class="panel-body">
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px;">
-                <input id="newAlTag" type="text" placeholder="Etiket (örn: TRK)" maxlength="6">
-                <input id="newAlName" type="text" placeholder="İttifak Adı" maxlength="28">
-                <select id="newAlFocus">
-                  ${Object.values(ALLIANCE_FOCUSES).map(f => `<option value="${f.id}">${f.label}</option>`).join('')}
-                </select>
+                <div><label style="font-size:11px;color:var(--text-dim);">Etiket (2-6 Harf)</label><input id="newAlTag" type="text" maxlength="6" placeholder="Örn: TRK" style="width:100%;"></div>
+                <div><label style="font-size:11px;color:var(--text-dim);">İttifak Adı</label><input id="newAlName" type="text" maxlength="28" placeholder="Örn: Yıldız Birliği" style="width:100%;"></div>
+                <div>
+                  <label style="font-size:11px;color:var(--text-dim);">Odak Bonusu</label>
+                  <select id="newAlFocus" style="width:100%;">
+                    ${Object.values(ALLIANCE_FOCUSES).map(f => `<option value="${f.id}">${f.label}</option>`).join('')}
+                  </select>
+                </div>
               </div>
-              <button class="btn btn-green" onclick="createPlayerAlliance()">🏛️ İttifak Kur</button>
+              <button class="btn btn-green" style="width:100%;" onclick="createPlayerAlliance()">🏛️ İttifakı Kur</button>
             </div>
           </div>
         `;
       }
 
-      const allRows = state.alliances.map((al, i) => {
-        const mems = state.ais.filter(a => a.allianceId === al.id);
-        const totalPts = mems.reduce((s, a) => s + a.points.total, 0) + (state.playerAllianceId === al.id ? getPlayerPoints().total : 0);
-        return `<tr class="${state.playerAllianceId === al.id ? 'player-row' : ''}">
-          <td>${i + 1}</td>
-          <td><strong>[${al.tag}]</strong> ${escapeHtml(al.name)}</td>
-          <td>${escapeHtml(al.leaderName)}</td>
-          <td>${mems.length + (state.playerAllianceId === al.id ? 1 : 0)}</td>
-          <td>${ALLIANCE_FOCUSES[al.focus]?.bonusText || '-'}</td>
-          <td><strong>${fmt(totalPts)}</strong></td>
-        </tr>`;
-      }).join('');
+      const alRanking = state.alliances.map(al => {
+        const aiMembers = state.ais.filter(a => a.allianceId === al.id);
+        const hasPlayer = state.playerAllianceId === al.id;
+        const memberCount = aiMembers.length + (hasPlayer ? 1 : 0);
+        const totalPts = aiMembers.reduce((sum, a) => sum + num(a.points?.total, 0), 0) + (hasPlayer ? getPlayerPoints().total : 0);
+        return { al, memberCount, totalPts, hasPlayer };
+      }).sort((a, b) => b.totalPts - a.totalPts);
+
+      const allRows = alRanking.map((item, idx) => `
+        <tr class="${item.hasPlayer ? 'player-row' : ''}">
+          <td>#${idx + 1}</td>
+          <td><strong style="color:var(--accent-cyan);">[${escapeHtml(item.al.tag)}]</strong> ${escapeHtml(item.al.name)}</td>
+          <td>${escapeHtml(item.al.leaderName)}</td>
+          <td>${item.memberCount}</td>
+          <td style="color:var(--accent-green);">${ALLIANCE_FOCUSES[item.al.focus]?.bonusText || '-'}</td>
+          <td><strong style="color:var(--accent-gold);">${fmt(item.totalPts)}</strong></td>
+        </tr>
+      `).join('');
 
       return `
         ${invitesHtml}
