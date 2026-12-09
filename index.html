@@ -537,6 +537,40 @@
     .cost-chip { padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); font-variant-numeric: tabular-nums; }
     .cost-chip.lack { color: #ff7b6b; border-color: rgba(231,76,60,0.45); }
     .cost-chip.time-chip { color: #9ecbff; border-color: rgba(77,166,255,0.35); }
+    .cost-chip.energy-need { color: #f4d03f; border-color: rgba(244,208,63,0.45); background: rgba(244,208,63,0.08); }
+    .cost-chip.energy-need.lack { color: #ff7b6b; border-color: rgba(231,76,60,0.55); background: rgba(231,76,60,0.12); }
+    .cost-chip.energy-gain { color: #58e394; border-color: rgba(46,204,113,0.45); background: rgba(46,204,113,0.10); }
+    .rel-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border-steel);
+    }
+    .rel-badge.friend { color: #58e394; border-color: rgba(46,204,113,0.55); background: rgba(46,204,113,0.14); }
+    .rel-badge.neutral { color: #9ecbff; border-color: rgba(77,166,255,0.45); background: rgba(77,166,255,0.12); }
+    .rel-badge.rival { color: #ff7b6b; border-color: rgba(231,76,60,0.55); background: rgba(231,76,60,0.14); }
+    .war-card {
+      background: linear-gradient(135deg, rgba(120,30,25,0.35) 0%, rgba(13,21,34,0.92) 100%);
+      border: 1px solid rgba(231,76,60,0.5);
+      border-radius: 7px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+    }
+    .cargo-req-card {
+      background: linear-gradient(135deg, rgba(22,42,68,0.85) 0%, rgba(11,20,34,0.95) 100%);
+      border: 1px solid rgba(34,211,238,0.5);
+      border-radius: 7px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
     .eta-pill {
       font-size: 11px;
       font-weight: 600;
@@ -915,10 +949,11 @@
     const SAVE_KEY = 'OGAME_SOLO_SAVE';
     const BACKUP_KEY = 'OGAME_SOLO_SAVE_BACKUP';
     const LEGACY_RAW_KEY = 'OGAME_SOLO_LEGACY_RAW';
-    const SAVE_SCHEMA_VERSION = 6;
+    const SAVE_SCHEMA_VERSION = 7;
     const IDB_NAME = 'OGameSoloDB';
     const IDB_STORE = 'saves';
     const MAX_QUEUE_SLOTS = 5;
+    const MAX_COLONIES = 7; // Ana Gezegen hariç en fazla 7 koloni (Toplam 8 gezegen)
 
     const BUILDINGS = {
       metalMine:     { id:'metalMine',     cat:'resources', name:'Metal Madeni',           icon:'⛏️', desc:'Gezegen kabuğundan temel yapı malzemesi Metal çıkarır.', base:{m:60,c:15,d:0}, factor:1.5 },
@@ -1017,7 +1052,9 @@
       { topic:'res', text:'Astrofizik araştırmasını bitirdim, yeni koloni için sıcak gezegen arıyorum.' },
       { topic:'res', text:'Enerji Teknolojisi + Füzyoenerji ikilisi uzun vadede çok rahatlatıyor.' },
       { topic:'ally', text:'Evrendeki ittifaklar hızla büyüyor, rekabet kızışıyor!' },
-      { topic:'trade', text:'Elinde fazla Kristal olan var mı? Tüccar oranları bugün fena değil.' }
+      { topic:'trade', text:'Elinde fazla Kristal olan var mı? Gönüllü kargo takasına açığım.' },
+      { topic:'cargo', text:'Kargo filolarım boşta duruyor, müttefiklere kaynak desteği gönderebilirim.' },
+      { topic:'war', text:'Sektörde bazı imparatorluklar arasında gerilim yükseliyor, kalkanları kontrol edin!' }
     ];
 
     const GLOBAL_AI_REPLIES = {
@@ -1025,7 +1062,9 @@
       mil:   ['Gözüm üzerinde, benim savunma kalkanları kolay aşılmasın da!', 'Kruvazör filosu candır, hızlı baskın için birebir.', 'Savaşçıl mod açılırsa ortalık çok şenlenecek gibi.'],
       res:   ['Tebrikler! 250+ alanlı bir gezegen bulursan hiç kaçırma.', 'Bilgisayar Teknolojisini de ihmal etme, ekstra filo slotu şart.', 'Araştırma puanı kalıcı olduğu için en sağlam yatırım bence.'],
       ally:  ['Güçlü bir ittifakın pasif bonusu cidden işe yarıyor.', 'Ben şimdilik solo takılmayı seviyorum ama güzel tekliflere açığım.', 'Zirve yarışı her gün daha keyifli oluyor!'],
-      trade: ['Kristal bu evrende altın değerinde, herkes peşinde :)', 'Tüccar 3:2:1 oranıyla acil işlerde hayat kurtarıyor.']
+      trade: ['Kristal bu evrende altın değerinde, herkes peşinde :)', 'Tüccar 3:2:1 oranıyla acil işlerde hayat kurtarıyor.'],
+      cargo: ['Dayanışma iyidir! Ben de fazla Metal birikince dostlara kargo çıkarıyorum.', 'Küçük ve Büyük Nakliye gemileri lojistik için vazgeçilmez.'],
+      war:   ['AI savaşları harabe alanlarını dolduruyor, Geri Dönüşümcüleri hazırladım!', 'Savaşan taraflar zayıflarken madenciler sessizce zirveye tırmanıyor.']
     };
 
     const AI_NAMES = [
@@ -1191,6 +1230,7 @@
         activityPhase: num(ai && ai.activityPhase, Math.random() * Math.PI * 2),
         socialTrait: (ai && Number.isFinite(Number(ai.socialTrait))) ? Number(ai.socialTrait) : calcDefaultSocialTrait(profObj.key),
         allianceId: (ai && typeof ai.allianceId === 'string') ? ai.allianceId : null,
+        relation: Math.max(-100, Math.min(100, num(ai && ai.relation, 0))),
         lastUpdate: num(ai && ai.lastUpdate, Date.now()),
         prevRank: num(ai && ai.prevRank, idx + 2),
         resStock: {
@@ -1243,6 +1283,7 @@
           activityPhase: Math.random() * Math.PI * 2,
           socialTrait: calcDefaultSocialTrait(prof.key),
           allianceId: null,
+          relation: 0,
           lastUpdate: Date.now(),
           prevRank: st.ais.length + 2,
           resStock: {
@@ -1267,6 +1308,7 @@
         speed: 7,
         warMode: false,
         peaceMode: true,
+        aiVsAiWars: true,
         activePlanetIdx: 0,
         planets: [home],
         research: {
@@ -1281,8 +1323,12 @@
         alliances: [],
         allianceInvites: [],
         playerAllianceId: null,
+        aiWars: [],
+        cargoRequests: [],
         lastAllyTick: Date.now(),
         lastChatTick: Date.now(),
+        lastWarTick: Date.now(),
+        lastCargoTick: Date.now(),
         globalChat: [],
         aiDms: {},
         unreadChat: 0,
@@ -1425,6 +1471,7 @@
       s.speed = num(s.speed, 7);
       s.warMode = Boolean(s.warMode);
       s.peaceMode = s.peaceMode === undefined ? true : Boolean(s.peaceMode);
+      s.aiVsAiWars = s.aiVsAiWars === undefined ? true : Boolean(s.aiVsAiWars);
       s.lastTick = num(s.lastTick, Date.now());
       s.lastAiJoinDay = num(s.lastAiJoinDay, Math.floor(Date.now() / 86400000));
       s.fleets = Array.isArray(s.fleets) ? s.fleets : [];
@@ -1506,15 +1553,15 @@
 
       const validAllyIds = new Set(s.alliances.map(a => a.id));
       s.ais.forEach(ai => { if (ai.allianceId && !validAllyIds.has(ai.allianceId)) ai.allianceId = null; });
-      if (s.alliances.length === 0 && s.ais.length >= 6) {
-        seedInitialAlliances(s);
-      }
-
-      // v6 İletişim & Sohbet Alanlarını Onar
+      // v6 & v7 İletişim, AI Savaşları ve Kargo Yardımı Alanlarını Onar
       s.globalChat = Array.isArray(s.globalChat) ? s.globalChat : [];
       s.aiDms = (s.aiDms && typeof s.aiDms === 'object') ? s.aiDms : {};
       s.lastChatTick = num(s.lastChatTick, Date.now());
       s.unreadChat = num(s.unreadChat, 0);
+      s.aiWars = Array.isArray(s.aiWars) ? s.aiWars.filter(w => w && w.attackerId && w.defenderId) : [];
+      s.cargoRequests = Array.isArray(s.cargoRequests) ? s.cargoRequests.filter(r => r && r.id && r.aiId) : [];
+      s.lastWarTick = num(s.lastWarTick, Date.now());
+      s.lastCargoTick = num(s.lastCargoTick, Date.now());
       if (s.globalChat.length === 0 && s.ais.length >= 2) {
         seedInitialGlobalChat(s);
       }
@@ -1619,6 +1666,37 @@
        ========================================================================= */
     function getCurPlanet() {
       return (state && state.planets && state.planets[state.activePlanetIdx]) || state.planets[0];
+    }
+
+    function getMaxPlanets() {
+      const astroCap = 1 + Math.floor(((state && state.research && state.research.astrophysics) || 0 + 1) / 2);
+      return Math.min(1 + MAX_COLONIES, astroCap);
+    }
+
+    function getBuildingEnergyDelta(planet, id, targetLevel) {
+      const prev = Math.max(0, targetLevel - 1);
+      if (id === 'metalMine' || id === 'crystalMine') {
+        const curNeed = Math.ceil(10 * prev * Math.pow(1.1, prev));
+        const nxtNeed = Math.ceil(10 * targetLevel * Math.pow(1.1, targetLevel));
+        return -(nxtNeed - curNeed); // negatif = enerji tüketimi
+      }
+      if (id === 'deutSynth') {
+        const curNeed = Math.ceil(20 * prev * Math.pow(1.1, prev));
+        const nxtNeed = Math.ceil(20 * targetLevel * Math.pow(1.1, targetLevel));
+        return -(nxtNeed - curNeed);
+      }
+      if (id === 'solarPlant') {
+        const curGen = Math.floor(20 * prev * Math.pow(1.1, prev));
+        const nxtGen = Math.floor(20 * targetLevel * Math.pow(1.1, targetLevel));
+        return nxtGen - curGen; // pozitif = enerji üretimi
+      }
+      if (id === 'fusionPlant') {
+        const eTech = (state && state.research && state.research.energyTech) || 0;
+        const curGen = Math.floor(30 * prev * Math.pow(1.05 + eTech * 0.01, prev));
+        const nxtGen = Math.floor(30 * targetLevel * Math.pow(1.05 + eTech * 0.01, targetLevel));
+        return nxtGen - curGen;
+      }
+      return 0;
     }
 
     function getBuildingCost(id, targetLevel) {
@@ -2045,12 +2123,23 @@
       const myAlly = getAllianceById(ai.allianceId);
       const pPts = calcPlayerPoints().total;
       const aiPts = Math.floor(ai.eco + ai.res + ai.mil);
+      const rel = num(ai.relation, 0);
+      const isAlly = !!(state.playerAllianceId && ai.allianceId === state.playerAllianceId);
 
+      if (t.includes('teşekkür') || t.includes('sağol') || t.includes('eyvallah')) {
+        ai.relation = Math.min(100, rel + 4);
+        return `Rica ederim ${state.playerName}! Uzayda dostluk önemli, her zaman beklerim.`;
+      }
       if (t.includes('selam') || t.includes('merhaba') || t.includes('slm') || t.includes('sa') || t.includes('hey')) {
+        ai.relation = Math.min(100, rel + 2);
+        if (isAlly) return `Selam ittifak dostum ${state.playerName}! Bir şeye ihtiyacın olursa kargo çıkarabilirim.`;
         if (ai.profile === 'Filocu') return `Selam ${state.playerName}! Filolar hazır, radarlar açık. İyi oyunlar!`;
         if (ai.profile === 'Madenci') return `Merhaba ${state.playerName}, madenlerin bol, enerjin artıda olsun!`;
         if (ai.profile === 'Bilim İnsanı') return `Selamlar Komutan! Araştırma laboratuvarından selam gönderiyorum.`;
         return `Selam ${state.playerName}! Evrene hoş geldin, gelişimin nasıl gidiyor?`;
+      }
+      if (t.includes('kargo') || t.includes('yardım') || t.includes('kaynak gönder') || t.includes('destek') || t.includes('lazım')) {
+        return `Kaynak desteğine ihtiyacın varsa yukarıdaki "📦 Kaynak Talep Et" butonundan isteyebilirsin ${state.playerName}. Stok durumuma ve aramızdaki ilişkiye göre değerlendiririm!`;
       }
       if (t.includes('ittifak') || t.includes('klan') || t.includes('katıl') || t.includes('davet')) {
         if (myAlly) return `Ben şu an [${myAlly.tag}] ${myAlly.name} içindeyim, bonuslarımız çok iyi. İstersen İttifak sekmesinden bize göz atabilirsin!`;
@@ -2059,21 +2148,25 @@
           : `Ben genelde solo oynamayı seviyorum, kendi başıma büyümek daha rahat.`;
       }
       if (t.includes('savaş') || t.includes('saldır') || t.includes('meydan') || t.includes('filo')) {
+        const myWar = state.aiWars.find(w => w.attackerId === ai.id || w.defenderId === ai.id);
+        if (myWar) {
+          const opp = myWar.attackerId === ai.id ? myWar.defenderName : myWar.attackerName;
+          return `Şu an ${opp} ile sıcak bir savaşın ortasındayım! Filolarım o cephede yoğun.`;
+        }
         if (ai.profile === 'Filocu') return `Hodri meydan ${state.playerName}! Askeri gücüm ${fmt(ai.mil)} puan, filolarım her an göreve hazır!`;
         if (ai.profile === 'Kaplumbağa') return `Savunma kalkanlarım ve plazma atıcılarım seni bekliyor, pek tavsiye etmem :)`;
         return `Ben barışçıl gelişimden yanayım ama kendimi savunacak kadar filom her zaman vardır.`;
       }
       if (t.includes('ticaret') || t.includes('takas') || t.includes('metal') || t.includes('kristal') || t.includes('deut')) {
-        return `Kaynak dengesi önemli! Benim depoda şu an bolca üretim dönüyor, Tüccar'daki 3:2:1 oranını sık sık kullanıyorum.`;
+        return `Kaynak dengesi önemli! Şu an depomda yaklaşık ${fmt(ai.resStock.m)} Metal ve ${fmt(ai.resStock.c)} Kristal dönüyor. İstersen karşılıklı kargo yardımlaşması yapabiliriz.`;
       }
       if (t.includes('puan') || t.includes('sıra') || t.includes('durum') || t.includes('nasıl')) {
         return `Şu an ${fmt(aiPts)} puandayım (${ai.profile} stratejisi). Sen de ${fmt(pPts)} puana ulaşmışsın, tempon güzel!`;
       }
-      if (t.includes('yardım') || t.includes('taktik') || t.includes('öneri')) {
+      if (t.includes('taktik') || t.includes('öneri')) {
         return `Tavsiyem: Solar Santrali 24-25'te tutup sonra Solar Uydu/Füzyona geç, Robot Fabrikasını da erken yükselt!`;
       }
 
-      // Genel profil yanıtları
       const generic = {
         'Madenci':      `Haklısın ${state.playerName}, ben de maden kademelerini artırmaya odaklandım.`,
         'Filocu':       `Anlaşıldı Komutan! Galakside gözümü dört açtım, hareketlilik artıyor.`,
@@ -2085,9 +2178,382 @@
       return generic[ai.profile] || `Mesajını aldım ${state.playerName}, iyi oyunlar!`;
     }
 
+    function getRelationBadgeHtml(ai) {
+      const r = num(ai && ai.relation, 0);
+      const isAlly = !!(state.playerAllianceId && ai && ai.allianceId === state.playerAllianceId);
+      if (isAlly || r >= 25) return `<span class="rel-badge friend">💚 Dost (${r >= 0 ? '+' + r : r})</span>`;
+      if (r <= -20) return `<span class="rel-badge rival">❤️ Rakip (${r})</span>`;
+      return `<span class="rel-badge neutral">💙 Nötr (${r >= 0 ? '+' + r : r})</span>`;
+    }
+
+    /* =========================================================================
+       AI'LAR ARASI SAVAŞ MOTORU (OYUNCU HARİÇ, İSTEĞE BAĞLI)
+       ========================================================================= */
+    function processAiVsAiWars(now, isOffline) {
+      if (!state.aiVsAiWars || state.ais.length < 2) return;
+      if (now - state.lastWarTick < 35000) return;
+      state.lastWarTick = now;
+
+      // 1. Mevcut AI savaşlarında çatışma veya barış
+      for (let i = state.aiWars.length - 1; i >= 0; i--) {
+        const w = state.aiWars[i];
+        const atk = state.ais.find(a => a.id === w.attackerId);
+        const def = state.ais.find(a => a.id === w.defenderId);
+        if (!atk || !def || (atk.allianceId && atk.allianceId === def.allianceId)) {
+          state.aiWars.splice(i, 1);
+          continue;
+        }
+        // Çatışma simülasyonu
+        if (Math.random() < 0.65) {
+          w.battles = (w.battles || 0) + 1;
+          w.lastBattleAt = now;
+          const atkStr = Math.max(10, atk.mil) * (0.8 + Math.random() * 0.45);
+          const defStr = Math.max(10, def.mil) * (0.85 + Math.random() * 0.45);
+          const winner = atkStr >= defStr ? atk : def;
+          const loser = atkStr >= defStr ? def : atk;
+
+          const milLossWinner = Math.min(winner.mil * 0.08, loser.mil * 0.06);
+          const milLossLoser = Math.min(loser.mil * 0.16, winner.mil * 0.14);
+          winner.mil = Math.max(4, winner.mil - milLossWinner);
+          loser.mil = Math.max(3, loser.mil - milLossLoser);
+
+          const lootM = Math.floor(loser.resStock.m * 0.22);
+          const lootC = Math.floor(loser.resStock.c * 0.22);
+          const lootD = Math.floor(loser.resStock.d * 0.15);
+          loser.resStock.m = Math.max(0, loser.resStock.m - lootM);
+          loser.resStock.c = Math.max(0, loser.resStock.c - lootC);
+          loser.resStock.d = Math.max(0, loser.resStock.d - lootD);
+          winner.resStock.m += lootM;
+          winner.resStock.c += lootC;
+          winner.resStock.d += lootD;
+
+          // Savunanın koordinatında harabe oluşur (oyuncu bile toplayabilir!)
+          const debKey = `1:${loser.coords.s}:${loser.coords.p}`;
+          if (!state.debris[debKey]) state.debris[debKey] = { m: 0, c: 0 };
+          state.debris[debKey].m += Math.floor((milLossWinner + milLossLoser) * 180);
+          state.debris[debKey].c += Math.floor((milLossWinner + milLossLoser) * 90);
+
+          const reportTxt = `⚔️ [AI Savaşı] ${winner.name}, ${loser.name} filosunu [1:${loser.coords.s}:${loser.coords.p}] üzerinde yendi! (+${fmt(lootM)}M / ${fmt(lootC)}K yağma)`;
+          addAiFeed(state, reportTxt);
+          if (!isOffline) {
+            pushGlobalChat({
+              id: 'gc_war_' + now + '_' + i,
+              time: now,
+              senderId: winner.id,
+              senderName: winner.name,
+              profile: winner.profile,
+              tag: getTagForAi(state, winner),
+              topic: 'war',
+              text: `${loser.name} ile yaptığımız çarpışmayı kazandım! [1:${loser.coords.s}:${loser.coords.p}] yörüngesinde harabe kaldı.`
+            });
+          }
+        }
+        // 3+ çarpışma sonrası barış şansı
+        if ((w.battles || 0) >= 3 && Math.random() < 0.45) {
+          addAiFeed(state, `🕊️ ${atk.name} ve ${def.name} ateşkes imzalayarak savaşı bitirdi.`);
+          state.aiWars.splice(i, 1);
+        }
+      }
+
+      // 2. Yeni AI-vs-AI savaş ilanı (Oyuncu HARİÇ, mecburi değil)
+      if (state.aiWars.length < 3 && Math.random() < 0.35) {
+        const candidates = state.ais.filter(a => (a.profile === 'Filocu' || a.profile === 'Dengeli' || Math.random() < 0.25) && a.mil >= 12);
+        if (candidates.length > 0) {
+          const atk = candidates[Math.floor(Math.random() * candidates.length)];
+          const targets = state.ais.filter(t =>
+            t.id !== atk.id &&
+            (!atk.allianceId || t.allianceId !== atk.allianceId) &&
+            !state.aiWars.some(w => (w.attackerId === atk.id && w.defenderId === t.id) || (w.attackerId === t.id && w.defenderId === atk.id))
+          );
+          if (targets.length > 0) {
+            const def = targets[Math.floor(Math.random() * targets.length)];
+            state.aiWars.unshift({
+              id: 'war_' + now + '_' + Math.random().toString(36).slice(2, 5),
+              attackerId: atk.id,
+              defenderId: def.id,
+              attackerName: atk.name,
+              defenderName: def.name,
+              startedAt: now,
+              battles: 0,
+              lastBattleAt: now
+            });
+            addAiFeed(state, `🔥 ${atk.name} (${atk.profile}), ${def.name} imparatorluğuna savaş ilan etti!`);
+            if (!isOffline) {
+              pushGlobalChat({
+                id: 'gc_wdec_' + now,
+                time: now,
+                senderId: atk.id,
+                senderName: atk.name,
+                profile: atk.profile,
+                tag: getTagForAi(state, atk),
+                topic: 'war',
+                text: `@${def.name} bu sektör ikimize dar! Filolarımı yörüngeye çıkarıyorum, savaş başladı!`
+              });
+            }
+          }
+        }
+      }
+    }
+
+    /* =========================================================================
+       GÖNÜLLÜ KARGO & YARDIM TAŞIMACILIĞI (AI↔AI ve AI↔OYUNCU)
+       ========================================================================= */
+    function processCargoAidDynamics(now, isOffline) {
+      if (state.ais.length < 2) return;
+      if (now - state.lastCargoTick < 32000) return;
+      state.lastCargoTick = now;
+
+      // 1. AI'dan başka bir AI'a gönüllü kargo yardımı (özellikle müttefik veya sosyal AI'lar)
+      if (Math.random() < 0.42) {
+        const donors = state.ais.filter(a => a.socialTrait >= 0.45 && (a.resStock.m >= 2500 || a.resStock.c >= 1500));
+        if (donors.length > 0) {
+          const donor = donors[Math.floor(Math.random() * donors.length)];
+          const peers = state.ais.filter(t => t.id !== donor.id && (!donor.allianceId || t.allianceId === donor.allianceId || Math.random() < 0.35));
+          if (peers.length > 0) {
+            const rec = peers[Math.floor(Math.random() * peers.length)];
+            const sendM = Math.floor(donor.resStock.m * 0.15);
+            const sendC = Math.floor(donor.resStock.c * 0.15);
+            if (sendM + sendC >= 500) {
+              donor.resStock.m -= sendM;
+              donor.resStock.c -= sendC;
+              rec.resStock.m += sendM;
+              rec.resStock.c += sendC;
+              addAiFeed(state, `📦 ${donor.name}, ${rec.name} gezegenine gönüllü yardım kargosu gönderdi (${fmt(sendM)}M, ${fmt(sendC)}K).`);
+              if (!isOffline && Math.random() < 0.55) {
+                pushGlobalChat({
+                  id: 'gc_aid_' + now,
+                  time: now,
+                  senderId: donor.id,
+                  senderName: donor.name,
+                  profile: donor.profile,
+                  tag: getTagForAi(state, donor),
+                  topic: 'cargo',
+                  text: `@${rec.name} kargo gemilerim yola çıktı, ${fmt(sendM)} Metal ve ${fmt(sendC)} Kristal destek gönderdim!`
+                });
+              }
+            }
+          }
+        }
+      }
+
+      // 2. Bir AI'ın oyuncudan isteğe bağlı kargo yardımı talep etmesi (mecburi değil)
+      if (state.cargoRequests.length < 3 && Math.random() < 0.32) {
+        const activeReqIds = new Set(state.cargoRequests.map(r => r.aiId));
+        const requesters = state.ais.filter(a => !activeReqIds.has(a.id) && a.socialTrait >= 0.40);
+        if (requesters.length > 0) {
+          const ai = requesters[Math.floor(Math.random() * requesters.length)];
+          const resTypes = ['m', 'c', 'd'];
+          const rType = resTypes[Math.floor(Math.random() * resTypes.length)];
+          const p = getCurPlanet();
+          const baseAmt = rType === 'm' ? 1500 : (rType === 'c' ? 1000 : 500);
+          const scaledAmt = Math.max(baseAmt, Math.min(25000, Math.floor((p.res[rType] || baseAmt) * 0.25)));
+          const rLabel = rType === 'm' ? 'Metal' : (rType === 'c' ? 'Kristal' : 'Deuterium');
+          const reasons = [
+            `Yeni maden kademesi için ${fmt(scaledAmt)} ${rLabel} eksiğim var, elinde fazlan varsa paylaşır mısın?`,
+            `Tersane siparişim yarım kaldı, ${fmt(scaledAmt)} ${rLabel} kargo desteği gönderebilirsen çok sevinirim!`,
+            `Araştırma laboratuvarı için acil ${fmt(scaledAmt)} ${rLabel} lazım. Zorunlu değil, müsait olursan destek olur musun?`
+          ];
+          const reason = reasons[Math.floor(Math.random() * reasons.length)];
+          state.cargoRequests.unshift({
+            id: 'creq_' + now + '_' + Math.random().toString(36).slice(2, 5),
+            aiId: ai.id,
+            aiName: ai.name,
+            profile: ai.profile,
+            resType: rType,
+            amount: scaledAmt,
+            reason,
+            time: now
+          });
+          appendAiDm(ai.id, ai.name, `📦 [Yardım Talebi] ${reason}`, false);
+          if (!isOffline) showToast(`📦 ${ai.name} senden isteğe bağlı ${fmt(scaledAmt)} ${rLabel} yardımı talep etti (İletişim).`, 'info');
+        }
+      }
+
+      // 3. Dost veya ittifak üyesi bir AI'ın oyuncuya kendiliğinden sürpriz kargo göndermesi
+      if (!isOffline && Math.random() < 0.18) {
+        const friends = state.ais.filter(a =>
+          (state.playerAllianceId && a.allianceId === state.playerAllianceId) || num(a.relation, 0) >= 20
+        );
+        if (friends.length > 0) {
+          const donor = friends[Math.floor(Math.random() * friends.length)];
+          const giftM = Math.max(600, Math.min(15000, Math.floor(donor.resStock.m * 0.12)));
+          const giftC = Math.max(300, Math.min(10000, Math.floor(donor.resStock.c * 0.12)));
+          donor.resStock.m = Math.max(0, donor.resStock.m - giftM);
+          donor.resStock.c = Math.max(0, donor.resStock.c - giftC);
+          dispatchAiCargoToPlayer(donor, { m: giftM, c: giftC, d: 0 }, 'Gönüllü müttefik desteği!');
+        }
+      }
+    }
+
+    function dispatchAiCargoToPlayer(ai, cargo, note = '') {
+      const p = getCurPlanet();
+      const dist = Math.abs(p.coords.s - ai.coords.s) * 4 + Math.abs(p.coords.p - ai.coords.p) + 4;
+      const travelSec = Math.max(6, Math.floor((dist * 3) / Math.max(1, state.speed / 2)));
+      const now = Date.now();
+      state.fleets.push({
+        id: 'fl_ai_' + now + '_' + Math.random().toString(36).slice(2, 5),
+        owner: 'AI',
+        aiId: ai.id,
+        aiName: ai.name,
+        type: 'nakliye',
+        toIdx: state.activePlanetIdx,
+        target: { g: 1, s: p.coords.s, p: p.coords.p },
+        ships: { largeCargo: 1 },
+        cargo,
+        departTime: now,
+        arriveTime: now + travelSec * 1000,
+        returnTime: now + travelSec * 1000,
+        returning: false
+      });
+      const txt = `📦 Kargo gemim ${p.name} gezegenine doğru yola çıktı! (${fmt(cargo.m)}M, ${fmt(cargo.c)}K, ${fmt(cargo.d)}D · ${formatDuration(travelSec)}) ${note}`;
+      appendAiDm(ai.id, ai.name, txt, false);
+      showToast(`📦 ${ai.name} sana yardım kargosu gönderdi (${formatDuration(travelSec)})!`, 'ok');
+    }
+
+    function requestAidFromAi(aiId, resType) {
+      const ai = state.ais.find(a => a.id === aiId);
+      if (!ai) return;
+      const rLabel = resType === 'm' ? 'Metal' : (resType === 'c' ? 'Kristal' : 'Deuterium');
+      appendAiDm(ai.id, state.playerName, `📦 Merhaba ${ai.name}, elinde fazla varsa biraz ${rLabel} kargo desteği gönderebilir misin? (Zorunlu değil)`, true);
+      renderMainContent();
+
+      setTimeout(() => {
+        if (!state) return;
+        const isAlly = !!(state.playerAllianceId && ai.allianceId === state.playerAllianceId);
+        const rel = num(ai.relation, 0);
+        let chance = 0.28 + ai.socialTrait * 0.35 + (rel / 180) + (isAlly ? 0.32 : 0);
+        const avail = Math.floor(num(ai.resStock[resType], 0) * 0.25);
+
+        if (avail >= 300 && Math.random() < chance) {
+          const amt = Math.min(20000, avail);
+          ai.resStock[resType] -= amt;
+          const cargo = { m: 0, c: 0, d: 0 };
+          cargo[resType] = amt;
+          dispatchAiCargoToPlayer(ai, cargo, 'Rica ederim komutan!');
+        } else {
+          const msg = avail < 300
+            ? `Üzgünüm ${state.playerName}, benim depomda da şu an yeterli ${rLabel} kalmadı.`
+            : `Kusura bakma ${state.playerName}, şu an kendi inşaatlarım için ${rLabel} biriktiriyorum, bir dahaki sefere!`;
+          appendAiDm(ai.id, ai.name, msg, false);
+          showToast(`📦 ${ai.name} kargo talebini şimdilik reddetti.`, 'warn');
+        }
+        saveGame(false);
+        if (activeTab === 'comms') renderMainContent();
+      }, 1200);
+    }
+
+    function fulfillAiCargoRequest(reqId) {
+      const idx = state.cargoRequests.findIndex(r => r.id === reqId);
+      if (idx < 0) return;
+      const req = state.cargoRequests[idx];
+      const ai = state.ais.find(a => a.id === req.aiId);
+      if (!ai) { state.cargoRequests.splice(idx, 1); renderAll(); return; }
+      const cargo = { m: 0, c: 0, d: 0 };
+      cargo[req.resType] = req.amount;
+      if (dispatchPlayerCargoToCoord(ai.coords.s, ai.coords.p, cargo, ai.id)) {
+        state.cargoRequests.splice(idx, 1);
+        saveGame(true);
+        renderAll();
+      }
+    }
+
+    function declineAiCargoRequest(reqId) {
+      const idx = state.cargoRequests.findIndex(r => r.id === reqId);
+      if (idx < 0) return;
+      const req = state.cargoRequests.splice(idx, 1)[0];
+      appendAiDm(req.aiId, state.playerName, 'Şu an kaynaklarım kısıtlı, maalesef kargo çıkaramıyorum.', true);
+      showToast('Kargo talebi reddedildi.', 'info');
+      saveGame(false);
+      renderAll();
+    }
+
+    function dispatchPlayerCargoToCoord(sys, pos, cargo, targetAiId = null) {
+      const p = getCurPlanet();
+      const totalAmt = (cargo.m || 0) + (cargo.c || 0) + (cargo.d || 0);
+      if (totalAmt <= 0) { showToast('Gönderilecek kaynak miktarı girmelisin!', 'warn'); return false; }
+      if (!canAfford(p, cargo)) { showToast('Gezegende yeterli kaynak yok!', 'err'); return false; }
+
+      // Uygun nakliye gemilerini otomatik seç
+      let needCap = totalAmt;
+      const ships = {};
+      const availLarge = p.ships.largeCargo || 0;
+      const availSmall = p.ships.smallCargo || 0;
+      const useLarge = Math.min(availLarge, Math.ceil(needCap / SHIPS.largeCargo.cargo));
+      if (useLarge > 0) { ships.largeCargo = useLarge; needCap -= useLarge * SHIPS.largeCargo.cargo; }
+      if (needCap > 0 && availSmall > 0) {
+        const useSmall = Math.min(availSmall, Math.ceil(needCap / SHIPS.smallCargo.cargo));
+        if (useSmall > 0) { ships.smallCargo = useSmall; needCap -= useSmall * SHIPS.smallCargo.cargo; }
+      }
+      if (needCap > 0) {
+        showToast(`Yeterli nakliye gemisi yok! (${fmt(totalAmt)} kapasite için Küçük/Büyük Nakliye üret.)`, 'warn');
+        return false;
+      }
+
+      deductRes(p, cargo);
+      return sendFleet('nakliye', sys, pos, ships, cargo, targetAiId);
+    }
+
+    function openQuickCargoModal(aiId) {
+      const ai = state.ais.find(a => a.id === aiId);
+      if (!ai) return;
+      const p = getCurPlanet();
+      const cap = (p.ships.smallCargo || 0) * SHIPS.smallCargo.cargo + (p.ships.largeCargo || 0) * SHIPS.largeCargo.cargo;
+      openModal(`📦 Kargo Gönder: ${ai.name}`, `
+        <div style="font-size:12px;color:var(--text-dim);">
+          Hedef: <strong>${ai.name}</strong> [1:${ai.coords.s}:${ai.coords.p}] · Mevcut Nakliye Kapasiten: <strong style="color:var(--accent-cyan);">${fmt(cap)}</strong>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+          <div><label style="font-size:11px;color:var(--metal);">Metal</label><input type="number" id="qc-m" value="1000" min="0" style="width:100%;"></div>
+          <div><label style="font-size:11px;color:var(--crystal);">Kristal</label><input type="number" id="qc-c" value="500" min="0" style="width:100%;"></div>
+          <div><label style="font-size:11px;color:var(--deut);">Deuterium</label><input type="number" id="qc-d" value="0" min="0" style="width:100%;"></div>
+        </div>
+        <div style="font-size:11px;color:#58e394;">💡 Yardım kargosu göndermek AI ile ilişkini güçlendirir; ileride sana karşılık olarak kargo gönderebilir!</div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn" onclick="closeModal()">Vazgeç</button>
+          <button class="btn btn-green" onclick="confirmQuickCargo('${ai.id}')">🚀 Kargoyu Gönder</button>
+        </div>
+      `, true);
+    }
+
+    function confirmQuickCargo(aiId) {
+      const ai = state.ais.find(a => a.id === aiId);
+      if (!ai) return;
+      const cargo = {
+        m: Math.max(0, Math.floor(Number(document.getElementById('qc-m')?.value) || 0)),
+        c: Math.max(0, Math.floor(Number(document.getElementById('qc-c')?.value) || 0)),
+        d: Math.max(0, Math.floor(Number(document.getElementById('qc-d')?.value) || 0))
+      };
+      if (dispatchPlayerCargoToCoord(ai.coords.s, ai.coords.p, cargo, ai.id)) {
+        closeModal();
+      }
+    }
+
+    function toggleAiVsAiWars() {
+      state.aiVsAiWars = !state.aiVsAiWars;
+      showToast(state.aiVsAiWars ? '⚔️ AI\'lar arası savaşlar açıldı (sen hariç).' : '🕊️ AI\'lar arası savaşlar kapatıldı.', 'ok');
+      saveGame(true);
+      renderAll();
+    }
+
+    function appendAiDm(aiId, sender, text, isPlayer = false) {
+      if (!state || !aiId) return;
+      if (!state.aiDms || typeof state.aiDms !== 'object') state.aiDms = {};
+      if (!Array.isArray(state.aiDms[aiId])) state.aiDms[aiId] = [];
+      state.aiDms[aiId].unshift({ time: Date.now(), sender, text, isPlayer });
+      if (state.aiDms[aiId].length > 35) state.aiDms[aiId].pop();
+      if (!isPlayer && activeTab !== 'comms') {
+        state.unreadChat = Math.min(99, (state.unreadChat || 0) + 1);
+      }
+    }
+
+    function openAiDm(aiId) {
+      selectedDmAiId = aiId;
+      switchTab('comms');
+    }
+
     function sendGlobalChat() {
       const inp = document.getElementById('global-chat-input');
-      const txt = (inp?.value || '').trim();
+      const txt = (inp && inp.value ? inp.value : '').trim();
       if (!txt) return;
       const myAlly = getPlayerAlliance();
       pushGlobalChat({
@@ -2099,11 +2565,10 @@
         tag: myAlly ? myAlly.tag : '',
         text: txt
       });
-      inp.value = '';
+      if (inp) inp.value = '';
       saveGame(false);
       renderMainContent();
 
-      // 1 veya 2 AI 2-4 saniye içinde yanıt verir
       if (state.ais.length > 0) {
         const responder = state.ais[Math.floor(Math.random() * state.ais.length)];
         setTimeout(() => {
@@ -2119,65 +2584,51 @@
             mentionPlayer: true,
             text: `@${state.playerName} ${reply}`
           });
+          saveGame(false);
           if (activeTab === 'comms') renderMainContent();
-          else renderSidebars();
-        }, 1800 + Math.floor(Math.random() * 1800));
+        }, 1200 + Math.floor(Math.random() * 1400));
       }
     }
 
-    function appendAiDm(aiId, senderName, text, isPlayer = false) {
-      if (!state.aiDms[aiId]) state.aiDms[aiId] = [];
-      state.aiDms[aiId].unshift({ time: Date.now(), sender: senderName, text, isPlayer });
-      if (state.aiDms[aiId].length > 30) state.aiDms[aiId].pop();
-    }
-
-    function openAiDm(aiId) {
-      selectedDmAiId = aiId;
-      switchTab('comms');
-    }
-
     function sendAiDm(presetText = null) {
-      const ai = state.ais.find(a => a.id === selectedDmAiId);
-      if (!ai) { showToast('Önce mesajlaşmak istediğin AI komutanı seç!', 'warn'); return; }
+      const curAi = state.ais.find(a => a.id === selectedDmAiId) || state.ais[0];
+      if (!curAi) return;
       const inp = document.getElementById('dm-chat-input');
-      const txt = presetText || (inp?.value || '').trim();
+      const txt = (presetText !== null ? String(presetText) : (inp && inp.value ? inp.value : '')).trim();
       if (!txt) return;
-      appendAiDm(ai.id, state.playerName, txt, true);
-      if (inp && !presetText) inp.value = '';
+      appendAiDm(curAi.id, state.playerName, txt, true);
+      if (inp && presetText === null) inp.value = '';
       saveGame(false);
       renderMainContent();
 
       setTimeout(() => {
         if (!state) return;
-        const reply = generateAiReplyToPlayer(ai, txt, 'dm');
-        appendAiDm(ai.id, ai.name, reply, false);
+        const reply = generateAiReplyToPlayer(curAi, txt, 'dm');
+        appendAiDm(curAi.id, curAi.name, reply, false);
         saveGame(false);
         if (activeTab === 'comms') renderMainContent();
-        else showToast(`💬 ${ai.name}: "${reply.slice(0, 50)}..."`, 'info');
-      }, 1200 + Math.floor(Math.random() * 1400));
+      }, 1000 + Math.floor(Math.random() * 1200));
     }
 
     function acceptAllianceInvite(inviteId) {
-      const idx = state.allianceInvites.findIndex(i => i.id === inviteId);
-      if (idx < 0) return;
-      const inv = state.allianceInvites[idx];
+      if (state.playerAllianceId) { showToast('Zaten bir ittifaktasın!', 'warn'); return; }
+      const inv = state.allianceInvites.find(i => i.id === inviteId);
+      if (!inv) return;
       const ally = getAllianceById(inv.allianceId);
       if (!ally) {
-        state.allianceInvites.splice(idx, 1);
+        state.allianceInvites = state.allianceInvites.filter(i => i.id !== inviteId);
         showToast('Bu ittifak artık mevcut değil.', 'warn');
         renderAll();
         return;
       }
       if (ally.members.length >= ally.maxMembers) {
-        state.allianceInvites.splice(idx, 1);
-        showToast('İttifak kapasitesi dolmuş.', 'warn');
-        renderAll();
+        showToast('İttifak kapasitesi dolmuş!', 'warn');
         return;
       }
       state.playerAllianceId = ally.id;
       if (!ally.members.includes('PLAYER')) ally.members.push('PLAYER');
       state.allianceInvites = [];
-      addAllyChat(ally, 'Sistem', `Komutan ${state.playerName} ittifaka katıldı!`);
+      addAllyChat(ally, 'Sistem', `Komutan ${state.playerName} daveti kabul ederek ittifaka katıldı!`);
       showToast(`🤝 [${ally.tag}] ${ally.name} ittifakına katıldın!`, 'ok');
       saveGame(true);
       renderAll();
@@ -2356,8 +2807,15 @@
             if (sq.kind === 'ship') p.ships[sq.id] = (p.ships[sq.id] || 0) + 1;
             else p.defenses[sq.id] = (p.defenses[sq.id] || 0) + 1;
             sq.count -= 1;
-            if (sq.count <= 0) p.shipQueue.shift();
-            else sq.remaining = sq.unitTime;
+            if (sq.count <= 0) {
+              p.shipQueue.shift();
+              if (!isOffline) {
+                const def = sq.kind === 'ship' ? SHIPS[sq.id] : DEFENSES[sq.id];
+                showToast(`🚀 ${p.name}: ${def ? def.name : sq.id} üretimi tamamlandı!`, 'ok');
+              }
+            } else {
+              sq.remaining = sq.unitTime;
+            }
           } else {
             sq.remaining -= shipDt;
             shipDt = 0;
@@ -2367,57 +2825,59 @@
 
       // 2. Aktif Araştırma
       if (state.activeResearch) {
-        state.activeResearch.remaining -= dt;
-        if (state.activeResearch.remaining <= 0) {
-          const rId = state.activeResearch.id;
-          state.research[rId] = (state.research[rId] || 0) + 1;
-          if (!isOffline) showToast(`🔬 ${RESEARCHES[rId].name} Kademe ${state.research[rId]} tamamlandı!`, 'ok');
+        if (dt >= state.activeResearch.remaining) {
+          const finId = state.activeResearch.id;
+          state.research[finId] = (state.research[finId] || 0) + 1;
           state.activeResearch = null;
+          if (!isOffline) showToast(`🔬 ${RESEARCHES[finId].name} Kademe ${state.research[finId]} tamamlandı!`, 'ok');
+        } else {
+          state.activeResearch.remaining -= dt;
         }
       }
 
-      // 3. Gerçekçi Bileşik AI Gelişimi (Kısıtlamasız, Ekonomi Tabanlı + Aktiflik Ritmi)
-      const speedFactor = Math.max(0.2, state.speed / 7);
+      // 3. Gerçekçi Bileşik AI Gelişimi (Ekonomi Tabanlı İvme, Üst Sınır Yok)
       const now = Date.now();
-      const timeWave = now / 180000; // ~3 dakikalık doğal aktif/sakin döngüsü
-      state.ais.forEach(ai => {
-        const prof = AI_PROFILES.find(x => x.key === ai.profile) || AI_PROFILES[5];
-        const g = num(ai.growth, 1.0);
-        const ecoBase = Math.max(12, num(ai.eco, 12));
-        // Ekonomi büyüdükçe üretim ve puan hızı doğal olarak ivmelenir (OGame bileşik büyüme)
-        const ecoFactor = Math.pow(ecoBase, 0.56) / 4.2;
-        const rhythm = 0.72 + 0.48 * (0.5 + 0.5 * Math.sin(timeWave + num(ai.activityPhase, 0)));
-        const allyBoost = ai.allianceId ? 1.04 : 1.0;
-
-        const gain = dt * 0.042 * ecoFactor * speedFactor * g * rhythm * allyBoost;
-        ai.eco = num(ai.eco, 10) + gain * prof.w.eco;
-        ai.res = num(ai.res, 5)  + gain * prof.w.res;
-        ai.mil = num(ai.mil, 5)  + gain * prof.w.mil;
-        ai.lastUpdate = now;
-
-        const stockCap = Math.max(150000, Math.floor(ai.eco * 900));
-        ai.resStock.m = Math.min(stockCap, num(ai.resStock.m, 1500) + gain * 160);
-        ai.resStock.c = Math.min(stockCap * 0.65, num(ai.resStock.c, 900)  + gain * 100);
-        ai.resStock.d = Math.min(stockCap * 0.35, num(ai.resStock.d, 400)  + gain * 50);
-      });
-
-      // Günlük +7 Yeni AI Katılımı
-      const today = Math.floor(now / 86400000);
-      if (today > state.lastAiJoinDay) {
-        const days = Math.min(7, today - state.lastAiJoinDay);
-        spawnAIs(state, days * 7, false);
-        state.lastAiJoinDay = today;
+      const todayIdx = Math.floor(now / 86400000);
+      if (todayIdx > state.lastAiJoinDay) {
+        const missedDays = Math.min(5, todayIdx - state.lastAiJoinDay);
+        spawnAIs(state, missedDays * 7, false);
+        state.lastAiJoinDay = todayIdx;
       }
 
-      // 3.5 Dinamik İttifak & İletişim Olayları
+      const speedFactor = Math.max(1, state.speed || 7);
+      const timeHour = now / 3600000;
+      state.ais.forEach(ai => {
+        const prof = AI_PROFILES.find(x => x.key === ai.profile) || AI_PROFILES[5];
+        const actWave = 0.7 + 0.5 * Math.sin(timeHour * 0.8 + (ai.activityPhase || 0));
+        const compoundBase = 0.015 + Math.pow(Math.max(10, ai.eco), 0.58) * 0.0042;
+        const ptsGain = compoundBase * (ai.growth || 1) * speedFactor * actWave * (dt / 10);
+
+        ai.eco += ptsGain * prof.w.eco;
+        ai.res += ptsGain * prof.w.res;
+        ai.mil += ptsGain * prof.w.mil;
+
+        const stockRate = (12 + ai.eco * 0.55) * speedFactor * (dt / 60);
+        ai.resStock.m += stockRate * 1.0;
+        ai.resStock.c += stockRate * 0.6;
+        ai.resStock.d += stockRate * 0.25;
+        ai.lastUpdate = now;
+      });
+
+      // 3.5 Dinamik İttifak, İletişim, AI Savaşları ve Kargo Olayları
       processAllianceDynamics(now, isOffline);
       processAiComms(now, isOffline);
+      processAiVsAiWars(now, isOffline);
+      processCargoAidDynamics(now, isOffline);
 
       // 4. Filolar
       for (let i = state.fleets.length - 1; i >= 0; i--) {
         const fl = state.fleets[i];
         if (!fl.returning && now >= fl.arriveTime) {
           resolveFleetArrival(fl);
+          if (fl.completed) {
+            state.fleets.splice(i, 1);
+            continue;
+          }
         } else if (fl.returning && now >= fl.returnTime) {
           const home = state.planets[fl.fromIdx] || state.planets[0];
           Object.keys(fl.ships).forEach(k => { home.ships[k] = (home.ships[k] || 0) + fl.ships[k]; });
@@ -2433,23 +2893,32 @@
     /* =========================================================================
        FİLO VE SAVAŞ SİSTEMİ
        ========================================================================= */
-    function sendFleet(type, targetSys, targetPos, shipsToSend) {
+    function sendFleet(type, targetSys, targetPos, shipsToSend, initialCargo = null, targetAiId = null) {
       const p = getCurPlanet();
       const maxFleets = 1 + (state.research.computerTech || 0);
-      if (state.fleets.length >= maxFleets) {
+      const playerFleets = state.fleets.filter(f => f.owner !== 'AI').length;
+      if (playerFleets >= maxFleets) {
         showToast(`Maksimum filo slotu dolu (${maxFleets}). Bilgisayar Teknolojisini yükselt!`, 'warn');
         return false;
       }
       let totalShips = 0;
+      let totalCargoCap = 0;
       Object.keys(shipsToSend).forEach(k => {
         const n = Math.min(p.ships[k] || 0, Math.max(0, Math.floor(shipsToSend[k] || 0)));
         shipsToSend[k] = n;
         totalShips += n;
+        if (SHIPS[k]) totalCargoCap += n * SHIPS[k].cargo;
       });
       if (totalShips === 0) {
         showToast('Gönderilecek gemi seçmedin!', 'err');
         return false;
       }
+      const cargo = initialCargo ? { m: initialCargo.m || 0, c: initialCargo.c || 0, d: initialCargo.d || 0 } : { m: 0, c: 0, d: 0 };
+      if ((cargo.m + cargo.c + cargo.d) > totalCargoCap) {
+        showToast(`Seçilen gemilerin kargo kapasitesi (${fmt(totalCargoCap)}) yetersiz!`, 'err');
+        return false;
+      }
+
       Object.keys(shipsToSend).forEach(k => { p.ships[k] -= shipsToSend[k]; });
 
       const dist = Math.abs(p.coords.s - targetSys) * 5 + Math.abs(p.coords.p - targetPos) + 5;
@@ -2457,11 +2926,13 @@
       const now = Date.now();
       state.fleets.push({
         id: 'fl_' + now + '_' + Math.random().toString(36).slice(2, 5),
+        owner: 'PLAYER',
         type,
         fromIdx: state.activePlanetIdx,
+        targetAiId,
         target: { g: 1, s: targetSys, p: targetPos },
         ships: shipsToSend,
-        cargo: { m: 0, c: 0, d: 0 },
+        cargo,
         departTime: now,
         arriveTime: now + travelSec * 1000,
         returnTime: now + travelSec * 2000,
@@ -2476,6 +2947,46 @@
     function resolveFleetArrival(fl) {
       const coordKey = `1:${fl.target.s}:${fl.target.p}`;
       const ai = state.ais.find(a => a.coords.s === fl.target.s && a.coords.p === fl.target.p);
+
+      // AI'dan oyuncuya gelen yardım kargosu
+      if (fl.owner === 'AI' && fl.type === 'nakliye') {
+        const dest = state.planets[fl.toIdx] || state.planets[0];
+        dest.res.m += fl.cargo.m || 0;
+        dest.res.c += fl.cargo.c || 0;
+        dest.res.d += fl.cargo.d || 0;
+        addMessage(`📦 Yardım Kargosu Ulaştı (${fl.aiName})`,
+          `${fl.aiName} tarafından gönderilen ${fmt(fl.cargo.m)}M, ${fmt(fl.cargo.c)}K, ${fmt(fl.cargo.d)}D kaynak ${dest.name} depolarına aktarıldı!`);
+        showToast(`📦 ${fl.aiName} kargosu ${dest.name} gezegenine ulaştı!`, 'ok');
+        fl.completed = true;
+        return;
+      }
+
+      if (fl.type === 'nakliye') {
+        const myDest = state.planets.find(pl => pl.coords.s === fl.target.s && pl.coords.p === fl.target.p);
+        if (myDest) {
+          myDest.res.m += fl.cargo.m || 0;
+          myDest.res.c += fl.cargo.c || 0;
+          myDest.res.d += fl.cargo.d || 0;
+          addMessage(`📦 Nakliye Tamamlandı [${coordKey}]`,
+            `${myDest.name} gezegenine ${fmt(fl.cargo.m)}M, ${fmt(fl.cargo.c)}K, ${fmt(fl.cargo.d)}D teslim edildi.`);
+          fl.cargo = { m: 0, c: 0, d: 0 };
+        } else if (ai) {
+          const tot = (fl.cargo.m || 0) + (fl.cargo.c || 0) + (fl.cargo.d || 0);
+          ai.resStock.m += fl.cargo.m || 0;
+          ai.resStock.c += fl.cargo.c || 0;
+          ai.resStock.d += fl.cargo.d || 0;
+          const relGain = Math.min(30, Math.max(8, Math.floor(tot / 350)));
+          ai.relation = Math.min(100, num(ai.relation, 0) + relGain);
+          addMessage(`📦 Kargo Yardımı Teslim Edildi [${coordKey}]`,
+            `${ai.name} gezegenine ${fmt(fl.cargo.m)}M, ${fmt(fl.cargo.c)}K, ${fmt(fl.cargo.d)}D ulaştı! İlişki +${relGain} arttı.`);
+          appendAiDm(ai.id, ai.name, `Çok teşekkürler Komutan ${state.playerName}! Gönderdiğin ${fmt(fl.cargo.m)}M / ${fmt(fl.cargo.c)}K / ${fmt(fl.cargo.d)}D kargo tam zamanında yetişti!`, false);
+          fl.cargo = { m: 0, c: 0, d: 0 };
+        } else {
+          addMessage(`📦 Nakliye İade [${coordKey}]`, 'Hedefte gezegen bulunamadı, yükle birlikte geri dönülüyor.');
+        }
+        fl.returning = true;
+        return;
+      }
 
       if (fl.type === 'casusluk') {
         if (ai) {
@@ -2561,15 +3072,15 @@
         }
         fl.returning = true;
       } else if (fl.type === 'koloni') {
-        const maxPlanets = 1 + Math.floor((state.research.astrophysics + 1) / 2);
+        const maxPlanets = getMaxPlanets();
         if (state.planets.length < maxPlanets && !isCoordOccupied(state, fl.target.s, fl.target.p) && (fl.ships.colonyShip || 0) > 0) {
           fl.ships.colonyShip -= 1;
           const fields = 180 + Math.floor(Math.random() * 120);
           const temp = 60 - fl.target.p * 5;
           state.planets.push(createPlanet(`Koloni ${state.planets.length}`, fl.target.s, fl.target.p, fields, temp));
-          addMessage(`🌍 Yeni Koloni Kuruldu [${coordKey}]`, `${fields} alanlı yeni gezegen imparatorluğuna katıldı!`);
+          addMessage(`🌍 Yeni Koloni Kuruldu [${coordKey}]`, `${fields} alanlı yeni gezegen imparatorluğuna katıldı! (${state.planets.length - 1}/${MAX_COLONIES} koloni)`);
         } else {
-          addMessage(`🌍 Koloni Başarısız [${coordKey}]`, 'Koordinat dolu veya Astrofizik kademesi yetersiz.');
+          addMessage(`🌍 Koloni Başarısız [${coordKey}]`, `Koordinat dolu, Astrofizik yetersiz veya maksimum ${MAX_COLONIES} koloni sınırına ulaşıldı.`);
         }
         fl.returning = true;
       } else if (fl.type === 'keşif') {
@@ -2749,7 +3260,7 @@
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
       });
 
-      const maxPlanets = 1 + Math.floor((state.research.astrophysics + 1) / 2);
+      const maxPlanets = getMaxPlanets();
       document.getElementById('planet-count-lbl').textContent = `${state.planets.length}/${maxPlanets}`;
 
       const planetHtml = state.planets.map((pl, idx) => {
@@ -2785,7 +3296,10 @@
         const fl = state.fleets[0];
         const rem = Math.max(0, ((fl.returning ? fl.returnTime : fl.arriveTime) - now) / 1000);
         strip.className = 'fleet-strip active-fleet';
-        strip.innerHTML = `<span>🚀 ${state.fleets.length} AKTİF FİLO — ${fl.type.toUpperCase()} [${fl.target.g}:${fl.target.s}:${fl.target.p}] ${fl.returning ? '(Dönüş)' : '(Gidiş)'} · ⏳ ${formatDuration(rem)}</span>
+        const label = fl.owner === 'AI'
+          ? `📦 ${fl.aiName} YARDIM KARGOSU GELİYOR · ⏳ ${formatDuration(rem)}`
+          : `🚀 ${state.fleets.length} AKTİF FİLO — ${fl.type.toUpperCase()} [${fl.target.g}:${fl.target.s}:${fl.target.p}] ${fl.returning ? '(Dönüş)' : '(Gidiş)'} · ⏳ ${formatDuration(rem)}`;
+        strip.innerHTML = `<span>${label}</span>
           <span style="font-variant-numeric:tabular-nums;">${new Date().toLocaleTimeString('tr-TR')}</span>`;
       }
     }
@@ -2983,6 +3497,7 @@
 
     function viewBuildings(category, title) {
       const p = getCurPlanet();
+      const prod = getPlanetProduction(p);
       const list = Object.values(BUILDINGS).filter(b => b.cat === category);
       const queueFull = p.buildQueue.length >= MAX_QUEUE_SLOTS;
       const hasAnyBuild = p.buildQueue.length > 0;
@@ -2995,10 +3510,14 @@
         const dur = getBuildingDuration(p, b.id, nextLvl);
         const afford = canAfford(p, cost);
         const etaHtml = getResourceEtaHtml(p, cost);
+        const eDelta = getBuildingEnergyDelta(p, b.id, nextLvl);
+        const energyChipHtml = eDelta < 0
+          ? `<span class="cost-chip energy-need ${prod.energy < Math.abs(eDelta) ? 'lack' : ''}">⚡ ${fmt(eDelta)} Enerji</span>`
+          : (eDelta > 0 ? `<span class="cost-chip energy-gain">⚡ +${fmt(eDelta)} Enerji</span>` : '');
 
-        const activeIdx = p.buildQueue.findIndex((q, i) => i === 0 && q.id === b.id);
+        const activeIdx = p.buildQueue.findIndex(q => q.id === b.id);
         const queuedIndices = [];
-        p.buildQueue.forEach((q, i) => { if (i > 0 && q.id === b.id) queuedIndices.push(i); });
+        p.buildQueue.forEach((q, qi) => { if (q.id === b.id && qi > 0) queuedIndices.push(qi); });
 
         let liveStatusHtml = '';
         if (activeIdx === 0) {
@@ -3047,6 +3566,7 @@
             ${cost.m > 0 ? `<span class="cost-chip ${p.res.m < cost.m ? 'lack' : ''}">M: ${fmt(cost.m)}</span>` : ''}
             ${cost.c > 0 ? `<span class="cost-chip ${p.res.c < cost.c ? 'lack' : ''}">K: ${fmt(cost.c)}</span>` : ''}
             ${cost.d > 0 ? `<span class="cost-chip ${p.res.d < cost.d ? 'lack' : ''}">D: ${fmt(cost.d)}</span>` : ''}
+            ${energyChipHtml}
             <span class="cost-chip time-chip">⏱ ${formatDuration(dur)}</span>
           </div>
           ${etaHtml}
@@ -3185,6 +3705,21 @@
         const el = document.getElementById('fl_ship_' + k);
         if (el) ships[k] = parseInt(el.value) || 0;
       });
+      if (type === 'nakliye') {
+        const cargo = {
+          m: Math.max(0, Math.floor(Number(document.getElementById('fl-cargo-m')?.value) || 0)),
+          c: Math.max(0, Math.floor(Number(document.getElementById('fl-cargo-c')?.value) || 0)),
+          d: Math.max(0, Math.floor(Number(document.getElementById('fl-cargo-d')?.value) || 0))
+        };
+        const p = getCurPlanet();
+        if (!canAfford(p, cargo)) { showToast('Yüklenecek kaynak miktarı depodakinden fazla!', 'err'); return; }
+        if (sendFleet('nakliye', sys, pos, ships, cargo)) {
+          deductRes(p, cargo);
+          saveGame(true);
+          renderAll();
+        }
+        return;
+      }
       sendFleet(type, sys, pos, ships);
     }
 
@@ -3208,12 +3743,19 @@
             <span>]</span>
             <select id="fl-type">
               <option value="saldırı">⚔️ Saldırı</option>
+              <option value="nakliye">📦 Nakliye / Yardım Kargosu</option>
               <option value="casusluk">👁️ Casusluk</option>
               <option value="harabe">♻️ Harabe Topla</option>
-              <option value="koloni">🌍 Koloni Kur</option>
+              <option value="koloni">🌍 Koloni Kur (Maks ${MAX_COLONIES})</option>
               <option value="keşif">🌌 Keşif</option>
             </select>
             <button class="btn btn-gold" onclick="submitFleetForm()">🚀 Filoyu Gönder</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;padding:8px;border-radius:6px;background:rgba(10,18,30,0.7);border:1px solid var(--border-steel);">
+            <span style="font-size:11.5px;color:var(--accent-cyan);font-weight:700;">📦 Nakliye Yükü (Sadece Nakliye görevinde):</span>
+            <input type="number" id="fl-cargo-m" value="0" min="0" placeholder="Metal" style="width:92px;">
+            <input type="number" id="fl-cargo-c" value="0" min="0" placeholder="Kristal" style="width:92px;">
+            <input type="number" id="fl-cargo-d" value="0" min="0" placeholder="Deut" style="width:92px;">
           </div>
           <div class="table-wrap"><table><thead><tr><th>Gemi</th><th>Mevcut</th><th>Gönder</th></tr></thead><tbody>${rows}</tbody></table></div>
         </div>
@@ -3251,9 +3793,11 @@
           const aiTotal = Math.floor(ai.eco + ai.res + ai.mil);
           const aiAlly = getAllianceById(ai.allianceId);
           const isMine = aiAlly && aiAlly.id === state.playerAllianceId;
-          ownerHtml = `${aiAlly ? `<span class="ally-tag ${isMine ? 'mine' : ''}">[${aiAlly.tag}]</span>` : ''}<strong>${ai.name}</strong> <span style="font-size:10.5px;color:var(--accent-gold);">[${ai.profile}]</span> <span style="font-size:11px;color:var(--accent-cyan);">(${fmt(aiTotal)} puan)</span>`;
+          const inWar = state.aiWars.some(w => w.attackerId === ai.id || w.defenderId === ai.id);
+          ownerHtml = `${aiAlly ? `<span class="ally-tag ${isMine ? 'mine' : ''}">[${aiAlly.tag}]</span>` : ''}<strong>${ai.name}</strong> <span style="font-size:10.5px;color:var(--accent-gold);">[${ai.profile}]</span> <span style="font-size:11px;color:var(--accent-cyan);">(${fmt(aiTotal)} puan)</span> ${inWar ? '<span style="font-size:10.5px;color:#ff7b6b;font-weight:700;">🔥 Savaşta</span>' : ''}`;
           actions = `
             <button class="btn btn-sm" title="Özel Mesaj" onclick="openAiDm('${ai.id}')">💬</button>
+            <button class="btn btn-sm btn-green" title="Yardım Kargosu Gönder" onclick="openQuickCargoModal('${ai.id}')">📦</button>
             <button class="btn btn-sm" title="Casusluk" onclick="quickGalaxyAction('casusluk',${galaxyViewSys},${pos})">👁️</button>
             ${isMine ? '<span style="font-size:10.5px;color:#58e394;font-weight:700;">🤝 Müttefik</span>' : `<button class="btn btn-sm btn-red" title="Saldır" onclick="switchTab('fleet')">⚔️</button>`}
           `;
@@ -3307,36 +3851,80 @@
         `<option value="${a.id}" ${curAi && curAi.id === a.id ? 'selected' : ''}>${a.name} [${a.profile}] (${fmt(a.eco + a.res + a.mil)} p)</option>`
       ).join('');
 
+      const cargoReqHtml = state.cargoRequests.length > 0
+        ? state.cargoRequests.map(req => {
+            const rLabel = req.resType === 'm' ? 'Metal' : (req.resType === 'c' ? 'Kristal' : 'Deuterium');
+            return `<div class="cargo-req-card">
+              <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                <strong>📦 ${req.aiName} <span style="color:var(--accent-gold);font-size:11px;">[${req.profile}]</span></strong>
+                <span style="color:var(--accent-cyan);font-weight:700;">Talep: ${fmt(req.amount)} ${rLabel}</span>
+              </div>
+              <div style="color:#dbe7f5;">"${req.reason}"</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-sm btn-green" onclick="fulfillAiCargoRequest('${req.id}')">🚀 Yardım Gönder</button>
+                <button class="btn btn-sm btn-red" onclick="declineAiCargoRequest('${req.id}')">✕ Reddet</button>
+              </div>
+            </div>`;
+          }).join('')
+        : `<div style="font-size:12px;color:var(--text-dim);">Şu an bekleyen gönüllü kargo talebi yok. AI komutanlar ihtiyaç duydukça buradan talepte bulunabilir.</div>`;
+
+      const warsHtml = state.aiWars.length > 0
+        ? state.aiWars.map(w => `
+            <div class="war-card">
+              <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                <strong>🔥 ${w.attackerName} ⚔️ ${w.defenderName}</strong>
+                <span style="font-size:11px;color:#ffcf96;">${w.battles || 0} Çarpışma</span>
+              </div>
+              <div style="font-size:11px;color:var(--text-dim);">Sadece AI'lar arası aktif cephe (senin gezegenlerin bu savaşa dahil edilmez).</div>
+            </div>
+          `).join('')
+        : `<div style="font-size:12px;color:var(--text-dim);">${state.aiVsAiWars ? 'Şu an aktif AI savaşı yok; agresif AI\'lar istediğinde birbirine savaş açabilir.' : 'AI\'lar arası savaşlar Evren Ayarlarından kapalı.'}</div>`;
+
       return `
         <div class="overview-grid-2">
           <div class="panel">
             <div class="panel-header"><div class="panel-title">🌐 EVREN SOHBETİ (AI & SEN)</div></div>
             <div class="panel-body" style="display:flex;flex-direction:column;gap:8px;">
-              <div style="font-size:11.5px;color:var(--text-dim);">AI komutanlar kendi aralarında sohbet eder ve senin mesajlarına yanıt verir.</div>
+              <div style="font-size:11.5px;color:var(--text-dim);">AI komutanlar kendi aralarında sohbet eder, savaş/kargo haberlerini paylaşır ve senin mesajlarına yanıt verir.</div>
               <div class="global-chat-box">${globalHtml}</div>
               <div style="display:flex;gap:6px;">
-                <input type="text" id="global-chat-input" placeholder="Evrene mesaj yaz (ör. Selam, ittifak, ticaret)..." style="flex:1;" onkeydown="if(event.key==='Enter')sendGlobalChat()">
+                <input type="text" id="global-chat-input" placeholder="Evrene mesaj yaz (ör. Selam, kargo, ittifak, savaş)..." style="flex:1;" onkeydown="if(event.key==='Enter')sendGlobalChat()">
                 <button class="btn btn-sm btn-gold" onclick="sendGlobalChat()">Gönder</button>
               </div>
             </div>
           </div>
 
           <div class="panel">
-            <div class="panel-header"><div class="panel-title">📩 AI ÖZEL MESAJ & DİPLOMASİ</div></div>
+            <div class="panel-header">
+              <div class="panel-title">📩 AI ÖZEL MESAJ & DİPLOMASİ</div>
+              ${curAi ? getRelationBadgeHtml(curAi) : ''}
+            </div>
             <div class="panel-body" style="display:flex;flex-direction:column;gap:8px;">
               <select onchange="selectedDmAiId=this.value;renderMainContent()">${aiOptions}</select>
               <div class="ally-chat-box">${dmHtml}</div>
               <div class="dm-chip-row">
                 <button class="btn btn-sm" onclick="sendAiDm('Selam komutan, gelişimin nasıl gidiyor?')">👋 Selam</button>
                 <button class="btn btn-sm" onclick="sendAiDm('İttifak planın var mı?')">🤝 İttifak</button>
-                <button class="btn btn-sm" onclick="sendAiDm('Kaynak ticaretin nasıl gidiyor?')">⚖️ Ticaret</button>
-                <button class="btn btn-sm btn-red" onclick="sendAiDm('Filom hazır, savaşta karşılaşırız!')">⚔️ Meydan Oku</button>
+                ${curAi ? `<button class="btn btn-sm btn-green" onclick="openQuickCargoModal('${curAi.id}')">🎁 Kargo Gönder</button>` : ''}
+                ${curAi ? `<button class="btn btn-sm btn-gold" onclick="requestAidFromAi('${curAi.id}','m')">📦 Metal İste</button>` : ''}
+                ${curAi ? `<button class="btn btn-sm btn-gold" onclick="requestAidFromAi('${curAi.id}','c')">💎 Kristal İste</button>` : ''}
               </div>
               <div style="display:flex;gap:6px;">
                 <input type="text" id="dm-chat-input" placeholder="${curAi ? curAi.name : 'AI'} için özel mesaj yaz..." style="flex:1;" onkeydown="if(event.key==='Enter')sendAiDm()">
                 <button class="btn btn-sm btn-green" onclick="sendAiDm()">Gönder</button>
               </div>
             </div>
+          </div>
+        </div>
+
+        <div class="overview-grid-2" style="margin-top:10px;">
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">📦 GÖNÜLLÜ KARGO TALEPLERİ (${state.cargoRequests.length})</div></div>
+            <div class="panel-body" style="display:flex;flex-direction:column;gap:8px;">${cargoReqHtml}</div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><div class="panel-title">⚔️ AKTİF AI SAVAŞLARI (${state.aiWars.length})</div></div>
+            <div class="panel-body" style="display:flex;flex-direction:column;gap:8px;">${warsHtml}</div>
           </div>
         </div>
       `;
@@ -3775,7 +4363,12 @@
           </div>
 
           <div class="switch-row">
-            <div><strong>🛸 Sınırsız AI Sistemi</strong><div style="font-size:11px;color:var(--text-dim);">Aktif AI: ${state.ais.length} (Her gün +7 yeni katılım)</div></div>
+            <div><strong>🔥 AI'lar Arası Savaşlar (Ben Hariç)</strong><div style="font-size:11px;color:var(--text-dim);">Açıkken agresif AI'lar isterlerse birbirine savaş açabilir; sen hariç tutulursun.</div></div>
+            <div class="toggle ${state.aiVsAiWars ? 'on war-on' : ''}" onclick="toggleAiVsAiWars()"></div>
+          </div>
+
+          <div class="switch-row">
+            <div><strong>🌍 Koloni Limiti & AI Sistemi</strong><div style="font-size:11px;color:var(--text-dim);">Maks. ${MAX_COLONIES} Koloni (+Ana Gezegen = ${MAX_COLONIES + 1}) · Aktif AI: ${state.ais.length}</div></div>
             <button class="btn btn-gold" onclick="forceSpawn7AI()">+7 AI Şimdi Katılsın</button>
           </div>
 
