@@ -737,6 +737,7 @@
        ========================================================================= */
     const SAVE_KEY = 'OGAME_SOLO_SAVE';
     const BACKUP_KEY = 'OGAME_SOLO_SAVE_BACKUP';
+    const LAST_GOOD_KEY = 'OGAME_SOLO_LAST_GOOD_SAVE';
     const LEGACY_RAW_KEY = 'OGAME_SOLO_LEGACY_RAW';
     const SAVE_SCHEMA_VERSION = 8;
     const IDB_NAME = 'OGameSoloDB';
@@ -854,8 +855,8 @@
     let selectedDmAiId = null;
     let lastSaveStr = 'Henüz kaydedilmedi';
     let pendingResetStep = 0;
-
-    // Yatay kaydırma (scroll) koruma takibi
+    let saveLocked = false; // Hata anında boş evrenin dolu kaydı ezmesini engeller
+    let scannedSavesCache = [];
     const scrollPositions = {};
     let isUserScrolling = false;
     let scrollUnlockTimer = null;
@@ -1285,7 +1286,28 @@
         s.activeResearch = null;
       }
       s.spentPoints = Object.assign({ eco: 0, res: 0, mil: 0 }, s.spentPoints || {});
-      s.fleets = Array.isArray(s.fleets) ? s.fleets : [];
+      s.fleets = (Array.isArray(s.fleets) ? s.fleets : []).map(fl => {
+        if (!fl || typeof fl !== 'object') return null;
+        return Object.assign({
+          id: 'fl_mig_' + Math.random().toString(36).slice(2, 6),
+          mission: 'transport',
+          fromPlanetId: s.planets[0]?.id || '',
+          fromCoords: { g: 1, s: 1, p: 4 },
+          target: { g: 1, s: 1, p: 5 },
+          ships: {},
+          cargo: { m: 0, c: 0, d: 0 },
+          returning: false,
+          totalSec: 15,
+          remSec: 10,
+          isAiIncoming: false
+        }, fl, {
+          target: { g: num(fl.target?.g, 1), s: num(fl.target?.s, 1), p: num(fl.target?.p, 5) },
+          cargo: { m: num(fl.cargo?.m, 0), c: num(fl.cargo?.c, 0), d: num(fl.cargo?.d, 0) },
+          ships: (fl.ships && typeof fl.ships === 'object') ? fl.ships : {},
+          remSec: Math.max(1, num(fl.remSec, 10)),
+          totalSec: Math.max(1, num(fl.totalSec, 15))
+        });
+      }).filter(Boolean);
       s.debris = (s.debris && typeof s.debris === 'object') ? s.debris : {};
       s.messages = Array.isArray(s.messages) ? s.messages : [];
       s.aiFeed = Array.isArray(s.aiFeed) ? s.aiFeed : [];
@@ -1348,13 +1370,48 @@
       return s;
     }
 
+    function getStateProgressScore(st) {
+      if (!st || typeof st !== 'object') return 0;
+      let bSum = 0;
+      if (Array.isArray(st.planets)) {
+        st.planets.forEach(pl => {
+          if (pl && pl.buildings && typeof pl.buildings === 'object') {
+            Object.values(pl.buildings).forEach(v => { bSum += num(v, 0); });
+          }
+          if (pl && Array.isArray(pl.buildQueue)) bSum += pl.buildQueue.length;
+        });
+      }
+      let rSum = 0;
+      if (st.research && typeof st.research === 'object') {
+        Object.values(st.research).forEach(v => { rSum += num(v, 0); });
+      }
+      const spent = num(st.spentPoints?.eco, 0) + num(st.spentPoints?.res, 0) + num(st.spentPoints?.mil, 0);
+      return bSum * 100 + rSum * 150 + Math.floor(spent / 100);
+    }
+
     function saveGame(alsoBackup = false) {
-      if (!state) return;
+      if (!state || saveLocked) return;
       try {
+        const curProg = getStateProgressScore(state);
+        // Mevcut kayıt tamamen boş (0 ilerleme) ise, tarayıcıdaki dolu kaydı ASLA ezme
+        if (curProg === 0) {
+          const existingRaw = localStorage.getItem(SAVE_KEY);
+          if (existingRaw) {
+            try {
+              const existingProg = getStateProgressScore(JSON.parse(existingRaw));
+              if (existingProg > 0) return;
+            } catch (_) {}
+          }
+        }
+
         state.schemaVersion = SAVE_SCHEMA_VERSION;
         const json = JSON.stringify(state);
         localStorage.setItem(SAVE_KEY, json);
         if (alsoBackup) localStorage.setItem(BACKUP_KEY, json);
+        if (curProg > 0) {
+          localStorage.setItem(LAST_GOOD_KEY, json);
+          idbPut(LAST_GOOD_KEY, json);
+        }
         lastSaveStr = formatClock(Date.now());
         idbPut(SAVE_KEY, json);
       } catch (e) {
@@ -1366,69 +1423,151 @@
       openModal(`
         <h3 style="margin-bottom:8px;color:var(--accent-gold);">⚠️ Kayıt Kurtarma Merkezi</h3>
         <p style="font-size:12.5px;color:var(--text-dim);margin-bottom:10px;">
-          Ana kayıt okunurken beklenmeyen bir biçim tespit edildi. Sıfır-Silme Politikası gereği verin silinmedi.
+          Oyun yüklenirken bir koruma tetiklendi. Sıfır-Silme Politikası gereği mevcut kaydın üzerine yazılmadı.
         </p>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <button class="btn btn-green" onclick="restoreFromBackup()">♻️ Otomatik Yedekten Yükle</button>
+          <button class="btn btn-green" onclick="openSaveScannerModal()">🔍 Tüm Kayıtları Tara & Kurtar</button>
+          <button class="btn" onclick="restoreFromBackup()">♻️ Otomatik Yedekten Yükle</button>
           <button class="btn" onclick="copyTextSafe('${escapeHtml(rawCorrupt || '').slice(0, 100)}')">📋 Ham Veriyi Kopyala</button>
-          <button class="btn btn-red" onclick="closeModal(); state=createDefaultState(); saveGame(true); renderAll();">🆕 Yeni Evren Başlat</button>
+          <button class="btn btn-red" onclick="saveLocked=false; closeModal(); state=createDefaultState(); saveGame(true); renderAll();">🆕 Yeni Evren Başlat</button>
         </div>
       `);
     }
 
+    async function collectAllSavedCandidates() {
+      const list = [];
+      const addCandidate = (label, key, raw) => {
+        if (!raw) return;
+        try {
+          const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+          if (!parsed || typeof parsed !== 'object') return;
+          const prog = getStateProgressScore(parsed);
+          const plCount = Array.isArray(parsed.planets) ? parsed.planets.length : 0;
+          const aiCount = Array.isArray(parsed.ais) ? parsed.ais.length : 0;
+          list.push({
+            label,
+            key,
+            prog,
+            plCount,
+            aiCount,
+            lastTick: num(parsed.lastTick, 0),
+            data: parsed
+          });
+        } catch (_) {}
+      };
+
+      addCandidate('Ana Kayıt (localStorage)', SAVE_KEY, localStorage.getItem(SAVE_KEY));
+      addCandidate('Son Sağlıklı İlerleme', LAST_GOOD_KEY, localStorage.getItem(LAST_GOOD_KEY));
+      addCandidate('Otomatik Yedek', BACKUP_KEY, localStorage.getItem(BACKUP_KEY));
+      addCandidate('Taşınmış Eski Kayıt', LEGACY_RAW_KEY, localStorage.getItem(LEGACY_RAW_KEY));
+
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || [SAVE_KEY, BACKUP_KEY, LAST_GOOD_KEY, LEGACY_RAW_KEY].includes(k)) continue;
+          if (/ogame/i.test(k)) addCandidate(`Eski Anahtar (${k})`, k, localStorage.getItem(k));
+        }
+      } catch (_) {}
+
+      const idbGood = await idbGet(LAST_GOOD_KEY);
+      if (idbGood) addCandidate('IndexedDB Sağlıklı Kayıt', 'idb:' + LAST_GOOD_KEY, idbGood);
+      const idbMain = await idbGet(SAVE_KEY);
+      if (idbMain) addCandidate('IndexedDB Ana Kayıt', 'idb:' + SAVE_KEY, idbMain);
+
+      list.sort((a, b) => (b.prog - a.prog) || (b.lastTick - a.lastTick));
+      return list;
+    }
+
+    async function openSaveScannerModal() {
+      scannedSavesCache = await collectAllSavedCandidates();
+      const rows = scannedSavesCache.length === 0
+        ? `<div style="font-size:12px;color:var(--text-dim);">Tarayıcıda kayıtlı veri bulunamadı.</div>`
+        : scannedSavesCache.map((c, i) => `
+            <div class="cargo-req-card">
+              <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                <strong>${escapeHtml(c.label)}</strong>
+                <span style="color:var(--accent-gold);font-size:11px;">İlerleme Skoru: ${fmt(c.prog)}</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-dim);">
+                Gezegen: ${c.plCount} · AI: ${c.aiCount} · Son Zaman: ${c.lastTick ? formatClock(c.lastTick) : '-'}
+              </div>
+              <button class="btn btn-sm btn-green" onclick="loadScannedSave(${i})">♻️ Bu Kaydı Yükle</button>
+            </div>
+          `).join('');
+
+      openModal(`
+        <h3 style="margin-bottom:8px;">🔍 Tarayıcıdaki Tüm Kayıtlar</h3>
+        <p style="font-size:12px;color:var(--text-dim);margin-bottom:10px;">En yüksek ilerleme skoruna sahip kaydı seçip tek tıkla geri yükleyebilirsin:</p>
+        ${rows}
+        <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+          <button class="btn" onclick="closeModal()">Kapat</button>
+        </div>
+      `);
+    }
+
+    function loadScannedSave(idx) {
+      const cand = scannedSavesCache[idx];
+      if (!cand) return;
+      saveLocked = false;
+      state = migrateState(cand.data);
+      state.lastTick = Date.now();
+      saveGame(true);
+      closeModal();
+      renderAll();
+      showToast(`✅ "${cand.label}" başarıyla geri yüklendi!`, 'ok');
+    }
+
     async function loadGame() {
-      let loaded = null;
-      const rawMain = localStorage.getItem(SAVE_KEY);
-      if (rawMain) {
-        try { loaded = JSON.parse(rawMain); } catch (_) { loaded = null; }
-      }
+      saveLocked = false;
+      const candidates = await collectAllSavedCandidates();
+      let chosen = null;
 
-      if (!loaded) {
-        const rawBk = localStorage.getItem(BACKUP_KEY);
-        if (rawBk) {
-          try { loaded = JSON.parse(rawBk); } catch (_) {}
+      if (candidates.length > 0) {
+        // Önce ana kayda bak; eğer ana kayıt 0 ilerlemeli ama başka bir yedekte gerçek ilerleme varsa onu kurtar
+        const mainCand = candidates.find(c => c.key === SAVE_KEY);
+        const bestCand = candidates[0];
+        if (mainCand && mainCand.prog > 0) {
+          chosen = mainCand;
+        } else if (bestCand && bestCand.prog > 0) {
+          chosen = bestCand;
+          showToast(`♻️ İlerlemen "${bestCand.label}" üzerinden otomatik kurtarıldı!`, 'ok');
+        } else {
+          chosen = mainCand || bestCand;
         }
       }
 
-      if (!loaded) {
-        const idbRaw = await idbGet(SAVE_KEY);
-        if (idbRaw) {
-          try { loaded = typeof idbRaw === 'string' ? JSON.parse(idbRaw) : idbRaw; } catch (_) {}
-        }
-      }
-
-      if (!loaded) {
-        const leg = findLegacySave();
-        if (leg) {
-          try { localStorage.setItem(LEGACY_RAW_KEY, leg.raw); } catch (_) {}
-          loaded = leg.data;
-          showToast('♻️ Eski kaydın otomatik olarak yeni sürüme taşındı!', 'ok');
-        }
-      }
-
-      if (loaded) {
-        state = migrateState(loaded);
-      } else if (rawMain && rawMain.length > 20) {
-        state = createDefaultState();
-        showRecoveryModal(rawMain);
+      if (chosen) {
+        state = migrateState(chosen.data);
       } else {
+        const rawMain = localStorage.getItem(SAVE_KEY);
+        if (rawMain && rawMain.length > 20) {
+          saveLocked = true;
+          state = createDefaultState();
+          showRecoveryModal(rawMain);
+          return;
+        }
         state = createDefaultState();
       }
 
-      // Çevrimdışı geçen süreyi hesapla (maks 7 gün)
+      // Çevrimdışı geçen süreyi güvenli şekilde hesapla (maks 7 gün)
       const now = Date.now();
       const offlineSec = Math.min(7 * 86400, Math.max(0, Math.floor((now - state.lastTick) / 1000)));
       if (offlineSec >= 5) {
-        simulateSeconds(offlineSec, true);
+        try {
+          simulateSeconds(offlineSec, true);
+        } catch (simErr) {
+          console.warn('Çevrimdışı simülasyon uyarısı:', simErr);
+        }
       }
       state.lastTick = now;
       saveGame(true);
     }
 
     function restoreFromBackup() {
-      const raw = localStorage.getItem(BACKUP_KEY);
+      const raw = localStorage.getItem(LAST_GOOD_KEY) || localStorage.getItem(BACKUP_KEY);
       if (!raw) return showToast('Otomatik yedek bulunamadı.', 'warn');
       try {
+        saveLocked = false;
         state = migrateState(JSON.parse(raw));
         saveGame(false);
         closeModal();
@@ -3835,7 +3974,7 @@
               <button class="btn" onclick="exportSaveJson()">📋 JSON Kopyala</button>
               <button class="btn" onclick="downloadSaveJson()">⬇️ JSON İndir</button>
               <button class="btn btn-gold" onclick="openImportModal()">📥 JSON İçe Aktar</button>
-              <button class="btn btn-purple" onclick="restoreFromBackup()">♻️ Yedekten Dön</button>
+              <button class="btn btn-purple" onclick="openSaveScannerModal()">🔍 Eski Kayıtları Tara</button>
             </div>
             <div style="border-top:1px solid var(--border);padding-top:10px;">
               <button class="btn btn-sm btn-red" onclick="handleResetRequest()">🗑️ Evreni Sıfırla ${pendingResetStep===1?'(Eminsen Tekrar Bas!)':''}</button>
@@ -3853,8 +3992,10 @@
         setTimeout(() => { pendingResetStep = 0; if (currentTab === 'settings') renderMainContent(); }, 5000);
       } else {
         pendingResetStep = 0;
+        saveLocked = false;
         localStorage.removeItem(SAVE_KEY);
         localStorage.removeItem(BACKUP_KEY);
+        localStorage.removeItem(LAST_GOOD_KEY);
         state = createDefaultState();
         saveGame(true);
         showToast('🆕 Evren sıfırlandı ve yeni oyun başlatıldı.', 'info');
@@ -3929,8 +4070,10 @@
         setInterval(gameTick, 1000);
       } catch (e) {
         console.error('Başlatma hatası:', e);
+        saveLocked = true; // Boş evrenin mevcut kaydı ezmesini engelle
         state = createDefaultState();
         renderAll();
+        showRecoveryModal(localStorage.getItem(SAVE_KEY) || '');
         setInterval(gameTick, 1000);
       }
 
