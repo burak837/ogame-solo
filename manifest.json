@@ -1,0 +1,19 @@
+{
+  "name": "OGame Solo — Uzay İmparatorluğu",
+  "short_name": "OGame Solo",
+  "description": "Tek oyunculu, 7x hızlı, dinamik AI evrenli uzay strateji oyunu.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#080c14",
+  "theme_color": "#0d1522",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
