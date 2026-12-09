@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>OGame Solo — Uzay İmparatorluğu</title>
-  <!-- GitHub Pages PWA Uyumluluğu -->
+  <!-- PWA & Mobil Uyumluluk -->
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icon-192.png">
   <meta name="theme-color" content="#0d1522">
@@ -15,15 +15,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-deep: #060a11;
+      --bg-deep: #080c14;
       --bg-panel: #0d1522;
-      --bg-panel-2: #121d2f;
-      --bg-card: #101928;
-      --border-steel: #243650;
-      --border-bright: #37537a;
+      --bg-panel-2: #172742;
+      --bg-card: #101a2b;
+      --border-steel: #243856;
+      --border-bright: #3a5a87;
       --accent-blue: #4da6ff;
       --accent-cyan: #22d3ee;
-      --accent-gold: #f5b041;
+      --accent-gold: #ffae34;
       --accent-orange: #ff8c1a;
       --accent-green: #2ecc71;
       --accent-red: #e74c3c;
@@ -40,7 +40,7 @@
     html, body {
       width: 100%;
       min-height: 100vh;
-      background: radial-gradient(ellipse at top, #0f1c30 0%, #060a11 65%, #030509 100%);
+      background: radial-gradient(ellipse at top, #101e35 0%, #080c14 65%, #04070d 100%);
       color: var(--text-main);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       font-size: 13px;
@@ -48,7 +48,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Yıldızlı arka plan dokusu */
     body::before {
       content: "";
       position: fixed;
@@ -68,7 +67,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: linear-gradient(180deg, #132033 0%, #0a111c 100%);
+      background: linear-gradient(180deg, #172742 0%, #0b1220 100%);
       border-bottom: 1px solid var(--border-steel);
       box-shadow: 0 4px 18px rgba(0,0,0,0.6);
       padding: 8px 12px;
@@ -92,17 +91,17 @@
       font-weight: 800;
       font-size: 16px;
       letter-spacing: 1px;
-      background: linear-gradient(90deg, #6ec1ff, #ffffff, #f5b041);
+      background: linear-gradient(90deg, #4da6ff, #ffffff, #ffae34);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     .brand-badge {
       font-size: 10px;
       font-weight: 700;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 4px;
       background: rgba(77,166,255,0.16);
-      border: 1px solid rgba(77,166,255,0.4);
+      border: 1px solid rgba(77,166,255,0.45);
       color: var(--accent-blue);
     }
 
@@ -118,7 +117,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      background: linear-gradient(180deg, #162438 0%, #0c1420 100%);
+      background: linear-gradient(180deg, #16243a 0%, #0c1422 100%);
       border: 1px solid var(--border-steel);
       border-radius: 6px;
       padding: 5px 9px;
@@ -143,12 +142,7 @@
     .res-rate { font-size: 10px; color: var(--accent-green); font-variant-numeric: tabular-nums; }
     .res-val.neg { color: var(--accent-red); }
 
-    /* Hızlı hız ve mod göstergesi */
-    .top-status {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .top-status { display: flex; align-items: center; gap: 6px; }
     .pill {
       font-size: 11px;
       font-weight: 600;
@@ -169,7 +163,7 @@
       position: relative;
       z-index: 1;
       max-width: 1320px;
-      margin: 12px auto 80px;
+      margin: 12px auto 84px;
       padding: 0 12px;
       display: grid;
       grid-template-columns: 196px minmax(0, 1fr) 216px;
@@ -177,7 +171,7 @@
       align-items: start;
     }
 
-    /* SOL MENÜ - Metalik Eğimli Butonlar */
+    /* SOL MENÜ */
     .sidebar-left {
       display: flex;
       flex-direction: column;
@@ -218,7 +212,7 @@
       box-shadow: 0 0 12px rgba(77,166,255,0.28);
     }
     .nav-btn.gold {
-      border-color: rgba(245,176,65,0.55);
+      border-color: rgba(255,174,52,0.55);
       border-left-color: var(--accent-gold);
       background: linear-gradient(135deg, #2d2414 0%, #1a150c 100%);
       color: #ffd58a;
@@ -227,7 +221,7 @@
       background: linear-gradient(135deg, #473719 0%, #2b210e 100%);
       border-color: var(--accent-gold);
       color: #fff;
-      box-shadow: 0 0 12px rgba(245,176,65,0.3);
+      box-shadow: 0 0 12px rgba(255,174,52,0.3);
     }
     .nav-badge {
       font-size: 10px;
@@ -247,9 +241,8 @@
       min-width: 0;
     }
 
-    /* FİLO HAREKETİ ŞERİDİ */
     .fleet-strip {
-      background: linear-gradient(90deg, #0d1624 0%, #142238 50%, #0d1624 100%);
+      background: linear-gradient(90deg, #0d1624 0%, #172742 50%, #0d1624 100%);
       border: 1px solid var(--border-steel);
       border-radius: 6px;
       padding: 7px 12px;
@@ -268,16 +261,16 @@
       background: linear-gradient(90deg, #1c140c 0%, #2c1e10 50%, #1c140c 100%);
     }
 
-    /* PANEL GENEL */
+    /* PANEL */
     .panel {
-      background: linear-gradient(180deg, rgba(16,25,40,0.96) 0%, rgba(10,16,26,0.98) 100%);
+      background: linear-gradient(180deg, rgba(16,26,43,0.96) 0%, rgba(10,16,26,0.98) 100%);
       border: 1px solid var(--border-steel);
       border-radius: 8px;
       overflow: hidden;
       box-shadow: 0 6px 24px rgba(0,0,0,0.45);
     }
     .panel-header {
-      background: linear-gradient(180deg, #1a2a42 0%, #111c2d 100%);
+      background: linear-gradient(180deg, #172742 0%, #111c2d 100%);
       border-bottom: 1px solid var(--border-steel);
       padding: 9px 14px;
       display: flex;
@@ -298,29 +291,29 @@
     }
     .panel-body { padding: 12px 14px; }
 
-    /* 3D GEZEGEN UFKU - GENEL BAKIŞ */
+    /* GEZEGEN UFKU - GENEL BAKIŞ */
     .planet-hero {
       position: relative;
-      height: 215px;
+      min-height: 200px;
       border-radius: 8px;
       border: 1px solid var(--border-steel);
       overflow: hidden;
       background:
         radial-gradient(circle at 75% 28%, rgba(77,166,255,0.22), transparent 45%),
-        radial-gradient(circle at 20% 80%, rgba(255,140,26,0.14), transparent 50%),
-        linear-gradient(180deg, #060b14 0%, #0b1628 60%, #070d17 100%);
+        radial-gradient(circle at 20% 80%, rgba(255,174,52,0.14), transparent 50%),
+        linear-gradient(180deg, #070d17 0%, #0d1a2e 60%, #080c14 100%);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 12px;
       padding: 14px 16px;
     }
-    /* 3D Gezegen Ufku Efekti */
     .planet-orb {
       position: absolute;
       right: -40px;
       bottom: -145px;
-      width: 340px;
-      height: 340px;
+      width: 320px;
+      height: 320px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 28%, #5db2ff 0%, #1f5c9e 38%, #0c2342 72%, #040b17 100%);
       box-shadow:
@@ -329,14 +322,6 @@
         0 0 90px rgba(34,211,238,0.18);
       pointer-events: none;
     }
-    .planet-orb::after {
-      content: "";
-      position: absolute;
-      inset: -12px;
-      border-radius: 50%;
-      border: 2px solid rgba(110,193,255,0.25);
-      box-shadow: 0 0 25px rgba(110,193,255,0.3);
-    }
     .planet-hero-top {
       position: relative;
       z-index: 2;
@@ -344,6 +329,7 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
+      flex-wrap: wrap;
     }
     .planet-hero-name {
       font-family: 'Orbitron', sans-serif;
@@ -357,8 +343,8 @@
       z-index: 2;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 220px));
-      gap: 4px 16px;
-      background: rgba(6,11,20,0.68);
+      gap: 5px 16px;
+      background: rgba(6,11,20,0.72);
       border: 1px solid rgba(55,83,122,0.5);
       backdrop-filter: blur(4px);
       border-radius: 6px;
@@ -370,19 +356,10 @@
     .meta-k { color: var(--text-dim); }
     .meta-v { color: #eef6ff; font-weight: 600; }
 
-    /* GENEL BAKIŞ 3+2 DURUM KUTULARI */
-    .overview-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .overview-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
+    .overview-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .overview-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .status-box {
-      background: linear-gradient(180deg, #131f33 0%, #0c1421 100%);
+      background: linear-gradient(180deg, #132036 0%, #0c1421 100%);
       border: 1px solid var(--border-steel);
       border-radius: 7px;
       padding: 10px 12px;
@@ -403,9 +380,9 @@
       align-items: center;
     }
 
-    /* İNŞAAT KUYRUĞU ŞERİDİ (Kaynaklar & Tesisler Üstü) */
+    /* İNŞAAT KUYRUĞU ŞERİDİ */
     .queue-banner {
-      background: linear-gradient(135deg, #132238 0%, #0d1726 100%);
+      background: linear-gradient(135deg, #15243c 0%, #0d1726 100%);
       border: 1px solid #35547d;
       border-radius: 8px;
       padding: 10px 12px;
@@ -413,22 +390,8 @@
       flex-direction: column;
       gap: 8px;
     }
-    .queue-banner-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .queue-banner-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent-cyan);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .queue-banner-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .queue-banner-title { font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: 700; color: var(--accent-cyan); display: flex; align-items: center; gap: 6px; }
     .queue-slots-pill {
       font-size: 11px;
       font-weight: 700;
@@ -438,11 +401,7 @@
       border: 1px solid rgba(34,211,238,0.45);
       color: var(--accent-cyan);
     }
-    .queue-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .queue-list { display: flex; flex-direction: column; gap: 6px; }
     .queue-item {
       display: flex;
       align-items: center;
@@ -458,55 +417,15 @@
       border-color: rgba(46,204,113,0.65);
       background: linear-gradient(90deg, rgba(46,204,113,0.12) 0%, rgba(11,20,34,0.85) 100%);
     }
-    .queue-item-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 1;
-    }
-    .queue-pos {
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: #1d314d;
-      color: #9ecbff;
-      flex-shrink: 0;
-    }
-    .queue-item.is-active .queue-pos {
-      background: var(--accent-green);
-      color: #03150b;
-    }
+    .queue-pos { font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: #1d314d; color: #9ecbff; flex-shrink: 0; }
+    .queue-item.is-active .queue-pos { background: var(--accent-green); color: #03150b; }
     .queue-name { font-weight: 700; color: #eef6ff; font-size: 12.5px; }
-    .queue-timer {
-      font-family: 'Orbitron', monospace;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--accent-gold);
-      font-variant-numeric: tabular-nums;
-    }
-    .progress-track {
-      width: 100%;
-      height: 5px;
-      background: rgba(255,255,255,0.08);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 4px;
-    }
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #2ecc71, #22d3ee);
-      border-radius: 999px;
-      transition: width 0.4s linear;
-    }
+    .queue-timer { font-family: 'Orbitron', monospace; font-size: 11.5px; font-weight: 700; color: var(--accent-gold); font-variant-numeric: tabular-nums; }
+    .progress-track { width: 100%; height: 5px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #2ecc71, #22d3ee); border-radius: 999px; transition: width 0.35s linear; }
 
-    /* BİNA / TESİS / ARAŞTIRMA / GEMİ KARTLARI */
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 10px;
-    }
+    /* KARTLAR */
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 10px; }
     .card {
       background: linear-gradient(180deg, #142136 0%, #0c1422 100%);
       border: 1px solid var(--border-steel);
@@ -519,18 +438,9 @@
       transition: border-color 0.15s;
     }
     .card:hover { border-color: var(--border-bright); }
-    .card.building-active {
-      border-color: rgba(46,204,113,0.75);
-      box-shadow: 0 0 14px rgba(46,204,113,0.14);
-    }
-    .card.building-queued {
-      border-color: rgba(245,176,65,0.6);
-    }
-    .card-top {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-    }
+    .card.building-active { border-color: rgba(46,204,113,0.75); box-shadow: 0 0 14px rgba(46,204,113,0.14); }
+    .card.building-queued { border-color: rgba(255,174,52,0.6); }
+    .card-top { display: flex; gap: 10px; align-items: flex-start; }
     .card-icon {
       width: 44px;
       height: 44px;
@@ -544,25 +454,11 @@
       flex-shrink: 0;
     }
     .card-head { flex: 1; min-width: 0; }
-    .card-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
+    .card-title-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .card-name { font-weight: 700; font-size: 13px; color: #f0f6ff; }
-    .card-lvl {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: rgba(77,166,255,0.16);
-      color: var(--accent-blue);
-      white-space: nowrap;
-    }
+    .card-lvl { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(77,166,255,0.16); color: var(--accent-blue); white-space: nowrap; }
     .card-desc { font-size: 11px; color: var(--text-dim); margin-top: 3px; line-height: 1.35; }
 
-    /* Kart içi canlı durum şeridi */
     .card-live-box {
       background: rgba(6,12,22,0.8);
       border: 1px solid rgba(46,204,113,0.5);
@@ -572,42 +468,13 @@
       flex-direction: column;
       gap: 5px;
     }
-    .card-live-box.queued-box {
-      border-color: rgba(245,176,65,0.5);
-      background: rgba(34,24,10,0.45);
-    }
-    .card-live-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 11.5px;
-      font-weight: 700;
-    }
-    .live-countdown {
-      color: #58e394;
-      font-variant-numeric: tabular-nums;
-    }
-    .queued-countdown {
-      color: var(--accent-gold);
-      font-variant-numeric: tabular-nums;
-    }
+    .card-live-box.queued-box { border-color: rgba(255,174,52,0.5); background: rgba(34,24,10,0.45); }
+    .card-live-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; font-weight: 700; }
+    .live-countdown { color: #58e394; font-variant-numeric: tabular-nums; }
+    .queued-countdown { color: var(--accent-gold); font-variant-numeric: tabular-nums; }
 
-    .cost-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-size: 11px;
-      padding-top: 4px;
-      border-top: 1px solid rgba(55,83,122,0.35);
-    }
-    .cost-chip {
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.08);
-      font-variant-numeric: tabular-nums;
-    }
+    .cost-row { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; padding-top: 4px; border-top: 1px solid rgba(55,83,122,0.35); }
+    .cost-chip { padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); font-variant-numeric: tabular-nums; }
     .cost-chip.lack { color: #ff7b6b; border-color: rgba(231,76,60,0.45); }
     .cost-chip.time-chip { color: #9ecbff; border-color: rgba(77,166,255,0.35); }
 
@@ -627,47 +494,19 @@
       justify-content: center;
       gap: 5px;
     }
-    .btn:hover:not(:disabled) {
-      background: linear-gradient(180deg, #2b558a 0%, #1b385e 100%);
-      border-color: var(--accent-blue);
-    }
-    .btn:disabled {
-      opacity: 0.42;
-      cursor: not-allowed;
-    }
-    .btn-green {
-      background: linear-gradient(180deg, #229954 0%, #186a3b 100%);
-      border-color: #2ecc71;
-    }
-    .btn-green:hover:not(:disabled) {
-      background: linear-gradient(180deg, #28b463 0%, #1d8348 100%);
-    }
-    .btn-gold {
-      background: linear-gradient(180deg, #b9770e 0%, #7e5109 100%);
-      border-color: var(--accent-gold);
-      color: #fff;
-    }
-    .btn-gold:hover:not(:disabled) {
-      background: linear-gradient(180deg, #d68910 0%, #9c640c 100%);
-    }
-    .btn-red {
-      background: linear-gradient(180deg, #a93226 0%, #78281f 100%);
-      border-color: #e74c3c;
-    }
-    .btn-red:hover:not(:disabled) {
-      background: linear-gradient(180deg, #cb4335 0%, #922b21 100%);
-    }
+    .btn:hover:not(:disabled) { background: linear-gradient(180deg, #2b558a 0%, #1b385e 100%); border-color: var(--accent-blue); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-green { background: linear-gradient(180deg, #229954 0%, #186a3b 100%); border-color: #2ecc71; }
+    .btn-green:hover:not(:disabled) { background: linear-gradient(180deg, #28b463 0%, #1d8348 100%); }
+    .btn-gold { background: linear-gradient(180deg, #b9770e 0%, #7e5109 100%); border-color: var(--accent-gold); color: #fff; }
+    .btn-gold:hover:not(:disabled) { background: linear-gradient(180deg, #d68910 0%, #9c640c 100%); }
+    .btn-red { background: linear-gradient(180deg, #a93226 0%, #78281f 100%); border-color: #e74c3c; }
+    .btn-red:hover:not(:disabled) { background: linear-gradient(180deg, #cb4335 0%, #922b21 100%); }
     .btn-sm { padding: 4px 8px; font-size: 11px; }
     .btn-full { width: 100%; }
 
-    /* SAĞ SÜTUN - TURUNCU ÇERÇEVELİ GEZEGEN LİSTESİ */
-    .sidebar-right {
-      position: sticky;
-      top: 72px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    /* SAĞ SÜTUN - GEZEGEN LİSTESİ */
+    .sidebar-right { position: sticky; top: 72px; display: flex; flex-direction: column; gap: 8px; }
     .planets-panel {
       background: linear-gradient(180deg, #121c2c 0%, #0a101a 100%);
       border: 1px solid rgba(255,140,26,0.55);
@@ -687,12 +526,7 @@
       justify-content: space-between;
       align-items: center;
     }
-    .planet-list {
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
+    .planet-list { padding: 8px; display: flex; flex-direction: column; gap: 7px; }
     .planet-item {
       display: flex;
       align-items: center;
@@ -723,30 +557,14 @@
     .planet-item-coords { font-size: 10.5px; color: var(--text-dim); }
     .planet-item-q { font-size: 10px; color: var(--accent-green); font-weight: 700; margin-top: 2px; }
 
-    /* TABLOLAR (Galaksi, İstatistikler, Mesajlar) */
+    /* TABLOLAR */
     .table-wrap { width: 100%; overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-    th, td {
-      padding: 8px 9px;
-      border-bottom: 1px solid rgba(55,83,122,0.35);
-      text-align: left;
-      white-space: nowrap;
-    }
-    th {
-      background: rgba(19,32,51,0.9);
-      color: var(--text-dim);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid rgba(55,83,122,0.35); text-align: left; white-space: nowrap; }
+    th { background: rgba(19,32,51,0.9); color: var(--text-dim); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
     tr:hover td { background: rgba(77,166,255,0.06); }
     tr.is-player td { background: rgba(46,204,113,0.12); font-weight: 700; }
 
-    /* INPUTLAR */
     input[type="number"], input[type="text"], select {
       background: #080f1a;
       border: 1px solid var(--border-steel);
@@ -758,7 +576,6 @@
     }
     input:focus, select:focus { border-color: var(--accent-blue); }
 
-    /* TOGGLE ANAHTARI */
     .switch-row {
       display: flex;
       align-items: center;
@@ -795,7 +612,7 @@
     .toggle.on.war-on { background: #922b21; border-color: #e74c3c; }
     .toggle.on::after { left: 22px; background: #fff; }
 
-    /* TOAST BİLDİRİMİ (alert yerine) */
+    /* TOAST */
     .toast-wrap {
       position: fixed;
       top: 68px;
@@ -823,7 +640,7 @@
     .toast.warn { border-color: var(--accent-gold); border-left-color: var(--accent-gold); }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* KURTARMA VE JSON MODALI */
+    /* MODAL */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -857,12 +674,7 @@
       font-weight: 700;
       color: #fff;
     }
-    .modal-body {
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .modal-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
     textarea.json-box {
       width: 100%;
       min-height: 120px;
@@ -907,13 +719,7 @@
     .mob-btn.active { color: var(--accent-cyan); background: rgba(34,211,238,0.1); }
     .mob-btn span.ico { font-size: 16px; }
 
-    .drawer-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.65);
-      z-index: 120;
-    }
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 120; }
     .drawer-backdrop.open { display: block; }
     .mobile-drawer {
       position: fixed;
@@ -931,31 +737,16 @@
       overflow-y: auto;
     }
     .mobile-drawer.open { transform: translateY(0); }
-    .drawer-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .drawer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
 
-    /* MOBİL RESPONSIVE (<900px) */
     @media (max-width: 900px) {
-      .layout {
-        grid-template-columns: 1fr;
-        margin: 8px auto 76px;
-        padding: 0 8px;
-      }
+      .layout { grid-template-columns: 1fr; margin: 8px auto 78px; padding: 0 8px; }
       .sidebar-left, .sidebar-right { display: none; }
       .mobile-nav { display: grid; }
       .brand { width: 100%; justify-content: space-between; }
       .top-status { display: none; }
       .res-bar { gap: 5px; justify-content: space-between; }
-      .res-box {
-        min-width: calc(33.33% - 4px);
-        flex: 1 1 calc(33.33% - 4px);
-        padding: 4px 6px;
-        gap: 5px;
-      }
+      .res-box { min-width: calc(33.33% - 4px); flex: 1 1 calc(33.33% - 4px); padding: 4px 6px; gap: 5px; }
       .res-icon { width: 22px; height: 22px; font-size: 12px; }
       .res-val { font-size: 11.5px; }
       .overview-grid-3, .overview-grid-2 { grid-template-columns: 1fr; }
@@ -982,22 +773,16 @@
 
   <!-- 3 SÜTUNLU ANA YERLEŞİM -->
   <div class="layout">
-    <!-- SOL MENÜ -->
     <aside class="sidebar-left" id="sidebar-left"></aside>
 
-    <!-- ORTA İÇERİK -->
     <main class="main-col">
-      <!-- FİLO HAREKETİ ŞERİDİ -->
       <div class="fleet-strip" id="fleet-strip">
         <span>🚀 FİLO HAREKETİ YOK</span>
         <span id="clock-span" style="font-variant-numeric:tabular-nums;"></span>
       </div>
-
-      <!-- DİNAMİK SEKME İÇERİĞİ -->
       <div id="main-content"></div>
     </main>
 
-    <!-- SAĞ GEZEGEN LİSTESİ -->
     <aside class="sidebar-right">
       <div class="planets-panel">
         <div class="planets-head">
@@ -1011,7 +796,7 @@
 
   <!-- MOBİL ALT NAVİGASYON -->
   <nav class="mobile-nav" id="mobile-nav">
-    <button class="mob-btn" data-tab="overview" onclick="switchTab('overview')"><span class="ico">🌐</span>Genel</button>
+    <button class="mob-btn active" data-tab="overview" onclick="switchTab('overview')"><span class="ico">🌐</span>Genel</button>
     <button class="mob-btn" data-tab="resources" onclick="switchTab('resources')"><span class="ico">⛏️</span>Kaynak</button>
     <button class="mob-btn" data-tab="facilities" onclick="switchTab('facilities')"><span class="ico">🏭</span>Tesis</button>
     <button class="mob-btn" data-tab="galaxy" onclick="switchTab('galaxy')"><span class="ico">🌌</span>Galaksi</button>
@@ -1030,10 +815,10 @@
     <div class="planet-list" id="drawer-planet-list" style="padding:6px 0 0;"></div>
   </div>
 
-  <!-- TOAST BİLDİRİM ALANI -->
+  <!-- TOAST BİLDİRİMLERİ -->
   <div class="toast-wrap" id="toast-wrap"></div>
 
-  <!-- KURTARMA / JSON İMPORT MODALI -->
+  <!-- KURTARMA / JSON MODALI -->
   <div class="modal-backdrop" id="recovery-modal">
     <div class="modal-box">
       <div class="modal-head">
@@ -1046,31 +831,29 @@
 
   <script>
     /* =========================================================================
-       OGAME SOLO — VERİ TANIMLARI VE SABİTLER
+       SABİTLER VE OYUN VERİ TANIMLARI
        ========================================================================= */
     const SAVE_KEY = 'OGAME_SOLO_SAVE';
     const BACKUP_KEY = 'OGAME_SOLO_SAVE_BACKUP';
     const LEGACY_RAW_KEY = 'OGAME_SOLO_LEGACY_RAW';
-    const SAVE_SCHEMA_VERSION = 3;
+    const SAVE_SCHEMA_VERSION = 4;
     const IDB_NAME = 'OGameSoloDB';
     const IDB_STORE = 'saves';
-    const MAX_QUEUE_SLOTS = 5; // 1 Aktif + 4 Sırada
+    const MAX_QUEUE_SLOTS = 5;
 
     const BUILDINGS = {
-      // Kaynaklar
-      metalMine:    { id:'metalMine',    cat:'resources', name:'Metal Madeni',        icon:'⛏️', desc:'Gezegen kabuğundan temel yapı malzemesi Metal çıkarır.', base:{m:60,c:15,d:0}, factor:1.5 },
-      crystalMine:  { id:'crystalMine',  cat:'resources', name:'Kristal Madeni',      icon:'💎', desc:'Elektronik devreler ve gemiler için Kristal üretir.', base:{m:48,c:24,d:0}, factor:1.6 },
-      deutSynth:    { id:'deutSynth',    cat:'resources', name:'Deuterium Sentezleyici', icon:'🧪', desc:'Filo yakıtı ve yüksek teknolojiler için Deuterium ayırır.', base:{m:225,c:75,d:0}, factor:1.5 },
-      solarPlant:   { id:'solarPlant',   cat:'resources', name:'Solar Enerji Santrali', icon:'☀️', desc:'Madenleri çalıştırmak için temiz güneş enerjisi üretir.', base:{m:75,c:30,d:0}, factor:1.5 },
-      fusionPlant:  { id:'fusionPlant',  cat:'resources', name:'Füzyoenerji Santrali', icon:'⚛️', desc:'Deuterium tüketerek yüksek miktarda enerji sağlar.', base:{m:900,c:360,d:180}, factor:1.8 },
-      metalStorage: { id:'metalStorage', cat:'resources', name:'Metal Deposu',        icon:'📦', desc:'Gezegenin maksimum Metal depolama kapasitesini artırır.', base:{m:1000,c:0,d:0}, factor:2.0 },
-      crystalStorage:{id:'crystalStorage',cat:'resources',name:'Kristal Deposu',      icon:'🔷', desc:'Gezegenin maksimum Kristal depolama kapasitesini artırır.', base:{m:1000,c:500,d:0}, factor:2.0 },
-      deutTank:     { id:'deutTank',     cat:'resources', name:'Deuterium Tankeri',   icon:'🛢️', desc:'Gezegenin maksimum Deuterium depolama kapasitesini artırır.', base:{m:1000,c:1000,d:0}, factor:2.0 },
-      // Tesisler
-      robotics:     { id:'robotics',     cat:'facilities', name:'Robot Fabrikası',    icon:'🤖', desc:'Tüm bina ve tesislerin inşaat süresini ciddi oranda kısaltır.', base:{m:400,c:120,d:200}, factor:2.0 },
-      shipyard:     { id:'shipyard',     cat:'facilities', name:'Tersane',            icon:'🚀', desc:'Savaş gemileri ve gezegen savunma sistemleri inşa eder.', base:{m:400,c:200,d:100}, factor:2.0 },
-      researchLab:  { id:'researchLab',  cat:'facilities', name:'Araştırma Laboratuvarı', icon:'🔬', desc:'Yeni teknolojilerin araştırılmasını sağlar ve hızlandırır.', base:{m:200,c:400,d:200}, factor:2.0 },
-      nanite:       { id:'nanite',       cat:'facilities', name:'Nanit Fabrikası',    icon:'🧬', desc:'Her kademede bina, gemi ve savunma üretim süresini yarıya indirir.', base:{m:1000000,c:500000,d:100000}, factor:2.0 }
+      metalMine:     { id:'metalMine',     cat:'resources', name:'Metal Madeni',           icon:'⛏️', desc:'Gezegen kabuğundan temel yapı malzemesi Metal çıkarır.', base:{m:60,c:15,d:0}, factor:1.5 },
+      crystalMine:   { id:'crystalMine',   cat:'resources', name:'Kristal Madeni',         icon:'💎', desc:'Elektronik devreler ve gemiler için Kristal üretir.', base:{m:48,c:24,d:0}, factor:1.6 },
+      deutSynth:     { id:'deutSynth',     cat:'resources', name:'Deuterium Sentezleyici', icon:'🧪', desc:'Filo yakıtı ve yüksek teknolojiler için Deuterium ayırır.', base:{m:225,c:75,d:0}, factor:1.5 },
+      solarPlant:    { id:'solarPlant',    cat:'resources', name:'Solar Enerji Santrali',  icon:'☀️', desc:'Madenleri çalıştırmak için temiz güneş enerjisi üretir.', base:{m:75,c:30,d:0}, factor:1.5 },
+      fusionPlant:   { id:'fusionPlant',   cat:'resources', name:'Füzyoenerji Santrali',   icon:'⚛️', desc:'Deuterium tüketerek yüksek miktarda enerji sağlar.', base:{m:900,c:360,d:180}, factor:1.8 },
+      metalStorage:  { id:'metalStorage',  cat:'resources', name:'Metal Deposu',           icon:'📦', desc:'Gezegenin maksimum Metal depolama kapasitesini artırır.', base:{m:1000,c:0,d:0}, factor:2.0 },
+      crystalStorage:{ id:'crystalStorage',cat:'resources', name:'Kristal Deposu',         icon:'🔷', desc:'Gezegenin maksimum Kristal depolama kapasitesini artırır.', base:{m:1000,c:500,d:0}, factor:2.0 },
+      deutTank:      { id:'deutTank',      cat:'resources', name:'Deuterium Tankeri',      icon:'🛢️', desc:'Gezegenin maksimum Deuterium depolama kapasitesini artırır.', base:{m:1000,c:1000,d:0}, factor:2.0 },
+      robotics:      { id:'robotics',      cat:'facilities',name:'Robot Fabrikası',        icon:'🤖', desc:'Tüm bina ve tesislerin inşaat süresini ciddi oranda kısaltır.', base:{m:400,c:120,d:200}, factor:2.0 },
+      shipyard:      { id:'shipyard',      cat:'facilities',name:'Tersane',                icon:'🚀', desc:'Savaş gemileri ve gezegen savunma sistemleri inşa eder.', base:{m:400,c:200,d:100}, factor:2.0 },
+      researchLab:   { id:'researchLab',   cat:'facilities',name:'Araştırma Laboratuvarı', icon:'🔬', desc:'Yeni teknolojilerin araştırılmasını sağlar ve hızlandırır.', base:{m:200,c:400,d:200}, factor:2.0 },
+      nanite:        { id:'nanite',        cat:'facilities',name:'Nanit Fabrikası',        icon:'🧬', desc:'Her kademede bina, gemi ve savunma üretim süresini yarıya indirir.', base:{m:1000000,c:500000,d:100000}, factor:2.0 }
     };
 
     const RESEARCHES = {
@@ -1086,33 +869,33 @@
     };
 
     const SHIPS = {
-      smallCargo: { id:'smallCargo', name:'Küçük Nakliye',  icon:'📦', cost:{m:2000,c:2000,d:0},     atk:5,    shd:10,   hull:4000,  cargo:5000,  spd:5000 },
-      largeCargo: { id:'largeCargo', name:'Büyük Nakliye',  icon:'🚛', cost:{m:6000,c:6000,d:0},     atk:5,    shd:25,   hull:12000, cargo:25000, spd:7500 },
-      lightFighter:{id:'lightFighter',name:'Hafif Avcı',    icon:'✈️', cost:{m:3000,c:1000,d:0},     atk:50,   shd:10,   hull:4000,  cargo:50,    spd:12500 },
-      heavyFighter:{id:'heavyFighter',name:'Ağır Avcı',     icon:'🛩️', cost:{m:6000,c:4000,d:0},     atk:150,  shd:25,   hull:10000, cargo:100,   spd:10000 },
-      cruiser:    { id:'cruiser',    name:'Kruvazör',       icon:'🚀', cost:{m:20000,c:7000,d:2000}, atk:400,  shd:50,   hull:27000, cargo:800,   spd:15000 },
-      battleship: { id:'battleship', name:'Komuta Gemisi',  icon:'🛸', cost:{m:45000,c:15000,d:0},   atk:1000, shd:200,  hull:60000, cargo:1500,  spd:10000 },
-      colonyShip: { id:'colonyShip', name:'Koloni Gemisi',  icon:'🌍', cost:{m:10000,c:20000,d:10000},atk:50,  shd:100,  hull:30000, cargo:7500,  spd:2500 },
-      recycler:   { id:'recycler',   name:'Geri Dönüşümcü', icon:'♻️', cost:{m:10000,c:6000,d:2000}, atk:1,    shd:10,   hull:16000, cargo:20000, spd:2000 },
-      espProbe:   { id:'espProbe',   name:'Casus Sondası',  icon:'🛰️', cost:{m:0,c:1000,d:0},        atk:0,    shd:0,    hull:1000,  cargo:0,     spd:1000000 },
-      solarSat:   { id:'solarSat',   name:'Solar Uydu',     icon:'☀️', cost:{m:0,c:2000,d:500},      atk:1,    shd:1,    hull:2000,  cargo:0,     spd:0 }
+      smallCargo:  { id:'smallCargo',  name:'Küçük Nakliye',  icon:'📦', cost:{m:2000,c:2000,d:0},     atk:5,    shd:10,   hull:4000,  cargo:5000,  spd:5000 },
+      largeCargo:  { id:'largeCargo',  name:'Büyük Nakliye',  icon:'🚛', cost:{m:6000,c:6000,d:0},     atk:5,    shd:25,   hull:12000, cargo:25000, spd:7500 },
+      lightFighter:{ id:'lightFighter',name:'Hafif Avcı',     icon:'✈️', cost:{m:3000,c:1000,d:0},     atk:50,   shd:10,   hull:4000,  cargo:50,    spd:12500 },
+      heavyFighter:{ id:'heavyFighter',name:'Ağır Avcı',      icon:'🛩️', cost:{m:6000,c:4000,d:0},     atk:150,  shd:25,   hull:10000, cargo:100,   spd:10000 },
+      cruiser:     { id:'cruiser',     name:'Kruvazör',       icon:'🚀', cost:{m:20000,c:7000,d:2000}, atk:400,  shd:50,   hull:27000, cargo:800,   spd:15000 },
+      battleship:  { id:'battleship',  name:'Komuta Gemisi',  icon:'🛸', cost:{m:45000,c:15000,d:0},   atk:1000, shd:200,  hull:60000, cargo:1500,  spd:10000 },
+      colonyShip:  { id:'colonyShip',  name:'Koloni Gemisi',  icon:'🌍', cost:{m:10000,c:20000,d:10000},atk:50,  shd:100,  hull:30000, cargo:7500,  spd:2500 },
+      recycler:    { id:'recycler',    name:'Geri Dönüşümcü', icon:'♻️', cost:{m:10000,c:6000,d:2000}, atk:1,    shd:10,   hull:16000, cargo:20000, spd:2000 },
+      espProbe:    { id:'espProbe',    name:'Casus Sondası',  icon:'🛰️', cost:{m:0,c:1000,d:0},        atk:0,    shd:0,    hull:1000,  cargo:0,     spd:1000000 },
+      solarSat:    { id:'solarSat',    name:'Solar Uydu',     icon:'☀️', cost:{m:0,c:2000,d:500},      atk:1,    shd:1,    hull:2000,  cargo:0,     spd:0 }
     };
 
     const DEFENSES = {
-      rocketLauncher:{ id:'rocketLauncher', name:'Roketatar',        icon:'🎯', cost:{m:2000,c:0,d:0},      atk:80,   shd:20,   hull:2000 },
-      lightLaser:    { id:'lightLaser',     name:'Hafif Lazer',      icon:'🔫', cost:{m:1500,c:500,d:0},    atk:100,  shd:25,   hull:2000 },
-      heavyLaser:    { id:'heavyLaser',     name:'Ağır Lazer',       icon:'⚡', cost:{m:6000,c:2000,d:0},   atk:250,  shd:100,  hull:8000 },
-      gaussCannon:   { id:'gaussCannon',    name:'Gaus Topu',        icon:'💥', cost:{m:20000,c:15000,d:2000},atk:1100,shd:200,  hull:35000 },
-      plasmaTurret:  { id:'plasmaTurret',   name:'Plazma Atıcı',     icon:'☄️', cost:{m:50000,c:50000,d:30000},atk:3000,shd:300, hull:100000 }
+      rocketLauncher:{ id:'rocketLauncher', name:'Roketatar',    icon:'🎯', cost:{m:2000,c:0,d:0},      atk:80,   shd:20,   hull:2000 },
+      lightLaser:    { id:'lightLaser',     name:'Hafif Lazer',  icon:'🔫', cost:{m:1500,c:500,d:0},    atk:100,  shd:25,   hull:2000 },
+      heavyLaser:    { id:'heavyLaser',     name:'Ağır Lazer',   icon:'⚡', cost:{m:6000,c:2000,d:0},   atk:250,  shd:100,  hull:8000 },
+      gaussCannon:   { id:'gaussCannon',    name:'Gaus Topu',    icon:'💥', cost:{m:20000,c:15000,d:2000},atk:1100,shd:200,  hull:35000 },
+      plasmaTurret:  { id:'plasmaTurret',   name:'Plazma Atıcı', icon:'☄️', cost:{m:50000,c:50000,d:30000},atk:3000,shd:300, hull:100000 }
     };
 
     const AI_PROFILES = [
-      { key:'Madenci',     w:{eco:0.70, res:0.15, mil:0.15}, badge:'#58e394' },
-      { key:'Filocu',      w:{eco:0.25, res:0.20, mil:0.55}, badge:'#ff7b6b' },
-      { key:'Bilim İnsanı',w:{eco:0.30, res:0.55, mil:0.15}, badge:'#5dade2' },
-      { key:'Kaplumbağa',  w:{eco:0.40, res:0.15, mil:0.45}, badge:'#f5b041' },
-      { key:'Tüccar',      w:{eco:0.55, res:0.20, mil:0.25}, badge:'#bb8fce' },
-      { key:'Dengeli',     w:{eco:0.35, res:0.30, mil:0.35}, badge:'#9ecbff' }
+      { key:'Madenci',      w:{eco:0.70, res:0.15, mil:0.15}, badge:'#58e394' },
+      { key:'Filocu',       w:{eco:0.25, res:0.20, mil:0.55}, badge:'#ff7b6b' },
+      { key:'Bilim İnsanı', w:{eco:0.30, res:0.55, mil:0.15}, badge:'#5dade2' },
+      { key:'Kaplumbağa',   w:{eco:0.40, res:0.15, mil:0.45}, badge:'#ffae34' },
+      { key:'Tüccar',       w:{eco:0.55, res:0.20, mil:0.25}, badge:'#bb8fce' },
+      { key:'Dengeli',      w:{eco:0.35, res:0.30, mil:0.35}, badge:'#9ecbff' }
     ];
 
     const AI_NAMES = [
@@ -1123,7 +906,7 @@
     ];
 
     /* =========================================================================
-       OYUN DURUMU VE KURŞUN GEÇİRMEZ KAYIT YÖNETİMİ (localStorage + IndexedDB)
+       DURUM DEĞİŞKENLERİ VE INDEXEDDB (ZAMAN AŞIMI KORUMALI)
        ========================================================================= */
     let state = null;
     let activeTab = 'overview';
@@ -1135,53 +918,67 @@
     let lastSavedAt = null;
     let idbReady = false;
     let resetConfirmStep = false;
-    let saveLock = false; // Bozuk kayıt tespit edilirse üzerine yazmayı engeller (Zero-Wipe Guard)
+    let saveLock = false;
 
-    // IndexedDB Aynalama Yardımcıları
+    function withTimeout(promise, ms = 1200) {
+      return Promise.race([
+        promise,
+        new Promise(resolve => setTimeout(() => resolve(null), ms))
+      ]);
+    }
+
     function idbOpen() {
       return new Promise((resolve, reject) => {
-        if (!('indexedDB' in window)) return reject(new Error('IndexedDB desteklenmiyor'));
-        const req = indexedDB.open(IDB_NAME, 1);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(IDB_STORE)) {
-            db.createObjectStore(IDB_STORE);
-          }
-        };
-        req.onsuccess = () => { idbReady = true; resolve(req.result); };
-        req.onerror = () => reject(req.error);
+        if (!('indexedDB' in window)) return reject(new Error('No IDB'));
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = () => { idbReady = true; resolve(req.result); };
+          req.onerror = () => reject(req.error);
+        } catch (err) {
+          reject(err);
+        }
       });
     }
 
     async function idbPut(key, value) {
       try {
-        const db = await idbOpen();
-        return new Promise((resolve, reject) => {
+        const db = await withTimeout(idbOpen(), 1200);
+        if (!db) return false;
+        return await withTimeout(new Promise((resolve, reject) => {
           const tx = db.transaction(IDB_STORE, 'readwrite');
           tx.objectStore(IDB_STORE).put(value, key);
           tx.oncomplete = () => resolve(true);
           tx.onerror = () => reject(tx.error);
-        });
-      } catch (e) {
-        return false;
-      }
+        }), 1200);
+      } catch (_) { return false; }
     }
 
     async function idbGet(key) {
       try {
-        const db = await idbOpen();
-        return new Promise((resolve, reject) => {
+        const db = await withTimeout(idbOpen(), 1200);
+        if (!db) return null;
+        return await withTimeout(new Promise((resolve, reject) => {
           const tx = db.transaction(IDB_STORE, 'readonly');
           const req = tx.objectStore(IDB_STORE).get(key);
           req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => reject(req.error);
-        });
-      } catch (e) {
-        return null;
-      }
+        }), 1200);
+      } catch (_) { return null; }
     }
 
-    function createPlanet(name, sys, pos, fields = 285, temp = 38) {
+    /* =========================================================================
+       GEZEGEN, AI VE BAŞLANGIÇ DURUMU OLUŞTURUCULAR
+       ========================================================================= */
+    function num(val, fallback = 0) {
+      const n = Number(val);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function createPlanet(name, sys, pos, fields = 285, temp = 42) {
       return {
         id: 'p_' + Math.random().toString(36).slice(2, 9),
         name,
@@ -1190,11 +987,11 @@
         temp,
         res: { m: 600, c: 400, d: 100 },
         buildings: {
-          metalMine: 0, crystalMine: 0, deutSynth: 0, solarPlant: 0, fusionPlant: 0,
-          metalStorage: 0, crystalStorage: 0, deutTank: 0,
-          robotics: 0, shipyard: 0, researchLab: 0, nanite: 0
+          metalMine:0, crystalMine:0, deutSynth:0, solarPlant:0, fusionPlant:0,
+          metalStorage:0, crystalStorage:0, deutTank:0,
+          robotics:0, shipyard:0, researchLab:0, nanite:0
         },
-        buildQueue: [], // [{ id, targetLevel, duration, remaining, cost:{m,c,d} }] -> index 0 AKTİF!
+        buildQueue: [],
         ships: {
           smallCargo:0, largeCargo:0, lightFighter:0, heavyFighter:0, cruiser:0,
           battleship:0, colonyShip:0, recycler:0, espProbe:0, solarSat:0
@@ -1202,8 +999,107 @@
         defenses: {
           rocketLauncher:0, lightLaser:0, heavyLaser:0, gaussCannon:0, plasmaTurret:0
         },
-        shipQueue: [] // [{ kind:'ship'|'def', id, count, unitTime, remaining }]
+        shipQueue: []
       };
+    }
+
+    // Tek bir AI nesnesini onarır/doldurur (0 puan veya NaN kalmasını engeller)
+    function normalizeAI(ai, idx) {
+      const profObj = AI_PROFILES.find(x => x.key === (ai && ai.profile)) || AI_PROFILES[idx % AI_PROFILES.length];
+      const safeCoords = (ai && ai.coords && Number.isFinite(ai.coords.s) && Number.isFinite(ai.coords.p))
+        ? { g: 1, s: ai.coords.s, p: ai.coords.p }
+        : { g: 1, s: 1 + (idx % 15), p: 1 + ((idx * 3) % 15) };
+
+      let eco = num(ai && ai.eco, -1);
+      let res = num(ai && ai.res, -1);
+      let mil = num(ai && ai.mil, -1);
+
+      // Eğer AI eski sürümden 0 veya eksik puanla geldiyse 15-180 arası gerçekçi başlangıç puanı ver
+      if (eco < 0 || res < 0 || mil < 0 || (eco + res + mil) < 1) {
+        const startTotal = 15 + Math.floor(Math.random() * 165);
+        eco = +(startTotal * profObj.w.eco).toFixed(2);
+        res = +(startTotal * profObj.w.res).toFixed(2);
+        mil = +(startTotal * profObj.w.mil).toFixed(2);
+      }
+
+      const growth = (ai && Number.isFinite(Number(ai.growth)) && Number(ai.growth) >= 0.4)
+        ? Number(ai.growth)
+        : (ai && Number.isFinite(Number(ai.speedMult)) && Number(ai.speedMult) >= 0.4)
+          ? Number(ai.speedMult)
+          : +(0.6 + Math.random() * 1.2).toFixed(2);
+
+      return {
+        id: (ai && ai.id) || ('ai_' + Date.now() + '_' + idx),
+        name: (ai && ai.name) || `${AI_NAMES[idx % AI_NAMES.length]}_${idx + 1}`,
+        planetName: (ai && ai.planetName) || `Koloni-${safeCoords.s}-${safeCoords.p}`,
+        coords: safeCoords,
+        profile: profObj.key,
+        growth,
+        eco,
+        res,
+        mil,
+        lastUpdate: num(ai && ai.lastUpdate, Date.now()),
+        prevRank: num(ai && ai.prevRank, idx + 2),
+        resStock: {
+          m: num(ai && ai.resStock && ai.resStock.m, 1500 + Math.floor(Math.random() * 3500)),
+          c: num(ai && ai.resStock && ai.resStock.c, 900 + Math.floor(Math.random() * 2000)),
+          d: num(ai && ai.resStock && ai.resStock.d, 400 + Math.floor(Math.random() * 900))
+        }
+      };
+    }
+
+    function isCoordOccupied(st, s, p) {
+      if (st.planets.some(pl => pl.coords.s === s && pl.coords.p === p)) return true;
+      if (st.ais.some(ai => ai.coords.s === s && ai.coords.p === p)) return true;
+      return false;
+    }
+
+    function spawnAIs(st, count, isInitial = false) {
+      let spawned = 0;
+      for (let k = 0; k < count; k++) {
+        let placed = null;
+        for (let tries = 0; tries < 80; tries++) {
+          const s = 1 + Math.floor(Math.random() * 15);
+          const p = 1 + Math.floor(Math.random() * 15);
+          if (!isCoordOccupied(st, s, p)) {
+            placed = { g: 1, s, p };
+            break;
+          }
+        }
+        if (!placed) {
+          const s = 16 + Math.floor(st.ais.length / 15);
+          const p = 1 + (st.ais.length % 15);
+          placed = { g: 1, s, p };
+        }
+        const prof = AI_PROFILES[Math.floor(Math.random() * AI_PROFILES.length)];
+        const baseName = AI_NAMES[Math.floor(Math.random() * AI_NAMES.length)];
+        const suffix = st.ais.length + 1;
+        const growth = +(0.6 + Math.random() * 1.2).toFixed(2);
+        const startTotal = isInitial ? (15 + Math.floor(Math.random() * 165)) : (10 + Math.floor(Math.random() * 45));
+
+        st.ais.push({
+          id: 'ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: `${baseName}_${suffix}`,
+          planetName: `Koloni-${placed.s}-${placed.p}`,
+          coords: placed,
+          profile: prof.key,
+          growth,
+          eco: +(startTotal * prof.w.eco).toFixed(2),
+          res: +(startTotal * prof.w.res).toFixed(2),
+          mil: +(startTotal * prof.w.mil).toFixed(2),
+          lastUpdate: Date.now(),
+          prevRank: st.ais.length + 2,
+          resStock: {
+            m: 1500 + Math.floor(Math.random() * 3500),
+            c: 900 + Math.floor(Math.random() * 2000),
+            d: 400 + Math.floor(Math.random() * 900)
+          }
+        });
+        spawned++;
+      }
+      if (spawned > 0) {
+        addAiFeed(st, `🛸 Evrene ${spawned} yeni AI imparatorluğu katıldı (Toplam AI: ${st.ais.length}).`);
+      }
     }
 
     function createInitialState() {
@@ -1221,29 +1117,29 @@
           energyTech:0, weaponsTech:0, shieldTech:0, armorTech:0,
           espionageTech:0, computerTech:0, combustion:0, impulse:0, astrophysics:0
         },
-        activeResearch: null, // { id, targetLevel, duration, remaining, cost }
-        fleets: [], // [{ id, type, fromIdx, target:{g,s,p}, targetName, ships, cargo, departTime, arriveTime, returnTime, returning }]
-        debris: {}, // "1:s:p": { m, c }
+        activeResearch: null,
+        fleets: [],
+        debris: {},
         ais: [],
         aiFeed: [],
         messages: [
-          { id: 'm1', time: Date.now(), title: 'Evrene Hoş Geldin Komutan!', body: 'OGame Solo 7x evreninde imparatorluğun kuruldu. Madenlerini yükselt, inşaat sırasını kullan ve galaksiye hükmet!', read: false }
+          { id: 'm1', time: Date.now(), title: 'Evrene Hoş Geldin Komutan!', body: 'OGame Solo 7x evreninde imparatorluğun kuruldu. Madenlerini yükselt, 5 slotlu inşaat sırasını kullan ve galaksiye hükmet!', read: false }
         ],
         lastTick: Date.now(),
-        lastAiJoinDay: Math.floor(Date.now() / 86400000),
-        playerPrevRank: 15,
-        spentPoints: { eco: 0, res: 0, mil: 0 }
+        lastAiJoinDay: Math.floor(Date.now() / 86400000)
       };
       spawnAIs(st, 14, true);
       return st;
     }
 
+    /* =========================================================================
+       DERİN NORMALİZASYON, MİGRASYON VE SIFIR-SİLME KAYIT MOTORU
+       ========================================================================= */
     function migrateState(s) {
       if (!s || typeof s !== 'object') return null;
       if (!Array.isArray(s.planets) || !s.planets.length) {
-        // Eski tek gezegenli kayıt formatı varsa gezegene dönüştür
         if (s.buildings || s.res) {
-          const fallbackPlanet = createPlanet(s.planetName || 'Ana Gezegen', 1, 4, s.fields || 285, s.temp || 42);
+          const fallbackPlanet = createPlanet(s.planetName || 'Ana Gezegen', 1, 4, num(s.fields, 285), num(s.temp, 42));
           fallbackPlanet.res = Object.assign(fallbackPlanet.res, s.res || {});
           fallbackPlanet.buildings = Object.assign(fallbackPlanet.buildings, s.buildings || {});
           s.planets = [fallbackPlanet];
@@ -1252,66 +1148,90 @@
         }
       }
 
-      s.planets.forEach((p, idx) => {
-        if (!p.id) p.id = 'p_' + idx + '_' + Math.random().toString(36).slice(2, 6);
-        if (!p.name) p.name = idx === 0 ? 'Ana Gezegen' : `Koloni ${idx}`;
-        if (!p.coords) p.coords = { g: 1, s: 1, p: Math.min(15, 4 + idx) };
-        if (typeof p.fields !== 'number') p.fields = 285;
-        if (typeof p.temp !== 'number') p.temp = 40;
-        if (!p.res) p.res = { m: 600, c: 400, d: 100 };
-        if (typeof p.res.m !== 'number' || isNaN(p.res.m)) p.res.m = 600;
-        if (typeof p.res.c !== 'number' || isNaN(p.res.c)) p.res.c = 400;
-        if (typeof p.res.d !== 'number' || isNaN(p.res.d)) p.res.d = 100;
+      s.planets = s.planets.map((p, idx) => {
+        const base = createPlanet(idx === 0 ? 'Ana Gezegen' : `Koloni ${idx}`, 1, Math.min(15, 4 + idx), 285, 40);
+        const pl = Object.assign({}, base, p || {});
+        pl.coords = {
+          g: 1,
+          s: num(p && p.coords && p.coords.s, base.coords.s),
+          p: num(p && p.coords && p.coords.p, base.coords.p)
+        };
+        pl.fields = Math.max(50, num(pl.fields, 285));
+        pl.temp = num(pl.temp, 40);
+        pl.res = {
+          m: Math.max(0, num(p && p.res && p.res.m, 600)),
+          c: Math.max(0, num(p && p.res && p.res.c, 400)),
+          d: Math.max(0, num(p && p.res && p.res.d, 100))
+        };
 
-        if (!p.buildings) p.buildings = {};
-        Object.keys(BUILDINGS).forEach(k => { if (typeof p.buildings[k] !== 'number' || isNaN(p.buildings[k])) p.buildings[k] = 0; });
+        const bMap = {};
+        Object.keys(BUILDINGS).forEach(k => { bMap[k] = Math.max(0, Math.floor(num(p && p.buildings && p.buildings[k], 0))); });
+        pl.buildings = bMap;
 
-        if (!Array.isArray(p.buildQueue)) p.buildQueue = [];
-        // Eski sürümden tekil p.building veya p.currentBuild gelirse 5 slotlu kuyruğa aktar
-        const legacyBuild = p.building || p.currentBuild;
+        pl.buildQueue = Array.isArray(p && p.buildQueue) ? p.buildQueue.filter(q => q && q.id && BUILDINGS[q.id]) : [];
+        const legacyBuild = p && (p.building || p.currentBuild);
         if (legacyBuild && legacyBuild.id && BUILDINGS[legacyBuild.id]) {
-          const nextLvl = legacyBuild.targetLevel || ((p.buildings[legacyBuild.id] || 0) + 1);
-          p.buildQueue.unshift({
+          const nextLvl = num(legacyBuild.targetLevel, pl.buildings[legacyBuild.id] + 1);
+          pl.buildQueue.unshift({
             id: legacyBuild.id,
             targetLevel: nextLvl,
-            duration: legacyBuild.duration || 60,
-            remaining: typeof legacyBuild.remaining === 'number' ? legacyBuild.remaining : 30,
+            duration: Math.max(3, num(legacyBuild.duration, 60)),
+            remaining: Math.max(0, num(legacyBuild.remaining, 30)),
             cost: legacyBuild.cost || getBuildingCost(legacyBuild.id, nextLvl)
           });
-          delete p.building;
-          delete p.currentBuild;
         }
-        p.buildQueue = p.buildQueue.filter(q => q && q.id && BUILDINGS[q.id]);
+        pl.buildQueue.forEach(q => {
+          q.duration = Math.max(3, num(q.duration, 60));
+          q.remaining = Math.max(0, num(q.remaining, q.duration));
+          q.targetLevel = Math.max(1, Math.floor(num(q.targetLevel, 1)));
+          if (!q.cost) q.cost = getBuildingCost(q.id, q.targetLevel);
+        });
 
-        if (!Array.isArray(p.shipQueue)) p.shipQueue = [];
-        if (!p.ships) p.ships = {};
-        Object.keys(SHIPS).forEach(k => { if (typeof p.ships[k] !== 'number' || isNaN(p.ships[k])) p.ships[k] = 0; });
-        if (!p.defenses) p.defenses = {};
-        Object.keys(DEFENSES).forEach(k => { if (typeof p.defenses[k] !== 'number' || isNaN(p.defenses[k])) p.defenses[k] = 0; });
+        const sMap = {};
+        Object.keys(SHIPS).forEach(k => { sMap[k] = Math.max(0, Math.floor(num(p && p.ships && p.ships[k], 0))); });
+        pl.ships = sMap;
+
+        const dMap = {};
+        Object.keys(DEFENSES).forEach(k => { dMap[k] = Math.max(0, Math.floor(num(p && p.defenses && p.defenses[k], 0))); });
+        pl.defenses = dMap;
+
+        pl.shipQueue = Array.isArray(p && p.shipQueue) ? p.shipQueue.filter(sq => sq && sq.id && sq.count > 0) : [];
+        return pl;
       });
 
-      if (!s.research) s.research = {};
-      Object.keys(RESEARCHES).forEach(k => { if (typeof s.research[k] !== 'number' || isNaN(s.research[k])) s.research[k] = 0; });
-      if (typeof s.activePlanetIdx !== 'number' || s.activePlanetIdx >= s.planets.length) s.activePlanetIdx = 0;
-      if (!s.playerName) s.playerName = 'Komutan';
-      if (!Array.isArray(s.ais)) s.ais = [];
-      if (!Array.isArray(s.aiFeed)) s.aiFeed = [];
-      if (!Array.isArray(s.messages)) s.messages = [];
-      if (!Array.isArray(s.fleets)) s.fleets = [];
-      if (!s.debris) s.debris = {};
-      if (typeof s.speed !== 'number' || isNaN(s.speed)) s.speed = 7;
-      if (typeof s.warMode !== 'boolean') s.warMode = false;
-      if (typeof s.peaceMode !== 'boolean') s.peaceMode = true;
-      if (typeof s.dm !== 'number' || isNaN(s.dm)) s.dm = 1500;
-      if (!s.lastTick) s.lastTick = Date.now();
-      if (!s.lastAiJoinDay) s.lastAiJoinDay = Math.floor(Date.now() / 86400000);
-      if (!s.spentPoints) s.spentPoints = { eco: 0, res: 0, mil: 0 };
+      const rMap = {};
+      Object.keys(RESEARCHES).forEach(k => { rMap[k] = Math.max(0, Math.floor(num(s.research && s.research[k], 0))); });
+      s.research = rMap;
+
+      if (s.activeResearch && (!s.activeResearch.id || !RESEARCHES[s.activeResearch.id])) {
+        s.activeResearch = null;
+      }
+
+      s.activePlanetIdx = Math.min(s.planets.length - 1, Math.max(0, Math.floor(num(s.activePlanetIdx, 0))));
+      s.playerName = typeof s.playerName === 'string' && s.playerName.trim() ? s.playerName : 'Komutan';
+      s.speed = Math.max(0, num(s.speed, 7));
+      s.warMode = Boolean(s.warMode);
+      s.peaceMode = typeof s.peaceMode === 'boolean' ? s.peaceMode : true;
+      s.dm = Math.max(0, num(s.dm, 1500));
+      s.fleets = Array.isArray(s.fleets) ? s.fleets : [];
+      s.debris = (s.debris && typeof s.debris === 'object') ? s.debris : {};
+      s.aiFeed = Array.isArray(s.aiFeed) ? s.aiFeed : [];
+      s.messages = Array.isArray(s.messages) ? s.messages : [];
+      s.lastTick = num(s.lastTick, Date.now());
+      s.lastAiJoinDay = num(s.lastAiJoinDay, Math.floor(Date.now() / 86400000));
+
+      // AI Oyuncularını Onar ve Canlandır
+      if (!Array.isArray(s.ais) || s.ais.length === 0) {
+        s.ais = [];
+        spawnAIs(s, 14, true);
+      } else {
+        s.ais = s.ais.map((ai, idx) => normalizeAI(ai, idx));
+      }
 
       s.version = SAVE_SCHEMA_VERSION;
       return s;
     }
 
-    // Eski localStorage anahtarlarını otomatik tara (ogame geçen tüm anahtarlar)
     function findLegacySave() {
       const candidates = [];
       try {
@@ -1322,27 +1242,18 @@
             const raw = localStorage.getItem(k);
             if (!raw || raw.length < 20) continue;
             try {
-              const parsed = JSON.parse(raw);
-              const migrated = migrateState(JSON.parse(JSON.stringify(parsed)));
+              const migrated = migrateState(JSON.parse(raw));
               if (migrated) {
                 let scoreHint = 0;
                 migrated.planets.forEach(pl => {
                   scoreHint += Object.values(pl.buildings).reduce((a, b) => a + b, 0) * 100;
                 });
-                candidates.push({
-                  key: k,
-                  raw,
-                  migrated,
-                  scoreHint,
-                  lastTick: migrated.lastTick || 0
-                });
+                candidates.push({ key: k, raw, migrated, scoreHint, lastTick: migrated.lastTick || 0 });
               }
             } catch (_) {}
           }
         }
-      } catch (e) {
-        console.warn('Eski kayıt tarama hatası:', e);
-      }
+      } catch (_) {}
       if (!candidates.length) return null;
       candidates.sort((a, b) => (b.scoreHint - a.scoreHint) || (b.lastTick - a.lastTick));
       return candidates[0];
@@ -1365,7 +1276,7 @@
       openModal('🛡️ Sıfır-Silme Kurtarma Merkezi', `
         <div style="font-size:12px;color:#ffcf96;line-height:1.45;">
           Mevcut kayıt okunurken bir bozulma tespit edildi. <strong>Sıfır-Silme Politikası</strong> gereği eski verinin üzerine yazılmadı.
-          Aşağıdan sağlam bir JSON yedeği yapıştırabilir veya sıfırdan yeni evren başlatabilirsin.
+          Aşağıdan JSON yedeği yapıştırabilir veya yeni evren başlatabilirsin.
         </div>
         <textarea class="json-box" id="recovery-json-input" placeholder="Yedek JSON kodunu buraya yapıştır..."></textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1388,7 +1299,7 @@
         closeModal();
         renderAll();
         showToast('Kayıt başarıyla kurtarıldı!', 'ok');
-      } catch (e) {
+      } catch (_) {
         showToast('Geçersiz JSON formatı!', 'err');
       }
     }
@@ -1407,19 +1318,17 @@
       let corruptedRaw = null;
       let loadSource = 'new';
 
-      // 1. Ana Sabit Kayıt Anahtarı (OGAME_SOLO_SAVE)
       const mainRaw = localStorage.getItem(SAVE_KEY);
       if (mainRaw) {
         try {
           loaded = migrateState(JSON.parse(mainRaw));
           if (loaded) loadSource = 'main';
           else corruptedRaw = mainRaw;
-        } catch (e) {
+        } catch (_) {
           corruptedRaw = mainRaw;
         }
       }
 
-      // 2. Otomatik Yedek Anahtarı (OGAME_SOLO_SAVE_BACKUP)
       if (!loaded) {
         const bakRaw = localStorage.getItem(BACKUP_KEY);
         if (bakRaw) {
@@ -1430,7 +1339,6 @@
         }
       }
 
-      // 3. Eski Sürüm Anahtarlarını Otomatik Taşıma (Legacy Auto-Migration)
       if (!loaded) {
         const legacy = findLegacySave();
         if (legacy) {
@@ -1440,7 +1348,6 @@
         }
       }
 
-      // 4. IndexedDB Aynasından Geri Yükleme (localStorage boş/bozuksa)
       if (!loaded) {
         const idbData = await idbGet(SAVE_KEY);
         if (idbData) {
@@ -1452,7 +1359,6 @@
         }
       }
 
-      // 5. Sıfır-Silme Politikası: Bozuk veri varsa ASLA sessizce sıfırlama!
       if (!loaded && corruptedRaw) {
         state = createInitialState();
         showRecoveryModal(corruptedRaw);
@@ -1463,18 +1369,16 @@
         state = createInitialState();
       } else {
         state = loaded;
-        // Sağlam yükleme sonrası anında otomatik yedek al
         try { localStorage.setItem(BACKUP_KEY, JSON.stringify(state)); } catch (_) {}
         if (loadSource.startsWith('legacy:')) {
-          showToast(`Eski kayıt (${loadSource.slice(7)}) otomatik olarak yeni sürüme taşındı!`, 'ok');
+          showToast(`Eski kayıt (${loadSource.slice(7)}) otomatik olarak taşındı!`, 'ok');
         } else if (loadSource === 'backup') {
-          showToast('Otomatik yedekten (BACKUP) güvenle geri yüklendi!', 'warn');
+          showToast('Otomatik yedekten (BACKUP) geri yüklendi!', 'warn');
         } else if (loadSource === 'indexeddb') {
-          showToast('Kayıt IndexedDB aynasından otomatik kurtarıldı!', 'ok');
+          showToast('Kayıt IndexedDB aynasından kurtarıldı!', 'ok');
         }
       }
 
-      // Çevrimdışı geçen süreyi işle (İnşaat kuyruğu dahil!)
       const now = Date.now();
       const elapsedSec = Math.max(0, (now - state.lastTick) / 1000);
       if (elapsedSec > 2) {
@@ -1492,11 +1396,8 @@
       try {
         const serialized = JSON.stringify(state);
         localStorage.setItem(SAVE_KEY, serialized);
-        if (alsoBackup) {
-          localStorage.setItem(BACKUP_KEY, serialized);
-        }
+        if (alsoBackup) localStorage.setItem(BACKUP_KEY, serialized);
         lastSavedAt = new Date();
-        // Arka planda IndexedDB'ye aynala
         idbPut(SAVE_KEY, serialized);
       } catch (e) {
         console.warn('Kayıt hatası:', e);
@@ -1504,15 +1405,15 @@
     }
 
     /* =========================================================================
-       MATEMATİK, MALİYET, SÜRE VE ÜRETİM HESAPLARI
+       MATEMATİK, MALİYET, SÜRE VE PUAN HESAPLARI
        ========================================================================= */
     function getCurPlanet() {
-      return state.planets[state.activePlanetIdx] || state.planets[0];
+      return (state && state.planets && state.planets[state.activePlanetIdx]) || state.planets[0];
     }
 
     function getBuildingCost(id, targetLevel) {
       const def = BUILDINGS[id];
-      const mult = Math.pow(def.factor, targetLevel - 1);
+      const mult = Math.pow(def.factor, Math.max(0, targetLevel - 1));
       return {
         m: Math.floor(def.base.m * mult),
         c: Math.floor(def.base.c * mult),
@@ -1525,23 +1426,19 @@
       const speed = Math.max(1, state.speed || 7);
       const rob = planet.buildings.robotics || 0;
       const nan = planet.buildings.nanite || 0;
-      // OGame formülü (saniye cinsinden)
       const hours = (cost.m + cost.c) / (2500 * (1 + rob) * Math.pow(2, nan) * speed);
       return Math.max(3, Math.floor(hours * 3600));
     }
 
-    // Kuyrukta aynı binadan kaç tane varsa bir sonraki planlanan seviyeyi bul
     function getPlannedBuildingLevel(planet, id) {
       let lvl = planet.buildings[id] || 0;
-      planet.buildQueue.forEach(item => {
-        if (item.id === id) lvl++;
-      });
+      planet.buildQueue.forEach(item => { if (item.id === id) lvl++; });
       return lvl;
     }
 
     function getResearchCost(id, targetLevel) {
       const def = RESEARCHES[id];
-      const mult = Math.pow(def.factor, targetLevel - 1);
+      const mult = Math.pow(def.factor, Math.max(0, targetLevel - 1));
       return {
         m: Math.floor(def.base.m * mult),
         c: Math.floor(def.base.c * mult),
@@ -1577,10 +1474,10 @@
       const eSat = (planet.ships.solarSat || 0) * Math.max(15, Math.floor((planet.temp + 140) / 6));
       const eTotal = eSolar + eFusion + eSat;
 
-      const eNeedM = Math.ceil(10 * b.metalMine * Math.pow(1.1, b.metalMine));
-      const eNeedC = Math.ceil(10 * b.crystalMine * Math.pow(1.1, b.crystalMine));
-      const eNeedD = Math.ceil(20 * b.deutSynth * Math.pow(1.1, b.deutSynth));
-      const eNeed = eNeedM + eNeedC + eNeedD;
+      const eNeed =
+        Math.ceil(10 * b.metalMine * Math.pow(1.1, b.metalMine)) +
+        Math.ceil(10 * b.crystalMine * Math.pow(1.1, b.crystalMine)) +
+        Math.ceil(20 * b.deutSynth * Math.pow(1.1, b.deutSynth));
 
       const eff = eNeed === 0 ? 1 : Math.min(1, eTotal / eNeed);
 
@@ -1620,12 +1517,8 @@
       planet.res.d += cost.d;
     }
 
-    /* =========================================================================
-       PUAN HESAPLAMA (1.000 Harcanan Kaynak = 1 Puan)
-       ========================================================================= */
     function calcPlayerPoints() {
-      let ecoRes = 0;
-      let milRes = 0;
+      let ecoRes = 0, milRes = 0, resRes = 0;
       state.planets.forEach(p => {
         Object.keys(BUILDINGS).forEach(id => {
           const lvl = p.buildings[id] || 0;
@@ -1635,18 +1528,14 @@
           }
         });
         Object.keys(SHIPS).forEach(id => {
-          const cnt = p.ships[id] || 0;
           const c = SHIPS[id].cost;
-          milRes += cnt * (c.m + c.c + c.d);
+          milRes += (p.ships[id] || 0) * (c.m + c.c + c.d);
         });
         Object.keys(DEFENSES).forEach(id => {
-          const cnt = p.defenses[id] || 0;
           const c = DEFENSES[id].cost;
-          milRes += cnt * (c.m + c.c + c.d);
+          milRes += (p.defenses[id] || 0) * (c.m + c.c + c.d);
         });
       });
-
-      let resRes = 0;
       Object.keys(RESEARCHES).forEach(id => {
         const lvl = state.research[id] || 0;
         for (let i = 1; i <= lvl; i++) {
@@ -1654,7 +1543,6 @@
           resRes += c.m + c.c + c.d;
         }
       });
-
       const eco = Math.floor(ecoRes / 1000);
       const res = Math.floor(resRes / 1000);
       const mil = Math.floor(milRes / 1000);
@@ -1662,7 +1550,7 @@
     }
 
     /* =========================================================================
-       İNŞAAT KUYRUĞU İŞLEMLERİ (5 SLOT: 1 AKTİF + 4 SIRADA)
+       İNŞAAT KUYRUĞU (5 SLOT)
        ========================================================================= */
     function enqueueBuilding(id) {
       const p = getCurPlanet();
@@ -1674,7 +1562,7 @@
         showToast('Gezegende yeterli boş alan kalmadı!', 'err');
         return;
       }
-      if (id === 'nanite' && (p.buildings.robotics < 10)) {
+      if (id === 'nanite' && p.buildings.robotics < 10) {
         showToast('Nanit Fabrikası için Robot Fabrikası Kademe 10 gerekli.', 'warn');
         return;
       }
@@ -1686,16 +1574,9 @@
       }
       const duration = getBuildingDuration(p, id, nextLvl);
       deductRes(p, cost);
-      p.buildQueue.push({
-        id,
-        targetLevel: nextLvl,
-        duration,
-        remaining: duration,
-        cost
-      });
-      const isFirst = p.buildQueue.length === 1;
+      p.buildQueue.push({ id, targetLevel: nextLvl, duration, remaining: duration, cost });
       showToast(
-        isFirst
+        p.buildQueue.length === 1
           ? `${BUILDINGS[id].name} Kademe ${nextLvl} inşaatı başladı!`
           : `${BUILDINGS[id].name} Kademe ${nextLvl} sıraya eklendi (#${p.buildQueue.length}).`,
         'ok'
@@ -1709,83 +1590,23 @@
       if (index < 0 || index >= p.buildQueue.length) return;
       const removed = p.buildQueue.splice(index, 1)[0];
       refundRes(p, removed.cost);
-
-      // Eğer aynı binadan kuyruğun devamında daha yüksek kademeler varsa hedef kademelerini tutarlı tut
       for (let i = index; i < p.buildQueue.length; i++) {
-        if (p.buildQueue[i].id === removed.id) {
-          p.buildQueue[i].targetLevel -= 1;
-        }
+        if (p.buildQueue[i].id === removed.id) p.buildQueue[i].targetLevel -= 1;
       }
-
       showToast(`${BUILDINGS[removed.id].name} iptal edildi (%100 kaynak iade).`, 'warn');
       saveGame(true);
       renderAll();
     }
 
-    // Kuyruktaki bir öğenin toplam bitişine kalan kümülatif süreyi hesapla
     function getCumulativeQueueTime(planet, queueIndex) {
       let sum = 0;
-      for (let i = 0; i <= queueIndex; i++) {
-        sum += planet.buildQueue[i].remaining;
-      }
+      for (let i = 0; i <= queueIndex; i++) sum += planet.buildQueue[i].remaining;
       return sum;
     }
 
     /* =========================================================================
-       YAPAY ZEKA (SINIRSIZ AI SİSTEMİ)
+       SİMÜLASYON MOTORU (KAYNAKLAR, KUYRUK, CANLI AI GELİŞİMİ, FİLOLAR)
        ========================================================================= */
-    function isCoordOccupied(st, s, p) {
-      if (st.planets.some(pl => pl.coords.s === s && pl.coords.p === p)) return true;
-      if (st.ais.some(ai => ai.coords.s === s && ai.coords.p === p)) return true;
-      return false;
-    }
-
-    function spawnAIs(st, count, isInitial = false) {
-      let spawned = 0;
-      for (let k = 0; k < count; k++) {
-        // Boş koordinat ara (15 sistem x 15 pozisyon)
-        let placed = null;
-        for (let tries = 0; tries < 80; tries++) {
-          const s = 1 + Math.floor(Math.random() * 15);
-          const p = 1 + Math.floor(Math.random() * 15);
-          if (!isCoordOccupied(st, s, p)) {
-            placed = { g: 1, s, p };
-            break;
-          }
-        }
-        // 15 sistem dolsa bile sınırsız AI için yeni sistemlere taşabilir
-        if (!placed) {
-          const s = 16 + Math.floor(st.ais.length / 15);
-          const p = 1 + (st.ais.length % 15);
-          placed = { g: 1, s, p };
-        }
-        const prof = AI_PROFILES[Math.floor(Math.random() * AI_PROFILES.length)];
-        const baseName = AI_NAMES[Math.floor(Math.random() * AI_NAMES.length)];
-        const suffix = st.ais.length + 1;
-        const speedMult = +(0.6 + Math.random() * 1.2).toFixed(2); // 0.6x - 1.8x
-        const startBase = isInitial ? (2 + Math.random() * 18) : (1 + Math.random() * 8);
-
-        const ai = {
-          id: 'ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          name: `${baseName}_${suffix}`,
-          planetName: `Koloni-${placed.s}-${placed.p}`,
-          coords: placed,
-          profile: prof.key,
-          speedMult,
-          eco: Math.floor(startBase * prof.w.eco * 3),
-          res: Math.floor(startBase * prof.w.res * 3),
-          mil: Math.floor(startBase * prof.w.mil * 3),
-          prevRank: st.ais.length + 2,
-          resStock: { m: 1200 + Math.floor(Math.random() * 2500), c: 800 + Math.floor(Math.random() * 1500), d: 300 + Math.floor(Math.random() * 700) }
-        };
-        st.ais.push(ai);
-        spawned++;
-      }
-      if (spawned > 0) {
-        addAiFeed(st, `🛸 Evrene ${spawned} yeni AI imparatorluğu katıldı (Toplam AI: ${st.ais.length}).`);
-      }
-    }
-
     function addAiFeed(st, text) {
       st.aiFeed.unshift({ time: Date.now(), text });
       if (st.aiFeed.length > 25) st.aiFeed.pop();
@@ -1794,17 +1615,14 @@
     function forceSpawn7AI() {
       spawnAIs(state, 7, false);
       showToast('+7 yeni AI evrene katıldı!', 'ok');
-      saveGame();
+      saveGame(true);
       renderAll();
     }
 
-    /* =========================================================================
-       OYUN DÖNGÜSÜ VE ÇEVRİMDIŞI SİMÜLASYON
-       ========================================================================= */
     function simulateSeconds(dt, isOffline = false) {
       if (dt <= 0 || state.speed === 0) return;
 
-      // 1. Gezegen üretimleri + İnşaat Kuyruğu (Sırayla artan süreyi aktararak!) + Tersane
+      // 1. Gezegen üretimleri + İnşaat Kuyruğu + Tersane
       state.planets.forEach(p => {
         const prod = getPlanetProduction(p);
         const h = dt / 3600;
@@ -1812,7 +1630,6 @@
         p.res.c = Math.min(Math.max(p.res.c, prod.capC), p.res.c + prod.cPerH * h);
         p.res.d = Math.min(Math.max(p.res.d, prod.capD), p.res.d + prod.dPerH * h);
 
-        // İnşaat kuyruğunu işle (çevrimdışı sürede 1. bitip 2. ve 3. de ilerlesin)
         let buildDt = dt;
         while (buildDt > 0 && p.buildQueue.length > 0) {
           const cur = p.buildQueue[0];
@@ -1822,16 +1639,13 @@
             const finishedName = BUILDINGS[cur.id].name;
             const finishedLvl = p.buildings[cur.id];
             p.buildQueue.shift();
-            if (!isOffline) {
-              showToast(`✅ ${p.name}: ${finishedName} Kademe ${finishedLvl} tamamlandı!`, 'ok');
-            }
+            if (!isOffline) showToast(`✅ ${p.name}: ${finishedName} Kademe ${finishedLvl} tamamlandı!`, 'ok');
           } else {
             cur.remaining -= buildDt;
             buildDt = 0;
           }
         }
 
-        // Tersane / Savunma kuyruğunu işle
         let shipDt = dt;
         while (shipDt > 0 && p.shipQueue.length > 0) {
           const sq = p.shipQueue[0];
@@ -1860,29 +1674,32 @@
         }
       }
 
-      // 3. AI Gelişimi
-      const aiGrowthTick = (dt / 60) * (state.speed / 7); // dakikada ölçekli puan artışı
+      // 3. Canlı AI Gelişimi (Her saniye aktif, evren hızına ve profile göre)
+      const speedFactor = Math.max(0.2, state.speed / 7);
+      const now = Date.now();
       state.ais.forEach(ai => {
         const prof = AI_PROFILES.find(x => x.key === ai.profile) || AI_PROFILES[5];
-        const gain = aiGrowthTick * ai.speedMult * 0.45;
-        ai.eco += gain * prof.w.eco;
-        ai.res += gain * prof.w.res;
-        ai.mil += gain * prof.w.mil;
-        ai.resStock.m = Math.min(500000, ai.resStock.m + gain * 180);
-        ai.resStock.c = Math.min(350000, ai.resStock.c + gain * 110);
-        ai.resStock.d = Math.min(180000, ai.resStock.d + gain * 55);
+        const g = num(ai.growth, 1.0);
+        // 7x hızda saniyede ~0.18 * growth puan artışı (gözle görülür canlı ilerleme)
+        const gain = dt * 0.18 * speedFactor * g;
+        ai.eco = num(ai.eco, 10) + gain * prof.w.eco;
+        ai.res = num(ai.res, 5)  + gain * prof.w.res;
+        ai.mil = num(ai.mil, 5)  + gain * prof.w.mil;
+        ai.lastUpdate = now;
+        ai.resStock.m = Math.min(800000, num(ai.resStock.m, 1500) + gain * 140);
+        ai.resStock.c = Math.min(500000, num(ai.resStock.c, 900)  + gain * 90);
+        ai.resStock.d = Math.min(250000, num(ai.resStock.d, 400)  + gain * 45);
       });
 
-      // Günlük +7 yeni AI kontrolü
-      const today = Math.floor(Date.now() / 86400000);
+      // Günlük +7 Yeni AI Katılımı
+      const today = Math.floor(now / 86400000);
       if (today > state.lastAiJoinDay) {
         const days = Math.min(7, today - state.lastAiJoinDay);
         spawnAIs(state, days * 7, false);
         state.lastAiJoinDay = today;
       }
 
-      // 4. Filo Hareketleri
-      const now = Date.now();
+      // 4. Filolar
       for (let i = state.fleets.length - 1; i >= 0; i--) {
         const fl = state.fleets[i];
         if (!fl.returning && now >= fl.arriveTime) {
@@ -1900,7 +1717,7 @@
     }
 
     /* =========================================================================
-       FİLO, GALAKSİ VE 6 TURLUK SAVAŞ SİMÜLATÖRÜ
+       FİLO VE SAVAŞ SİSTEMİ
        ========================================================================= */
     function sendFleet(type, targetSys, targetPos, shipsToSend) {
       const p = getCurPlanet();
@@ -1937,7 +1754,7 @@
         returning: false
       });
       showToast(`🚀 ${type.toUpperCase()} filosu [1:${targetSys}:${targetPos}] hedefine yola çıktı (${formatDuration(travelSec)})!`, 'ok');
-      saveGame();
+      saveGame(true);
       renderAll();
       return true;
     }
@@ -1949,7 +1766,7 @@
       if (fl.type === 'casusluk') {
         if (ai) {
           addMessage(`👁️ Casusluk Raporu [${coordKey}]`,
-            `${ai.name} (${ai.profile}) — Tahmini Kaynaklar: Metal ${fmt(ai.resStock.m)}, Kristal ${fmt(ai.resStock.c)}, Deut ${fmt(ai.resStock.d)}. Askeri Güç: ${fmt(ai.mil)} puan.`);
+            `${ai.name} (${ai.profile}) — Kaynaklar: Metal ${fmt(ai.resStock.m)}, Kristal ${fmt(ai.resStock.c)}, Deut ${fmt(ai.resStock.d)}. Askeri Güç: ${fmt(ai.mil)} puan.`);
         } else {
           addMessage(`👁️ Casusluk Raporu [${coordKey}]`, 'Hedef koordinat boş uzay.');
         }
@@ -1960,7 +1777,6 @@
           fl.returning = true;
           return;
         }
-        // 6 Turluk Basitleştirilmiş OGame Savaş Simülatörü
         const atkMult = 1 + state.research.weaponsTech * 0.1;
         const hullMult = 1 + state.research.armorTech * 0.1;
         let pPower = 0, pHull = 0, cargoCap = 0;
@@ -2000,7 +1816,7 @@
           const lootC = Math.min(Math.floor(ai.resStock.c * 0.5), Math.floor(cargoCap * 0.35));
           const lootD = Math.min(Math.floor(ai.resStock.d * 0.5), Math.floor(cargoCap * 0.20));
           ai.resStock.m -= lootM; ai.resStock.c -= lootC; ai.resStock.d -= lootD;
-          ai.mil = Math.max(0, ai.mil * 0.7);
+          ai.mil = Math.max(5, ai.mil * 0.7);
           fl.cargo = { m: lootM, c: lootC, d: lootD };
           addMessage(`🏆 Zafer! [${coordKey}] (${rounds} Tur)`,
             `${ai.name} yenildi! Yağma: ${fmt(lootM)} Metal, ${fmt(lootC)} Kristal, ${fmt(lootD)} Deut. Harabe: ${fmt(debrisM)}M / ${fmt(debrisC)}K.`);
@@ -2058,14 +1874,14 @@
     }
 
     /* =========================================================================
-       FORMATLAMA VE YARDIMCI FONKSİYONLAR
+       YARDIMCI FONKSİYONLAR
        ========================================================================= */
     function fmt(n) {
-      return Math.floor(n || 0).toLocaleString('tr-TR');
+      return Math.floor(num(n, 0)).toLocaleString('tr-TR');
     }
 
     function formatDuration(sec) {
-      sec = Math.max(0, Math.ceil(sec));
+      sec = Math.max(0, Math.ceil(num(sec, 0)));
       const d = Math.floor(sec / 86400);
       const h = Math.floor((sec % 86400) / 3600);
       const m = Math.floor((sec % 3600) / 60);
@@ -2076,6 +1892,7 @@
 
     function showToast(msg, type = 'info') {
       const wrap = document.getElementById('toast-wrap');
+      if (!wrap) return;
       const el = document.createElement('div');
       el.className = `toast ${type}`;
       el.textContent = msg;
@@ -2084,20 +1901,20 @@
     }
 
     /* =========================================================================
-       ARAYÜZ ÇİZİMİ (RENDER)
+       ARAYÜZ ÇİZİMİ (TRY/CATCH KORUMALI)
        ========================================================================= */
     const MENU_ITEMS = [
-      { id:'overview',   label:'Genel Bakış',  icon:'🌐' },
-      { id:'resources',  label:'Kaynaklar',    icon:'⛏️' },
-      { id:'facilities', label:'Tesisler',     icon:'🏭' },
-      { id:'trader',     label:'Tüccar',       icon:'⚖️', gold:true },
-      { id:'research',   label:'Araştırma',    icon:'🔬' },
-      { id:'shipyard',   label:'Tersane',      icon:'🚀' },
-      { id:'defense',    label:'Savunma',      icon:'🛡️' },
-      { id:'fleet',      label:'Filo',         icon:'🛸' },
-      { id:'galaxy',     label:'Galaksi',      icon:'🌌' },
-      { id:'stats',      label:'İstatistikler',icon:'🏆' },
-      { id:'messages',   label:'Mesajlar',     icon:'✉️' },
+      { id:'overview',   label:'Genel Bakış',   icon:'🌐' },
+      { id:'resources',  label:'Kaynaklar',     icon:'⛏️' },
+      { id:'facilities', label:'Tesisler',      icon:'🏭' },
+      { id:'trader',     label:'Tüccar',        icon:'⚖️', gold:true },
+      { id:'research',   label:'Araştırma',     icon:'🔬' },
+      { id:'shipyard',   label:'Tersane',       icon:'🚀' },
+      { id:'defense',    label:'Savunma',       icon:'🛡️' },
+      { id:'fleet',      label:'Filo',          icon:'🛸' },
+      { id:'galaxy',     label:'Galaksi',       icon:'🌌' },
+      { id:'stats',      label:'İstatistikler', icon:'🏆' },
+      { id:'messages',   label:'Mesajlar',      icon:'✉️' },
       { id:'settings',   label:'Evren Ayarları',icon:'⚙️', gold:true }
     ];
 
@@ -2108,63 +1925,69 @@
     }
 
     function toggleDrawer(open) {
-      document.getElementById('drawer-backdrop').classList.toggle('open', open);
-      document.getElementById('mobile-drawer').classList.toggle('open', open);
+      document.getElementById('drawer-backdrop')?.classList.toggle('open', open);
+      document.getElementById('mobile-drawer')?.classList.toggle('open', open);
     }
 
     function renderTopbar() {
       const p = getCurPlanet();
       const prod = getPlanetProduction(p);
-      document.getElementById('hdr-speed').textContent = state.speed === 0 ? 'DURAKLATILDI' : `${state.speed}x EVREN`;
+      const hdrSpeed = document.getElementById('hdr-speed');
+      if (hdrSpeed) hdrSpeed.textContent = state.speed === 0 ? 'DURAKLATILDI' : `${state.speed}x EVREN`;
 
       const modePill = document.getElementById('hdr-mode-pill');
-      if (state.warMode && !state.peaceMode) { modePill.textContent = '⚔️ Savaşçıl Mod'; modePill.className = 'pill war'; }
-      else if (state.peaceMode && !state.warMode) { modePill.textContent = '🕊️ Barışçıl Mod'; modePill.className = 'pill peace'; }
-      else if (state.warMode && state.peaceMode) { modePill.textContent = '⚔️+🕊️ Karma Mod'; modePill.className = 'pill'; }
-      else { modePill.textContent = '⚙️ Serbest Mod'; modePill.className = 'pill'; }
+      if (modePill) {
+        if (state.warMode && !state.peaceMode) { modePill.textContent = '⚔️ Savaşçıl Mod'; modePill.className = 'pill war'; }
+        else if (state.peaceMode && !state.warMode) { modePill.textContent = '🕊️ Barışçıl Mod'; modePill.className = 'pill peace'; }
+        else if (state.warMode && state.peaceMode) { modePill.textContent = '⚔️+🕊️ Karma Mod'; modePill.className = 'pill'; }
+        else { modePill.textContent = '⚙️ Serbest Mod'; modePill.className = 'pill'; }
+      }
 
-      document.getElementById('res-bar').innerHTML = `
-        <div class="res-box">
-          <div class="res-icon" style="color:var(--metal)">⛏️</div>
-          <div class="res-info">
-            <span class="res-label">Metal</span>
-            <span class="res-val" style="color:var(--metal)">${fmt(p.res.m)}</span>
-            <span class="res-rate">+${fmt(prod.mPerH)}/sa</span>
+      const resBar = document.getElementById('res-bar');
+      if (resBar) {
+        resBar.innerHTML = `
+          <div class="res-box">
+            <div class="res-icon" style="color:var(--metal)">⛏️</div>
+            <div class="res-info">
+              <span class="res-label">Metal</span>
+              <span class="res-val" style="color:var(--metal)">${fmt(p.res.m)}</span>
+              <span class="res-rate">+${fmt(prod.mPerH)}/sa</span>
+            </div>
           </div>
-        </div>
-        <div class="res-box">
-          <div class="res-icon" style="color:var(--crystal)">💎</div>
-          <div class="res-info">
-            <span class="res-label">Kristal</span>
-            <span class="res-val" style="color:var(--crystal)">${fmt(p.res.c)}</span>
-            <span class="res-rate">+${fmt(prod.cPerH)}/sa</span>
+          <div class="res-box">
+            <div class="res-icon" style="color:var(--crystal)">💎</div>
+            <div class="res-info">
+              <span class="res-label">Kristal</span>
+              <span class="res-val" style="color:var(--crystal)">${fmt(p.res.c)}</span>
+              <span class="res-rate">+${fmt(prod.cPerH)}/sa</span>
+            </div>
           </div>
-        </div>
-        <div class="res-box">
-          <div class="res-icon" style="color:var(--deut)">🧪</div>
-          <div class="res-info">
-            <span class="res-label">Deuterium</span>
-            <span class="res-val" style="color:var(--deut)">${fmt(p.res.d)}</span>
-            <span class="res-rate">+${fmt(prod.dPerH)}/sa</span>
+          <div class="res-box">
+            <div class="res-icon" style="color:var(--deut)">🧪</div>
+            <div class="res-info">
+              <span class="res-label">Deuterium</span>
+              <span class="res-val" style="color:var(--deut)">${fmt(p.res.d)}</span>
+              <span class="res-rate">+${fmt(prod.dPerH)}/sa</span>
+            </div>
           </div>
-        </div>
-        <div class="res-box">
-          <div class="res-icon" style="color:var(--energy)">⚡</div>
-          <div class="res-info">
-            <span class="res-label">Enerji</span>
-            <span class="res-val ${prod.energy < 0 ? 'neg' : ''}" style="${prod.energy >= 0 ? 'color:var(--energy)' : ''}">${fmt(prod.energy)}</span>
-            <span class="res-rate" style="color:var(--text-dim)">%${Math.round(prod.eff * 100)} verim</span>
+          <div class="res-box">
+            <div class="res-icon" style="color:var(--energy)">⚡</div>
+            <div class="res-info">
+              <span class="res-label">Enerji</span>
+              <span class="res-val ${prod.energy < 0 ? 'neg' : ''}" style="${prod.energy >= 0 ? 'color:var(--energy)' : ''}">${fmt(prod.energy)}</span>
+              <span class="res-rate" style="color:var(--text-dim)">%${Math.round(prod.eff * 100)} verim</span>
+            </div>
           </div>
-        </div>
-        <div class="res-box">
-          <div class="res-icon" style="color:var(--dm)">🔮</div>
-          <div class="res-info">
-            <span class="res-label">Karanlık M.</span>
-            <span class="res-val" style="color:var(--dm)">${fmt(state.dm)}</span>
-            <span class="res-rate" style="color:var(--text-dim)">Evren</span>
+          <div class="res-box">
+            <div class="res-icon" style="color:var(--dm)">🔮</div>
+            <div class="res-info">
+              <span class="res-label">Karanlık M.</span>
+              <span class="res-val" style="color:var(--dm)">${fmt(state.dm)}</span>
+              <span class="res-rate" style="color:var(--text-dim)">Evren</span>
+            </div>
           </div>
-        </div>
-      `;
+        `;
+      }
     }
 
     function renderSidebars() {
@@ -2176,8 +1999,8 @@
         let badge = '';
         if (item.id === 'messages' && unread > 0) badge = `<span class="nav-badge">${unread}</span>`;
         if ((item.id === 'resources' || item.id === 'facilities') && qLen > 0) {
-          const hasCat = p.buildQueue.some(q => BUILDINGS[q.id].cat === item.id);
-          if (hasCat) badge = `<span class="nav-badge blue">${p.buildQueue.filter(q => BUILDINGS[q.id].cat === item.id).length}</span>`;
+          const catCount = p.buildQueue.filter(q => BUILDINGS[q.id] && BUILDINGS[q.id].cat === item.id).length;
+          if (catCount > 0) badge = `<span class="nav-badge blue">${catCount}</span>`;
         }
         return `<button class="nav-btn ${item.gold ? 'gold' : ''} ${activeTab === item.id ? 'active' : ''}" onclick="switchTab('${item.id}')">
           <span>${item.icon} ${item.label}</span>${badge}
@@ -2187,12 +2010,10 @@
       document.getElementById('sidebar-left').innerHTML = htmlBtns;
       document.getElementById('drawer-nav-grid').innerHTML = htmlBtns;
 
-      // Mobil alt bar aktiflik
       document.querySelectorAll('.mob-btn[data-tab]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === activeTab);
       });
 
-      // Sağ gezegen listesi
       const maxPlanets = 1 + Math.floor((state.research.astrophysics + 1) / 2);
       document.getElementById('planet-count-lbl').textContent = `${state.planets.length}/${maxPlanets}`;
 
@@ -2220,6 +2041,7 @@
 
     function renderFleetStrip() {
       const strip = document.getElementById('fleet-strip');
+      if (!strip) return;
       const now = Date.now();
       if (state.fleets.length === 0) {
         strip.className = 'fleet-strip';
@@ -2233,9 +2055,6 @@
       }
     }
 
-    /* =========================================================================
-       İNŞAAT KUYRUĞU ŞERİDİ (Kaynaklar ve Tesisler Sekmelerinin Üstünde)
-       ========================================================================= */
     function renderBuildQueueBanner(planet) {
       if (planet.buildQueue.length === 0) {
         return `<div class="queue-banner" style="margin-bottom:10px;">
@@ -2243,7 +2062,7 @@
             <div class="queue-banner-title">📋 İNŞAAT SIRASI</div>
             <span class="queue-slots-pill">0 / ${MAX_QUEUE_SLOTS} Slot</span>
           </div>
-          <div style="font-size:11.5px;color:var(--text-dim);">Şu an aktif inşaat yok. Aşağıdan bir bina veya tesis başlatabilir, devam ederken en fazla ${MAX_QUEUE_SLOTS} binayı sıraya alabilirsin.</div>
+          <div style="font-size:11.5px;color:var(--text-dim);">Şu an aktif inşaat yok. Aşağıdan bir bina başlatabilir, devam ederken en fazla ${MAX_QUEUE_SLOTS} binayı sıraya alabilirsin.</div>
         </div>`;
       }
 
@@ -2253,7 +2072,7 @@
         const pct = isActive ? Math.min(100, Math.max(0, ((item.duration - item.remaining) / item.duration) * 100)) : 0;
         const cumTime = getCumulativeQueueTime(planet, idx);
         return `<div class="queue-item ${isActive ? 'is-active' : ''}">
-          <div class="queue-item-left" style="flex-direction:column;align-items:stretch;gap:3px;">
+          <div style="flex:1;min-width:180px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
               <div style="display:flex;align-items:center;gap:7px;">
                 <span class="queue-pos">${isActive ? 'AKTİF' : '#' + (idx + 1)}</span>
@@ -2276,23 +2095,27 @@
       </div>`;
     }
 
-    /* =========================================================================
-       SEKME İÇERİKLERİ
-       ========================================================================= */
     function renderMainContent() {
       const el = document.getElementById('main-content');
-      if (activeTab === 'overview') el.innerHTML = viewOverview();
-      else if (activeTab === 'resources') el.innerHTML = viewBuildings('resources', '⛏️ KAYNAKLAR');
-      else if (activeTab === 'facilities') el.innerHTML = viewBuildings('facilities', '🏭 TESİSLER');
-      else if (activeTab === 'research') el.innerHTML = viewResearch();
-      else if (activeTab === 'shipyard') el.innerHTML = viewShipyard('ship', '🚀 TERSANE');
-      else if (activeTab === 'defense') el.innerHTML = viewShipyard('def', '🛡️ SAVUNMA');
-      else if (activeTab === 'fleet') el.innerHTML = viewFleet();
-      else if (activeTab === 'galaxy') el.innerHTML = viewGalaxy();
-      else if (activeTab === 'stats') el.innerHTML = viewStats();
-      else if (activeTab === 'trader') el.innerHTML = viewTrader();
-      else if (activeTab === 'messages') el.innerHTML = viewMessages();
-      else if (activeTab === 'settings') el.innerHTML = viewSettings();
+      if (!el) return;
+      try {
+        if (activeTab === 'overview') el.innerHTML = viewOverview();
+        else if (activeTab === 'resources') el.innerHTML = viewBuildings('resources', '⛏️ KAYNAKLAR');
+        else if (activeTab === 'facilities') el.innerHTML = viewBuildings('facilities', '🏭 TESİSLER');
+        else if (activeTab === 'research') el.innerHTML = viewResearch();
+        else if (activeTab === 'shipyard') el.innerHTML = viewShipyard('ship', '🚀 TERSANE');
+        else if (activeTab === 'defense') el.innerHTML = viewShipyard('def', '🛡️ SAVUNMA');
+        else if (activeTab === 'fleet') el.innerHTML = viewFleet();
+        else if (activeTab === 'galaxy') el.innerHTML = viewGalaxy();
+        else if (activeTab === 'stats') el.innerHTML = viewStats();
+        else if (activeTab === 'trader') el.innerHTML = viewTrader();
+        else if (activeTab === 'messages') el.innerHTML = viewMessages();
+        else if (activeTab === 'settings') el.innerHTML = viewSettings();
+        else el.innerHTML = viewOverview();
+      } catch (err) {
+        console.error('Render hatası:', err);
+        el.innerHTML = `<div class="panel"><div class="panel-header"><div class="panel-title">⚠️ Arayüz Kurtarma</div></div><div class="panel-body">Bir görünüm hatası yakalandı. <button class="btn btn-sm btn-gold" onclick="switchTab('overview')">Genel Bakışa Dön</button></div></div>`;
+      }
     }
 
     function viewOverview() {
@@ -2300,7 +2123,6 @@
       const pts = calcPlayerPoints();
       const used = getUsedFields(p);
 
-      // Bina Durum Kutusu (Aktif + Kuyruk Özeti)
       let buildBoxHtml = `<div style="color:var(--text-dim);font-size:12px;">Şu an aktif bina inşaatı yok.</div>`;
       if (p.buildQueue.length > 0) {
         const cur = p.buildQueue[0];
@@ -2322,7 +2144,6 @@
         `;
       }
 
-      // Araştırma Kutusu
       let resBoxHtml = `<div style="color:var(--text-dim);font-size:12px;">Aktif araştırma yok.</div>`;
       if (state.activeResearch) {
         const ar = state.activeResearch;
@@ -2334,7 +2155,6 @@
         `;
       }
 
-      // Tersane Kutusu
       let shipBoxHtml = `<div style="color:var(--text-dim);font-size:12px;">Tersane boşta.</div>`;
       if (p.shipQueue.length > 0) {
         const sq = p.shipQueue[0];
@@ -2345,10 +2165,10 @@
         `;
       }
 
-      // AI Evren Akışı
-      const feedHtml = state.aiFeed.slice(0, 5).map(f =>
+      const topAi = [...state.ais].sort((a, b) => (b.eco + b.res + b.mil) - (a.eco + a.res + a.mil))[0];
+      const feedHtml = state.aiFeed.slice(0, 4).map(f =>
         `<div style="font-size:11.5px;color:#c5d8ee;padding:3px 0;border-bottom:1px solid rgba(55,83,122,0.25);">${f.text}</div>`
-      ).join('') || '<div style="color:var(--text-dim);font-size:12px;">Henüz evren olayı yok.</div>';
+      ).join('') || '<div style="color:var(--text-dim);font-size:12px;">Evren sakin.</div>';
 
       return `
         <div class="planet-hero">
@@ -2364,7 +2184,7 @@
             <div class="meta-row"><span class="meta-k">Alan:</span><span class="meta-v">${used} / ${p.fields}</span></div>
             <div class="meta-row"><span class="meta-k">Sıcaklık:</span><span class="meta-v">${p.temp - 20}°C ile ${p.temp}°C</span></div>
             <div class="meta-row"><span class="meta-k">Ekonomi / Arş.:</span><span class="meta-v">${fmt(pts.eco)} / ${fmt(pts.res)}</span></div>
-            <div class="meta-row"><span class="meta-k">Askeri / AI Sayısı:</span><span class="meta-v">${fmt(pts.mil)} / ${state.ais.length} AI</span></div>
+            <div class="meta-row"><span class="meta-k">Askeri / Lider AI:</span><span class="meta-v">${fmt(pts.mil)} / ${topAi ? fmt(topAi.eco + topAi.res + topAi.mil) : 0}</span></div>
           </div>
         </div>
 
@@ -2389,7 +2209,7 @@
             <div style="font-size:12px;display:flex;flex-direction:column;gap:4px;">
               <div>Evren Hızı: <strong style="color:var(--accent-cyan);">${state.speed}x</strong></div>
               <div>Savaşçıl Mod: <strong style="color:${state.warMode ? '#ff7b6b' : 'var(--text-dim)'};">${state.warMode ? 'AÇIK' : 'KAPALI'}</strong> · Barışçıl Mod: <strong style="color:${state.peaceMode ? '#58e394' : 'var(--text-dim)'};">${state.peaceMode ? 'AÇIK' : 'KAPALI'}</strong></div>
-              <div>Sınırsız AI: <strong>${state.ais.length} Aktif AI</strong> (Her gün +7 yeni katılım)</div>
+              <div>Aktif AI: <strong>${state.ais.length} İmparatorluk</strong> (Günlük +7 yeni katılım)</div>
             </div>
           </div>
           <div class="status-box">
@@ -2414,7 +2234,6 @@
         const dur = getBuildingDuration(p, b.id, nextLvl);
         const afford = canAfford(p, cost);
 
-        // Bu binanın kuyruktaki durumlarını bul (aktif veya sırada)
         const activeIdx = p.buildQueue.findIndex((q, i) => i === 0 && q.id === b.id);
         const queuedIndices = [];
         p.buildQueue.forEach((q, i) => { if (i > 0 && q.id === b.id) queuedIndices.push(i); });
@@ -2506,11 +2325,12 @@
     function cancelResearch() {
       if (!state.activeResearch) return;
       const p = getCurPlanet();
+      const name = RESEARCHES[state.activeResearch.id].name;
       refundRes(p, state.activeResearch.cost);
-      showToast(`🚀 ${type.toUpperCase()} filosu [1:${targetSys}:${targetPos}] hedefine yola çıktı (${formatDuration(travelSec)})!`, 'ok');
+      state.activeResearch = null;
+      showToast(`🔬 ${name} araştırması iptal edildi (%100 iade).`, 'warn');
       saveGame(true);
       renderAll();
-      return true;
     }
 
     function viewResearch() {
@@ -2555,7 +2375,7 @@
       const unitTime = getUnitDuration(p, def.cost);
       p.shipQueue.push({ kind, id, count, unitTime, remaining: unitTime });
       showToast(`${count}x ${def.name} üretim sırasına eklendi!`, 'ok');
-      saveGame();
+      saveGame(true);
       renderAll();
     }
 
@@ -2660,7 +2480,8 @@
           ownerHtml = `<strong style="color:#58e394;">🪐 ${myP.name} (Sen)</strong>`;
           actions = '<span style="color:var(--text-dim);font-size:11px;">Senin Gezegenin</span>';
         } else if (ai) {
-          ownerHtml = `<strong>${ai.name}</strong> <span style="font-size:10.5px;color:var(--accent-gold);">[${ai.profile}]</span>`;
+          const aiTotal = Math.floor(ai.eco + ai.res + ai.mil);
+          ownerHtml = `<strong>${ai.name}</strong> <span style="font-size:10.5px;color:var(--accent-gold);">[${ai.profile}]</span> <span style="font-size:11px;color:var(--accent-cyan);">(${fmt(aiTotal)} puan)</span>`;
           actions = `
             <button class="btn btn-sm" onclick="quickGalaxyAction('casusluk',${galaxyViewSys},${pos})">👁️</button>
             <button class="btn btn-sm btn-red" onclick="switchTab('fleet')">⚔️</button>
@@ -2690,19 +2511,18 @@
 
     function viewStats() {
       const pPts = calcPlayerPoints();
-      let list = [
+      const list = [
         { name: state.playerName + ' (SEN)', profile: 'İmparator', isPlayer: true, eco: pPts.eco, res: pPts.res, mil: pPts.mil, total: pPts.total }
       ];
       state.ais.forEach(ai => {
         const e = Math.floor(ai.eco), r = Math.floor(ai.res), m = Math.floor(ai.mil);
-        list.push({ name: ai.name, profile: ai.profile, isPlayer: false, eco: e, res: r, mil: m, total: e + r + m, prevRank: ai.prevRank });
+        list.push({ name: ai.name, profile: ai.profile, isPlayer: false, eco: e, res: r, mil: m, total: e + r + m });
       });
 
       list.sort((a, b) => b[statsCat] - a[statsCat]);
       list.forEach((item, i) => { item.rank = i + 1; });
 
-      // Filtreleme
-      let filtered = list.filter(x =>
+      const filtered = list.filter(x =>
         (statsProfile === 'ALL' || x.profile === statsProfile || x.isPlayer) &&
         (!statsSearch || x.name.toLowerCase().includes(statsSearch.toLowerCase()))
       );
@@ -2723,7 +2543,7 @@
 
       return `<div class="panel">
         <div class="panel-header">
-          <div class="panel-title">🏆 İSTATİSTİKLER (${list.length} Oyuncu)</div>
+          <div class="panel-title">🏆 İSTATİSTİKLER (${list.length} Oyuncu · Canlı)</div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;">
             <button class="btn btn-sm ${statsCat==='total'?'btn-gold':''}" onclick="statsCat='total';renderMainContent()">Toplam</button>
             <button class="btn btn-sm ${statsCat==='eco'?'btn-gold':''}" onclick="statsCat='eco';renderMainContent()">Ekonomi</button>
@@ -2733,7 +2553,7 @@
         </div>
         <div class="panel-body">
           <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-            <input type="text" placeholder="Oyuncu ara..." value="${statsSearch}" oninput="statsSearch=this.value;statsPage=1;renderMainContent()">
+            <input type="text" id="stats-search-input" placeholder="Oyuncu ara..." value="${statsSearch}" oninput="statsSearch=this.value;statsPage=1;renderMainContent()">
             <select onchange="statsProfile=this.value;statsPage=1;renderMainContent()">
               <option value="ALL">Tüm Profiller</option>
               ${AI_PROFILES.map(pr => `<option value="${pr.key}" ${statsProfile===pr.key?'selected':''}>${pr.key}</option>`).join('')}
@@ -2761,7 +2581,7 @@
       p.res[from] -= amt;
       p.res[to] += gained;
       showToast(`⚖️ Takas tamamlandı: +${fmt(gained)} kazanıldı!`, 'ok');
-      saveGame();
+      saveGame(true);
       renderAll();
     }
 
@@ -2795,14 +2615,14 @@
     function setSpeed(sp) {
       state.speed = sp;
       showToast(sp === 0 ? 'Evren duraklatıldı.' : `Evren hızı ${sp}x olarak ayarlandı.`, 'ok');
-      saveGame();
+      saveGame(true);
       renderAll();
     }
 
     function toggleMode(which) {
       if (which === 'war') state.warMode = !state.warMode;
       else state.peaceMode = !state.peaceMode;
-      saveGame();
+      saveGame(true);
       renderAll();
     }
 
@@ -2819,9 +2639,8 @@
 
     function copySaveJson() {
       try {
-        const text = JSON.stringify(state);
         const ta = document.createElement('textarea');
-        ta.value = text;
+        ta.value = JSON.stringify(state);
         ta.style.position = 'fixed';
         ta.style.opacity = '0';
         document.body.appendChild(ta);
@@ -2829,7 +2648,7 @@
         document.execCommand('copy');
         document.body.removeChild(ta);
         showToast('📋 Kayıt kodu (JSON) panoya kopyalandı!', 'ok');
-      } catch (e) {
+      } catch (_) {
         showToast('Kopyalama başarısız oldu.', 'err');
       }
     }
@@ -2837,7 +2656,7 @@
     function openImportJsonModal() {
       openModal('📂 JSON ile Geri Yükle', `
         <div style="font-size:12px;color:var(--text-dim);">Daha önce kopyaladığın JSON kayıt kodunu aşağıya yapıştırıp geri yükleyebilirsin.</div>
-        <textarea class="json-box" id="import-json-ta" placeholder='{"version":3, ...}'></textarea>
+        <textarea class="json-box" id="import-json-ta" placeholder='{"version":4, ...}'></textarea>
         <div style="display:flex;gap:8px;justify-content:flex-end;">
           <button class="btn" onclick="closeModal()">Vazgeç</button>
           <button class="btn btn-green" onclick="applyImportJsonText()">Geri Yükle</button>
@@ -2856,7 +2675,7 @@
         closeModal();
         renderAll();
         showToast('✅ Kayıt JSON kodundan başarıyla yüklendi!', 'ok');
-      } catch (e) {
+      } catch (_) {
         showToast('Geçersiz JSON kayıt kodu!', 'err');
       }
     }
@@ -2866,12 +2685,12 @@
       if (!bakRaw) { showToast('Otomatik yedek bulunamadı!', 'warn'); return; }
       try {
         const migrated = migrateState(JSON.parse(bakRaw));
-        if (!migrated) throw new Error('Geçersiz yedek');
+        if (!migrated) throw new Error('Geçersiz');
         state = migrated;
         saveGame(false);
         renderAll();
         showToast('♻️ Son otomatik yedekten geri yüklendi!', 'ok');
-      } catch (e) {
+      } catch (_) {
         showToast('Yedek okunamadı!', 'err');
       }
     }
@@ -2903,7 +2722,7 @@
           saveGame(true);
           showToast('Kayıt başarıyla yüklendi!', 'ok');
           renderAll();
-        } catch (e) {
+        } catch (_) {
           showToast('Geçersiz kayıt dosyası!', 'err');
         }
       };
@@ -2928,7 +2747,7 @@
           </div>
 
           <div class="switch-row">
-            <div><strong>🕊️ Barışçıl Mod</strong><div style="font-size:11px;color:var(--text-dim);">Sana saldırı gelmeden özgürce maden ve koloni geliştirirsin.</div></div>
+            <div><strong>🕊️ Barışçıl Mod</strong><div style="font-size:11px;color:var(--text-dim);">Saldırı riski olmadan maden ve koloni geliştirirsin.</div></div>
             <div class="toggle ${state.peaceMode ? 'on' : ''}" onclick="toggleMode('peace')"></div>
           </div>
 
@@ -2937,7 +2756,6 @@
             <button class="btn btn-gold" onclick="forceSpawn7AI()">+7 AI Şimdi Katılsın</button>
           </div>
 
-          <!-- KAYIT & YEDEKLEME PANELİ -->
           <div class="status-box" style="margin-top:4px;">
             <div class="status-box-title">
               <span>🛡️ KAYIT & YEDEKLEME MERKEZİ</span>
@@ -2949,12 +2767,12 @@
               <span>IndexedDB Aynası: <strong style="color:${idbReady ? '#58e394' : 'var(--accent-gold)'};">${idbReady ? 'Aktif' : 'Hazırlanıyor'}</strong></span>
             </div>
             <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:4px;">
-              <button class="btn btn-sm" onclick="copySaveJson()">📋 Kayıt Kodunu Kopyala (JSON)</button>
-              <button class="btn btn-sm" onclick="exportSave()">💾 .json Dosyası Olarak İndir</button>
-              <button class="btn btn-sm btn-green" onclick="openImportJsonModal()">📥 JSON Kodu ile Geri Yükle</button>
-              <label class="btn btn-sm btn-green" style="cursor:pointer;">📂 .json Dosyasından Yükle<input type="file" accept=".json" style="display:none;" onchange="importSave(event)"></label>
-              <button class="btn btn-sm btn-gold" onclick="restoreFromBackup()">♻️ Son Otomatik Yedekten Geri Yükle</button>
-              <button class="btn btn-sm btn-red" onclick="handleResetClick()">${resetConfirmStep ? '⚠️ ONAYLA: OYUNU SIFIRLA' : '🗑️ Oyunu Sıfırla'}</button>
+              <button class="btn btn-sm" onclick="copySaveJson()">📋 JSON Kopyala</button>
+              <button class="btn btn-sm" onclick="exportSave()">💾 .json İndir</button>
+              <button class="btn btn-sm btn-green" onclick="openImportJsonModal()">📥 JSON İçe Aktar</button>
+              <label class="btn btn-sm btn-green" style="cursor:pointer;">📂 Dosyadan Yükle<input type="file" accept=".json" style="display:none;" onchange="importSave(event)"></label>
+              <button class="btn btn-sm btn-gold" onclick="restoreFromBackup()">♻️ Yedekten Dön</button>
+              <button class="btn btn-sm btn-red" onclick="handleResetClick()">${resetConfirmStep ? '⚠️ ONAYLA: SIFIRLA' : '🗑️ Oyunu Sıfırla'}</button>
             </div>
           </div>
         </div>
@@ -2962,53 +2780,60 @@
     }
 
     function renderAll() {
-      renderTopbar();
-      renderSidebars();
-      renderFleetStrip();
-      renderMainContent();
+      try { renderTopbar(); } catch (e) { console.error(e); }
+      try { renderSidebars(); } catch (e) { console.error(e); }
+      try { renderFleetStrip(); } catch (e) { console.error(e); }
+      try { renderMainContent(); } catch (e) { console.error(e); }
     }
 
     /* =========================================================================
-       BAŞLATMA, GÜVENLİ KAYIT TETİKLEYİCİLERİ VE 1 SANİYELİK CANLI DÖNGÜ
+       BAŞLATMA (DOMContentLoaded) VE 1 SANİYELİK CANLI DÖNGÜ
        ========================================================================= */
-    window.addEventListener('load', async () => {
-      await loadGame();
+    async function init() {
+      try {
+        await loadGame();
+      } catch (err) {
+        console.error('Başlatma hatası:', err);
+        state = createInitialState();
+      }
+      activeTab = 'overview';
       renderAll();
 
       setInterval(() => {
-        if (saveLock) return;
-        const now = Date.now();
-        const dt = Math.max(0, (now - state.lastTick) / 1000);
-        state.lastTick = now;
-        simulateSeconds(dt, false);
-        renderTopbar();
-        renderFleetStrip();
-        renderSidebars();
-        // Aktif sekmede canlı sayaçlar varsa (Genel Bakış, Kaynaklar, Tesisler, Araştırma) saniye saniye güncelle
-        if (['overview', 'resources', 'facilities', 'research'].includes(activeTab)) {
-          renderMainContent();
+        if (saveLock || !state) return;
+        try {
+          const now = Date.now();
+          const dt = Math.max(0, (now - state.lastTick) / 1000);
+          state.lastTick = now;
+          simulateSeconds(dt, false);
+          renderTopbar();
+          renderFleetStrip();
+          renderSidebars();
+
+          // Canlı güncellenen sekmeler (arama kutusuna yazarken odağı bozmamak için kontrol)
+          const isTyping = document.activeElement && document.activeElement.id === 'stats-search-input';
+          if (['overview', 'resources', 'facilities', 'research', 'galaxy'].includes(activeTab) || (activeTab === 'stats' && !isTyping)) {
+            renderMainContent();
+          }
+        } catch (err) {
+          console.error('Döngü hatası:', err);
         }
       }, 1000);
 
-      // Her 5 saniyede bir otomatik güvenli kayıt
       setInterval(() => saveGame(false), 5000);
-    });
+    }
 
-    // Sekme gizlendiğinde, sayfa kapatılırken veya arka plana atılırken anında kayıt
+    document.addEventListener('DOMContentLoaded', init);
+
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') saveGame(true);
     });
     window.addEventListener('pagehide', () => saveGame(true));
     window.addEventListener('beforeunload', () => saveGame(true));
-  </script>
 
-  <!-- Service Worker Kaydı (Çevrimdışı PWA Desteği) -->
-  <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((err) => {
-          console.warn('Service Worker kaydı başarısız:', err);
-        });
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
   </script>
