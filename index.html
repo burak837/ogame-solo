@@ -287,7 +287,7 @@
     .card.building-active { border-color: var(--accent-cyan); box-shadow: 0 0 14px rgba(56, 189, 248, 0.16); }
 
     .card-top { display: flex; gap: 10px; align-items: flex-start; }
-    .card-top.clickable { cursor: pointer; border-radius: 8px; padding: 3px; margin: -3px; transition: background 0.15s; }
+    .card-top.clickable { cursor: pointer; touch-action: manipulation; border-radius: 8px; padding: 3px; margin: -3px; transition: background 0.15s; }
     .card-top.clickable:hover { background: rgba(56, 189, 248, 0.08); }
     .card-icon {
       width: 42px;
@@ -602,12 +602,61 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 14, 0.78);
-      z-index: 80;
+      width: 100%;
+      height: 100dvh;
+      background: rgba(2, 6, 14, 0.82);
+      z-index: 9999;
       display: none;
       align-items: center;
       justify-content: center;
+      padding: 12px;
+      overscroll-behavior: contain;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 500px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #0f1a2d;
+      border: 1px solid var(--border-bright);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
       padding: 14px;
+    }
+    .modal-box.wide { max-width: 760px; }
+    .detail-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 7px;
+      margin: 10px 0;
+    }
+    .detail-stat-box {
+      background: #101d32;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+    }
+    .detail-stat-box strong { display: block; font-size: 13.5px; color: #fff; margin-top: 2px; }
+    .detail-mobile-list { display: none; flex-direction: column; gap: 7px; }
+    .detail-lvl-card {
+      background: #101d32;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .detail-lvl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
@@ -705,6 +754,10 @@
       .bottom-nav { display: grid; }
       .resbar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .cards-grid { grid-template-columns: 1fr; }
+      .modal-backdrop { padding: 8px; align-items: flex-end; }
+      .modal-box, .modal-box.wide { max-width: 100%; max-height: 85dvh; border-radius: 16px 16px 10px 10px; padding: 12px; }
+      .detail-desktop-table { display: none; }
+      .detail-mobile-list { display: flex; }
     }
   </style>
 </head>
@@ -1897,6 +1950,7 @@
         const curLvl = num(p.buildings[id], 0);
         const isRes = b.cat === 'res';
         let rowsHtml = '';
+        let mobileCardsHtml = '';
 
         for (let step = 1; step <= 10; step++) {
           const lvl = curLvl + step;
@@ -1926,15 +1980,45 @@
               <td>${eCol}</td>
               <td style="color:var(--accent-cyan);">⏱ ${formatDuration(dur)}</td>
             </tr>`;
+
+            mobileCardsHtml += `<div class="detail-lvl-card">
+              <div class="detail-lvl-head">
+                <strong style="color:var(--accent-gold);">Kademe ${lvl}</strong>
+                <span style="color:var(--accent-cyan);font-weight:700;">⏱ ${formatDuration(dur)}</span>
+              </div>
+              <div style="font-size:12px;">
+                Üretim: <strong>${fmt(st.val)}${st.unit}</strong> <span style="color:var(--accent-green);">(+${fmt(diff)})</span>
+                ${eCol !== '-' ? ` · ${eCol}` : ''}
+              </div>
+              <div class="cost-row">
+                ${cost.m > 0 ? `<span class="cost-chip">M: ${fmt(cost.m)}</span>` : ''}
+                ${cost.c > 0 ? `<span class="cost-chip">K: ${fmt(cost.c)}</span>` : ''}
+                ${cost.d > 0 ? `<span class="cost-chip">D: ${fmt(cost.d)}</span>` : ''}
+              </div>
+            </div>`;
           } else {
+            const effText = getFacilityEffectText(id, lvl);
             rowsHtml += `<tr>
               <td><strong style="color:var(--accent-gold);">Sv.${lvl}</strong></td>
               <td>${fmt(cost.m)}</td>
               <td>${fmt(cost.c)}</td>
               <td>${fmt(cost.d)}</td>
-              <td style="color:var(--accent-green);">${getFacilityEffectText(id, lvl)}</td>
+              <td style="color:var(--accent-green);">${effText}</td>
               <td style="color:var(--accent-cyan);">⏱ ${formatDuration(dur)}</td>
             </tr>`;
+
+            mobileCardsHtml += `<div class="detail-lvl-card">
+              <div class="detail-lvl-head">
+                <strong style="color:var(--accent-gold);">Kademe ${lvl}</strong>
+                <span style="color:var(--accent-cyan);font-weight:700;">⏱ ${formatDuration(dur)}</span>
+              </div>
+              <div style="color:var(--accent-green);font-size:12px;">${effText}</div>
+              <div class="cost-row">
+                ${cost.m > 0 ? `<span class="cost-chip">M: ${fmt(cost.m)}</span>` : ''}
+                ${cost.c > 0 ? `<span class="cost-chip">K: ${fmt(cost.c)}</span>` : ''}
+                ${cost.d > 0 ? `<span class="cost-chip">D: ${fmt(cost.d)}</span>` : ''}
+              </div>
+            </div>`;
           }
         }
 
@@ -1959,12 +2043,73 @@
             ${curSummary} · Robot Sv.${num(p.buildings.robotFactory, 0)} · Nanit Sv.${num(p.buildings.naniteFactory, 0)} · ${state.speed}x Hız
           </div>
           <div style="font-size:11.5px;font-weight:700;color:var(--text-dim);margin-bottom:6px;">📊 SONRAKİ 10 SEVİYE MALİYET & ÜRETİM TABLOSU</div>
-          <div class="table-wrap">
+          <div class="table-wrap detail-desktop-table">
             <table>
               <thead>${headCols}</thead>
               <tbody>${rowsHtml}</tbody>
             </table>
           </div>
+          <div class="detail-mobile-list">${mobileCardsHtml}</div>
+          <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+            <button class="btn" onclick="closeModal()">Kapat</button>
+          </div>
+        `, true);
+        return;
+      }
+
+      if (kind === 'research') {
+        const r = RESEARCHES[id];
+        if (!r) return;
+        const curLvl = num(state.research[id], 0);
+        let rowsHtml = '';
+        let mobileCardsHtml = '';
+        for (let step = 1; step <= 10; step++) {
+          const lvl = curLvl + step;
+          const cost = getResearchCost(id, lvl);
+          const dur = getResearchDuration(p, cost);
+          const effText = getResearchEffectText(id, lvl);
+          rowsHtml += `<tr>
+            <td><strong style="color:var(--accent-gold);">Sv.${lvl}</strong></td>
+            <td>${fmt(cost.m)}</td>
+            <td>${fmt(cost.c)}</td>
+            <td>${fmt(cost.d)}</td>
+            <td style="color:var(--accent-green);">${effText}</td>
+            <td style="color:var(--accent-cyan);">⏱ ${formatDuration(dur)}</td>
+          </tr>`;
+
+          mobileCardsHtml += `<div class="detail-lvl-card">
+            <div class="detail-lvl-head">
+              <strong style="color:var(--accent-gold);">Kademe ${lvl}</strong>
+              <span style="color:var(--accent-cyan);font-weight:700;">⏱ ${formatDuration(dur)}</span>
+            </div>
+            <div style="color:var(--accent-green);font-size:12px;">${effText}</div>
+            <div class="cost-row">
+              ${cost.m > 0 ? `<span class="cost-chip">M: ${fmt(cost.m)}</span>` : ''}
+              ${cost.c > 0 ? `<span class="cost-chip">K: ${fmt(cost.c)}</span>` : ''}
+              ${cost.d > 0 ? `<span class="cost-chip">D: ${fmt(cost.d)}</span>` : ''}
+            </div>
+          </div>`;
+        }
+
+        openModal(`
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
+            <div>
+              <h3 style="font-size:15px;color:#fff;">${r.icon} ${r.name} <span style="color:var(--accent-gold);font-size:12.5px;">(Kademe ${curLvl})</span></h3>
+              <p style="font-size:12px;color:var(--text-dim);margin-top:2px;">${r.desc}</p>
+            </div>
+            <button class="btn btn-sm" onclick="closeModal()">✕</button>
+          </div>
+          <div style="font-size:12px;color:var(--accent-cyan);margin-bottom:10px;">
+            Mevcut Etki: <strong>${getResearchEffectText(id, curLvl)}</strong> · Gereksinim: Araştırma Lab Sv.1 (Mevcut: ${num(p.buildings.researchLab, 0)})
+          </div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--text-dim);margin-bottom:6px;">🔬 SONRAKİ 10 SEVİYE MALİYET & BONUS TABLOSU</div>
+          <div class="table-wrap detail-desktop-table">
+            <table>
+              <thead><tr><th>Seviye</th><th>Metal</th><th>Kristal</th><th>Deut</th><th>Etki / Bonus</th><th>Süre</th></tr></thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+          <div class="detail-mobile-list">${mobileCardsHtml}</div>
           <div style="display:flex;justify-content:flex-end;margin-top:12px;">
             <button class="btn" onclick="closeModal()">Kapat</button>
           </div>
@@ -4254,11 +4399,11 @@
 
       if (dt > 0) simulateSeconds(Math.min(dt, 60), false);
       renderHeaderAndNav();
-
-      // Kullanıcı input yazarken veya tabloyu sağa kaydırırken ana içeriği sıfırlama
+      // Kullanıcı input yazarken, modal açıkken veya tabloyu sağa kaydırırken ana içeriği sıfırlama
       const activeTag = document.activeElement?.tagName;
       const typing = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
-      if (!typing && !isUserScrolling) {
+      const modalOpen = Boolean(document.getElementById('modalBackdrop')?.classList.contains('open'));
+      if (!typing && !isUserScrolling && !modalOpen) {
         renderMainContent();
       }
 
