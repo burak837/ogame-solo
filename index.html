@@ -285,6 +285,46 @@
     }
     .card:hover { border-color: var(--border-bright); }
     .card.building-active { border-color: var(--accent-cyan); box-shadow: 0 0 14px rgba(56, 189, 248, 0.16); }
+    .card.locked { border-color: rgba(239, 68, 68, 0.32); background: linear-gradient(180deg, #131c2e, #0c1322); }
+    .card.locked .card-icon { opacity: 0.72; border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.08); }
+
+    .req-box {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(51, 83, 130, 0.55);
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .req-box.unmet {
+      background: rgba(239, 68, 68, 0.07);
+      border-color: rgba(239, 68, 68, 0.32);
+    }
+    .req-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-dim);
+      letter-spacing: 0.2px;
+    }
+    .req-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .req-chip {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+    .req-chip.ok {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #86efac;
+    }
+    .req-chip.miss {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.42);
+      color: #fca5a5;
+    }
 
     .card-top { display: flex; gap: 10px; align-items: flex-start; }
     .card-top.clickable { cursor: pointer; touch-action: manipulation; border-radius: 8px; padding: 3px; margin: -3px; transition: background 0.15s; }
@@ -820,63 +860,63 @@
       crystalMine:  { id:'crystalMine',  cat:'res', name:'Kristal Madeni',      icon:'💎', desc:'Elektronik ve araştırma için Kristal üretir.', base:{m:48,c:24,d:0}, factor:1.6 },
       deutSynth:    { id:'deutSynth',    cat:'res', name:'Deuterium Sentezleyici', icon:'🧪', desc:'Yakıt ve ileri teknoloji için Deuterium üretir.', base:{m:225,c:75,d:0}, factor:1.5 },
       solarPlant:   { id:'solarPlant',   cat:'res', name:'Solar Enerji Santrali', icon:'☀️', desc:'Madenler için temel enerji sağlar.', base:{m:75,c:30,d:0}, factor:1.5 },
-      fusionPlant:  { id:'fusionPlant',  cat:'res', name:'Füzyoenerji Santrali', icon:'⚛️', desc:'Deuterium yakarak yüksek enerji üretir.', base:{m:900,c:360,d:180}, factor:1.8 },
+      fusionPlant:  { id:'fusionPlant',  cat:'res', name:'Füzyoenerji Santrali', icon:'⚛️', desc:'Deuterium yakarak yüksek enerji üretir.', base:{m:900,c:360,d:180}, factor:1.8, req:{ b:{ deutSynth:5 }, r:{ energyTech:3 } } },
       metalStore:   { id:'metalStore',   cat:'res', name:'Metal Deposu',        icon:'📦', desc:'Metal depolama kapasitesini artırır.', base:{m:1000,c:0,d:0}, factor:2 },
       crystalStore: { id:'crystalStore', cat:'res', name:'Kristal Deposu',      icon:'🔷', desc:'Kristal depolama kapasitesini artırır.', base:{m:1000,c:500,d:0}, factor:2 },
       deutStore:    { id:'deutStore',    cat:'res', name:'Deuterium Tankı',     icon:'🛢️', desc:'Deuterium depolama kapasitesini artırır.', base:{m:1000,c:1000,d:0}, factor:2 },
 
       robotFactory: { id:'robotFactory', cat:'fac', name:'Robot Fabrikası',     icon:'🤖', desc:'Tüm bina inşaat sürelerini kısaltır.', base:{m:400,c:120,d:200}, factor:2 },
-      shipyard:     { id:'shipyard',     cat:'fac', name:'Tersane',             icon:'🚀', desc:'Gemi ve savunma üretir, süreyi kısaltır.', base:{m:400,c:200,d:100}, factor:2 },
+      shipyard:     { id:'shipyard',     cat:'fac', name:'Tersane',             icon:'🚀', desc:'Gemi ve savunma üretir, süreyi kısaltır.', base:{m:400,c:200,d:100}, factor:2, req:{ b:{ robotFactory:2 } } },
       researchLab:  { id:'researchLab',  cat:'fac', name:'Araştırma Laboratuvarı', icon:'🔬', desc:'Yeni teknolojileri araştırır.', base:{m:200,c:400,d:200}, factor:2 },
       allianceDepot:{ id:'allianceDepot',cat:'fac', name:'İttifak Deposu',      icon:'🤝', desc:'Müttefik kargo ve filo desteğini kolaylaştırır.', base:{m:20000,c:40000,d:0}, factor:2 },
-      missileSilo:  { id:'missileSilo',  cat:'fac', name:'Roket Silosu',        icon:'🎯', desc:'Savunma füzeleri için depolama sağlar.', base:{m:20000,c:20000,d:1000}, factor:2 },
-      naniteFactory:{ id:'naniteFactory',cat:'fac', name:'Nanit Fabrikası',     icon:'⚙️', desc:'İnşaat ve tersane sürelerini her seviyede yarıya indirir.', base:{m:1000000,c:500000,d:100000}, factor:2 },
-      terraformer:  { id:'terraformer',  cat:'fac', name:'Terraformer',         icon:'🌍', desc:'Gezegen kullanılabilir alanını +5 artırır.', base:{m:0,c:50000,d:100000}, factor:2 }
+      missileSilo:  { id:'missileSilo',  cat:'fac', name:'Roket Silosu',        icon:'🎯', desc:'Savunma füzeleri için depolama sağlar.', base:{m:20000,c:20000,d:1000}, factor:2, req:{ b:{ shipyard:1 } } },
+      naniteFactory:{ id:'naniteFactory',cat:'fac', name:'Nanit Fabrikası',     icon:'⚙️', desc:'İnşaat ve tersane sürelerini her seviyede yarıya indirir.', base:{m:1000000,c:500000,d:100000}, factor:2, req:{ b:{ robotFactory:10 }, r:{ computer:10 } } },
+      terraformer:  { id:'terraformer',  cat:'fac', name:'Terraformer',         icon:'🌍', desc:'Gezegen kullanılabilir alanını +5 artırır.', base:{m:0,c:50000,d:100000}, factor:2, req:{ b:{ naniteFactory:1 }, r:{ energyTech:12 } } }
     };
 
     const RESEARCHES = {
-      energyTech:    { id:'energyTech',    name:'Enerji Teknolojisi',    icon:'⚡', desc:'Füzyon santrali verimini ve ileri teknolojileri açar.', base:{m:0,c:800,d:400}, factor:2 },
-      laserTech:     { id:'laserTech',     name:'Lazer Teknolojisi',     icon:'🔴', desc:'Lazer silahları ve gemilerin temelidir.', base:{m:200,c:100,d:0}, factor:2 },
-      ionTech:       { id:'ionTech',       name:'İyon Teknolojisi',      icon:'🔵', desc:'İyon silahları ve ağır kruvazör teknolojisi.', base:{m:1000,c:300,d:100}, factor:2 },
-      hyperspaceTech:{ id:'hyperspaceTech',name:'Hiperuzay Teknolojisi', icon:'🌀', desc:'Kargo kapasitesini artırır ve ağır gemileri açar.', base:{m:0,c:4000,d:2000}, factor:2 },
-      plasmaTech:    { id:'plasmaTech',    name:'Plazma Teknolojisi',    icon:'🟣', desc:'Her seviye Metal +%1, Kristal +%0.66 üretim bonusu verir.', base:{m:2000,c:4000,d:1000}, factor:2 },
-      combustion:    { id:'combustion',    name:'Yanmalı Motor',         icon:'🔥', desc:'Küçük gemilerin hızını artırır.', base:{m:400,c:0,d:600}, factor:2 },
-      impulse:       { id:'impulse',       name:'İtki Motoru',           icon:'💨', desc:'Orta sınıf gemilerin hızını artırır.', base:{m:2000,c:4000,d:600}, factor:2 },
-      hyperDrive:    { id:'hyperDrive',    name:'Hiperuzay İticisi',     icon:'✨', desc:'Ağır savaş gemilerinin hızını artırır.', base:{m:10000,c:20000,d:6000}, factor:2 },
-      espionage:     { id:'espionage',     name:'Casusluk Teknolojisi',  icon:'🛰️', desc:'Rakiplerden daha ayrıntılı istihbarat alır.', base:{m:200,c:1000,d:200}, factor:2 },
-      computer:      { id:'computer',      name:'Bilgisayar Teknolojisi',icon:'💻', desc:'Her seviye +1 eşzamanlı filo slotu verir.', base:{m:0,c:400,d:600}, factor:2 },
-      astrophysics:  { id:'astrophysics',  name:'Astrofizik',            icon:'🌌', desc:'Yeni koloniler (maks 7) ve keşif slotları açar.', base:{m:4000,c:8000,d:4000}, factor:1.75 },
-      weapons:       { id:'weapons',       name:'Silah Teknolojisi',     icon:'🔫', desc:'Tüm gemi ve savunma saldırısını +%10 artırır.', base:{m:800,c:200,d:0}, factor:2 },
-      shielding:     { id:'shielding',     name:'Kalkan Teknolojisi',    icon:'🛡️', desc:'Tüm gemi ve savunma kalkanını +%10 artırır.', base:{m:200,c:600,d:0}, factor:2 },
-      armour:        { id:'armour',        name:'Zırh Teknolojisi',      icon:'🧱', desc:'Tüm gemi ve savunma zırhını +%10 artırır.', base:{m:1000,c:0,d:0}, factor:2 }
+      energyTech:    { id:'energyTech',    name:'Enerji Teknolojisi',    icon:'⚡', desc:'Füzyon santrali verimini ve ileri teknolojileri açar.', base:{m:0,c:800,d:400}, factor:2, req:{ b:{ researchLab:1 } } },
+      laserTech:     { id:'laserTech',     name:'Lazer Teknolojisi',     icon:'🔴', desc:'Lazer silahları ve gemilerin temelidir.', base:{m:200,c:100,d:0}, factor:2, req:{ b:{ researchLab:1 }, r:{ energyTech:2 } } },
+      ionTech:       { id:'ionTech',       name:'İyon Teknolojisi',      icon:'🔵', desc:'İyon silahları ve ağır kruvazör teknolojisi.', base:{m:1000,c:300,d:100}, factor:2, req:{ b:{ researchLab:4 }, r:{ laserTech:5, energyTech:4 } } },
+      hyperspaceTech:{ id:'hyperspaceTech',name:'Hiperuzay Teknolojisi', icon:'🌀', desc:'Kargo kapasitesini artırır ve ağır gemileri açar.', base:{m:0,c:4000,d:2000}, factor:2, req:{ b:{ researchLab:7 }, r:{ energyTech:5, shielding:5 } } },
+      plasmaTech:    { id:'plasmaTech',    name:'Plazma Teknolojisi',    icon:'🟣', desc:'Her seviye Metal +%1, Kristal +%0.66 üretim bonusu verir.', base:{m:2000,c:4000,d:1000}, factor:2, req:{ b:{ researchLab:4 }, r:{ energyTech:8, laserTech:10, ionTech:5 } } },
+      combustion:    { id:'combustion',    name:'Yanmalı Motor',         icon:'🔥', desc:'Küçük gemilerin hızını artırır.', base:{m:400,c:0,d:600}, factor:2, req:{ b:{ researchLab:1 }, r:{ energyTech:1 } } },
+      impulse:       { id:'impulse',       name:'İtki Motoru',           icon:'💨', desc:'Orta sınıf gemilerin hızını artırır.', base:{m:2000,c:4000,d:600}, factor:2, req:{ b:{ researchLab:2 }, r:{ energyTech:1 } } },
+      hyperDrive:    { id:'hyperDrive',    name:'Hiperuzay İticisi',     icon:'✨', desc:'Ağır savaş gemilerinin hızını artırır.', base:{m:10000,c:20000,d:6000}, factor:2, req:{ b:{ researchLab:7 }, r:{ hyperspaceTech:3 } } },
+      espionage:     { id:'espionage',     name:'Casusluk Teknolojisi',  icon:'🛰️', desc:'Rakiplerden daha ayrıntılı istihbarat alır.', base:{m:200,c:1000,d:200}, factor:2, req:{ b:{ researchLab:3 } } },
+      computer:      { id:'computer',      name:'Bilgisayar Teknolojisi',icon:'💻', desc:'Her seviye +1 eşzamanlı filo slotu verir.', base:{m:0,c:400,d:600}, factor:2, req:{ b:{ researchLab:1 } } },
+      astrophysics:  { id:'astrophysics',  name:'Astrofizik',            icon:'🌌', desc:'Yeni koloniler (maks 7) ve keşif slotları açar.', base:{m:4000,c:8000,d:4000}, factor:1.75, req:{ b:{ researchLab:3 }, r:{ espionage:4, impulse:3 } } },
+      weapons:       { id:'weapons',       name:'Silah Teknolojisi',     icon:'🔫', desc:'Tüm gemi ve savunma saldırısını +%10 artırır.', base:{m:800,c:200,d:0}, factor:2, req:{ b:{ researchLab:4 } } },
+      shielding:     { id:'shielding',     name:'Kalkan Teknolojisi',    icon:'🛡️', desc:'Tüm gemi ve savunma kalkanını +%10 artırır.', base:{m:200,c:600,d:0}, factor:2, req:{ b:{ researchLab:6 }, r:{ energyTech:3 } } },
+      armour:        { id:'armour',        name:'Zırh Teknolojisi',      icon:'🧱', desc:'Tüm gemi ve savunma zırhını +%10 artırır.', base:{m:1000,c:0,d:0}, factor:2, req:{ b:{ researchLab:2 } } }
     };
 
     const SHIPS = {
-      smallCargo:   { id:'smallCargo',   name:'Küçük Nakliye',     icon:'🚚', cost:{m:2000,c:2000,d:0},      atk:5,    shd:10,   hull:400,    cap:5000,    spd:5000 },
-      largeCargo:   { id:'largeCargo',   name:'Büyük Nakliye',     icon:'🚛', cost:{m:6000,c:6000,d:0},      atk:5,    shd:25,   hull:1200,   cap:25000,   spd:7500 },
-      lightFighter: { id:'lightFighter', name:'Hafif Avcı',        icon:'✈️', cost:{m:3000,c:1000,d:0},      atk:50,   shd:10,   hull:400,    cap:50,      spd:12500 },
-      heavyFighter: { id:'heavyFighter', name:'Ağır Avcı',         icon:'🛩️', cost:{m:6000,c:4000,d:0},      atk:150,  shd:25,   hull:1000,   cap:100,     spd:10000 },
-      cruiser:      { id:'cruiser',      name:'Kruvazör',          icon:'🚀', cost:{m:20000,c:7000,d:2000},  atk:400,  shd:50,   hull:2700,   cap:800,     spd:15000 },
-      battleship:   { id:'battleship',   name:'Komuta Gemisi',     icon:'🛸', cost:{m:45000,c:15000,d:0},    atk:1000, shd:200,  hull:6000,   cap:1500,    spd:10000 },
-      battlecruiser:{ id:'battlecruiser',name:'Fırkateyn',         icon:'⚡', cost:{m:30000,c:40000,d:15000},atk:700,  shd:400,  hull:7000,   cap:750,     spd:10000 },
-      bomber:       { id:'bomber',       name:'Bombardıman Gemisi',icon:'💣', cost:{m:50000,c:25000,d:15000},atk:1000, shd:500,  hull:7500,   cap:500,     spd:5000 },
-      destroyer:    { id:'destroyer',    name:'Muhrip',            icon:'💥', cost:{m:60000,c:50000,d:15000},atk:2000, shd:500,  hull:11000,  cap:2000,    spd:5000 },
-      deathstar:    { id:'deathstar',    name:'Ölüm Yıldızı',      icon:'🌑', cost:{m:5000000,c:4000000,d:1000000},atk:200000,shd:50000,hull:900000,cap:1000000,spd:100 },
-      colonyShip:   { id:'colonyShip',   name:'Koloni Gemisi',     icon:'🌍', cost:{m:10000,c:20000,d:10000},atk:50,   shd:100,  hull:3000,   cap:7500,    spd:2500 },
-      recycler:     { id:'recycler',     name:'Geri Dönüşümcü',    icon:'♻️', cost:{m:10000,c:6000,d:2000},  atk:1,    shd:10,   hull:1600,   cap:20000,   spd:2000 },
-      spyProbe:     { id:'spyProbe',     name:'Casus Sondası',     icon:'🛰️', cost:{m:0,c:1000,d:0},         atk:0,    shd:0,    hull:100,    cap:5,       spd:1000000 },
-      solarSat:     { id:'solarSat',     name:'Solar Uydu',        icon:'☀️', cost:{m:0,c:2000,d:500},       atk:1,    shd:1,    hull:200,    cap:0,       spd:0 }
+      smallCargo:   { id:'smallCargo',   name:'Küçük Nakliye',     icon:'🚚', cost:{m:2000,c:2000,d:0},      atk:5,    shd:10,   hull:400,    cap:5000,    spd:5000,    req:{ b:{ shipyard:2 }, r:{ combustion:2 } } },
+      largeCargo:   { id:'largeCargo',   name:'Büyük Nakliye',     icon:'🚛', cost:{m:6000,c:6000,d:0},      atk:5,    shd:25,   hull:1200,   cap:25000,   spd:7500,    req:{ b:{ shipyard:4 }, r:{ combustion:6 } } },
+      lightFighter: { id:'lightFighter', name:'Hafif Avcı',        icon:'✈️', cost:{m:3000,c:1000,d:0},      atk:50,   shd:10,   hull:400,    cap:50,      spd:12500,   req:{ b:{ shipyard:1 }, r:{ combustion:1 } } },
+      heavyFighter: { id:'heavyFighter', name:'Ağır Avcı',         icon:'🛩️', cost:{m:6000,c:4000,d:0},      atk:150,  shd:25,   hull:1000,   cap:100,     spd:10000,   req:{ b:{ shipyard:3 }, r:{ armour:2, impulse:2 } } },
+      cruiser:      { id:'cruiser',      name:'Kruvazör',          icon:'🚀', cost:{m:20000,c:7000,d:2000},  atk:400,  shd:50,   hull:2700,   cap:800,     spd:15000,   req:{ b:{ shipyard:5 }, r:{ impulse:4, ionTech:2 } } },
+      battleship:   { id:'battleship',   name:'Komuta Gemisi',     icon:'🛸', cost:{m:45000,c:15000,d:0},    atk:1000, shd:200,  hull:6000,   cap:1500,    spd:10000,   req:{ b:{ shipyard:7 }, r:{ hyperDrive:4 } } },
+      battlecruiser:{ id:'battlecruiser',name:'Fırkateyn',         icon:'⚡', cost:{m:30000,c:40000,d:15000},atk:700,  shd:400,  hull:7000,   cap:750,     spd:10000,   req:{ b:{ shipyard:8 }, r:{ hyperspaceTech:5, hyperDrive:5, laserTech:12 } } },
+      bomber:       { id:'bomber',       name:'Bombardıman Gemisi',icon:'💣', cost:{m:50000,c:25000,d:15000},atk:1000, shd:500,  hull:7500,   cap:500,     spd:5000,    req:{ b:{ shipyard:8 }, r:{ impulse:6, plasmaTech:5 } } },
+      destroyer:    { id:'destroyer',    name:'Muhrip',            icon:'💥', cost:{m:60000,c:50000,d:15000},atk:2000, shd:500,  hull:11000,  cap:2000,    spd:5000,    req:{ b:{ shipyard:9 }, r:{ hyperDrive:6, hyperspaceTech:5 } } },
+      deathstar:    { id:'deathstar',    name:'Ölüm Yıldızı',      icon:'🌑', cost:{m:5000000,c:4000000,d:1000000},atk:200000,shd:50000,hull:900000,cap:1000000,spd:100, req:{ b:{ shipyard:12 }, r:{ hyperDrive:7, hyperspaceTech:6, energyTech:12 } } },
+      colonyShip:   { id:'colonyShip',   name:'Koloni Gemisi',     icon:'🌍', cost:{m:10000,c:20000,d:10000},atk:50,   shd:100,  hull:3000,   cap:7500,    spd:2500,    req:{ b:{ shipyard:4 }, r:{ impulse:3 } } },
+      recycler:     { id:'recycler',     name:'Geri Dönüşümcü',    icon:'♻️', cost:{m:10000,c:6000,d:2000},  atk:1,    shd:10,   hull:1600,   cap:20000,   spd:2000,    req:{ b:{ shipyard:4 }, r:{ combustion:6, shielding:2 } } },
+      spyProbe:     { id:'spyProbe',     name:'Casus Sondası',     icon:'🛰️', cost:{m:0,c:1000,d:0},         atk:0,    shd:0,    hull:100,    cap:5,       spd:1000000, req:{ b:{ shipyard:3 }, r:{ combustion:3, espionage:2 } } },
+      solarSat:     { id:'solarSat',     name:'Solar Uydu',        icon:'☀️', cost:{m:0,c:2000,d:500},       atk:1,    shd:1,    hull:200,    cap:0,       spd:0,       req:{ b:{ shipyard:1 } } }
     };
 
     const DEFENSES = {
-      rocket:      { id:'rocket',      name:'Roketatar',          icon:'🚀', cost:{m:2000,c:0,d:0},       atk:80,   shd:20,   hull:200 },
-      lightLaser:  { id:'lightLaser',  name:'Hafif Lazer Topu',   icon:'🔴', cost:{m:1500,c:500,d:0},     atk:100,  shd:25,   hull:200 },
-      heavyLaser:  { id:'heavyLaser',  name:'Ağır Lazer Topu',    icon:'🔺', cost:{m:6000,c:2000,d:0},    atk:250,  shd:100,  hull:800 },
-      gauss:       { id:'gauss',       name:'Gaus Topu',          icon:'⚡', cost:{m:20000,c:15000,d:2000},atk:1100, shd:200,  hull:3500 },
-      ionCannon:   { id:'ionCannon',   name:'İyon Topu',          icon:'🔵', cost:{m:5000,c:3000,d:0},    atk:150,  shd:500,  hull:800 },
-      plasmaTurret:{ id:'plasmaTurret',name:'Plazma Atıcı',       icon:'🟣', cost:{m:50000,c:50000,d:30000},atk:3000,shd:300,  hull:10000 },
-      smallDome:   { id:'smallDome',   name:'Küçük Kalkan Kubbesi',icon:'🛡️',cost:{m:10000,c:10000,d:0},  atk:1,    shd:2000, hull:2000 },
-      largeDome:   { id:'largeDome',   name:'Büyük Kalkan Kubbesi',icon:'🔰',cost:{m:50000,c:50000,d:0},  atk:1,    shd:10000,hull:10000 }
+      rocket:      { id:'rocket',      name:'Roketatar',          icon:'🚀', cost:{m:2000,c:0,d:0},       atk:80,   shd:20,   hull:200,   req:{ b:{ shipyard:1 } } },
+      lightLaser:  { id:'lightLaser',  name:'Hafif Lazer Topu',   icon:'🔴', cost:{m:1500,c:500,d:0},     atk:100,  shd:25,   hull:200,   req:{ b:{ shipyard:2 }, r:{ energyTech:1, laserTech:3 } } },
+      heavyLaser:  { id:'heavyLaser',  name:'Ağır Lazer Topu',    icon:'🔺', cost:{m:6000,c:2000,d:0},    atk:250,  shd:100,  hull:800,   req:{ b:{ shipyard:4 }, r:{ energyTech:3, laserTech:6 } } },
+      gauss:       { id:'gauss',       name:'Gaus Topu',          icon:'⚡', cost:{m:20000,c:15000,d:2000},atk:1100, shd:200,  hull:3500,  req:{ b:{ shipyard:6 }, r:{ energyTech:6, weapons:3, shielding:1 } } },
+      ionCannon:   { id:'ionCannon',   name:'İyon Topu',          icon:'🔵', cost:{m:5000,c:3000,d:0},    atk:150,  shd:500,  hull:800,   req:{ b:{ shipyard:4 }, r:{ ionTech:4 } } },
+      plasmaTurret:{ id:'plasmaTurret',name:'Plazma Atıcı',       icon:'🟣', cost:{m:50000,c:50000,d:30000},atk:3000,shd:300,  hull:10000, req:{ b:{ shipyard:8 }, r:{ plasmaTech:7 } } },
+      smallDome:   { id:'smallDome',   name:'Küçük Kalkan Kubbesi',icon:'🛡️',cost:{m:10000,c:10000,d:0},  atk:1,    shd:2000, hull:2000,  req:{ b:{ shipyard:1 }, r:{ shielding:2 } } },
+      largeDome:   { id:'largeDome',   name:'Büyük Kalkan Kubbesi',icon:'🔰',cost:{m:50000,c:50000,d:0},  atk:1,    shd:10000,hull:10000, req:{ b:{ shipyard:6 }, r:{ shielding:6 } } }
     };
 
     const AI_PROFILES = {
@@ -1878,6 +1918,51 @@
     }
 
     /* =========================================================================
+       TEKNOLOJİ AĞACI & GEREKSİNİM (ÖN KOŞUL) KONTROLÜ
+       ========================================================================= */
+    function checkRequirements(p, req) {
+      const items = [];
+      if (!req || typeof req !== 'object') return { met: true, items };
+
+      if (req.b && typeof req.b === 'object') {
+        Object.entries(req.b).forEach(([bId, need]) => {
+          const cur = num(p?.buildings?.[bId], 0);
+          const name = BUILDINGS[bId]?.name || bId;
+          items.push({ type: 'b', id: bId, name, need, cur, ok: cur >= need });
+        });
+      }
+      if (req.r && typeof req.r === 'object') {
+        Object.entries(req.r).forEach(([rId, need]) => {
+          const cur = num(state?.research?.[rId], 0);
+          const name = RESEARCHES[rId]?.name || rId;
+          items.push({ type: 'r', id: rId, name, need, cur, ok: cur >= need });
+        });
+      }
+      return { met: items.every(it => it.ok), items };
+    }
+
+    function formatMissingReqs(reqStatus) {
+      return reqStatus.items
+        .filter(it => !it.ok)
+        .map(it => `${it.name} Sv.${it.need} (Mevcut: ${it.cur})`)
+        .join(', ');
+    }
+
+    function renderReqChipsHtml(reqStatus, forceShow = false) {
+      if (!reqStatus || reqStatus.items.length === 0) return '';
+      if (reqStatus.met && !forceShow) return '';
+      const chips = reqStatus.items.map(it =>
+        `<span class="req-chip ${it.ok ? 'ok' : 'miss'}">${it.ok ? '✅' : '🔒'} ${it.name} ${it.cur}/${it.need}</span>`
+      ).join('');
+      return `
+        <div class="req-box ${reqStatus.met ? '' : 'unmet'}">
+          <div class="req-title">${reqStatus.met ? '✅ Gereksinimler Tamamlandı' : '🔐 Gerekli Bina & Araştırmalar'}</div>
+          <div class="req-chips">${chips}</div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
        SEVİYE İLERLEME & DETAY BİLGİ MODALI (SONRAKİ 10 SEVİYE TABLOSU)
        ========================================================================= */
     function getBuildingLevelStat(p, bId, lvl) {
@@ -2030,6 +2115,7 @@
         const headCols = isRes
           ? `<tr><th>Seviye</th><th>Metal</th><th>Kristal</th><th>Deut</th><th>Üretim / Kapasite</th><th>Enerji / Yakıt</th><th>Süre</th></tr>`
           : `<tr><th>Seviye</th><th>Metal</th><th>Kristal</th><th>Deut</th><th>Etki / Bonus</th><th>Süre</th></tr>`;
+        const reqHtml = renderReqChipsHtml(checkRequirements(p, b.req), true);
 
         openModal(`
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
@@ -2039,9 +2125,10 @@
             </div>
             <button class="btn btn-sm" onclick="closeModal()">✕</button>
           </div>
-          <div style="font-size:12px;color:var(--accent-cyan);margin-bottom:10px;">
+          <div style="font-size:12px;color:var(--accent-cyan);margin-bottom:8px;">
             ${curSummary} · Robot Sv.${num(p.buildings.robotFactory, 0)} · Nanit Sv.${num(p.buildings.naniteFactory, 0)} · ${state.speed}x Hız
           </div>
+          ${reqHtml ? `<div style="margin-bottom:10px;">${reqHtml}</div>` : ''}
           <div style="font-size:11.5px;font-weight:700;color:var(--text-dim);margin-bottom:6px;">📊 SONRAKİ 10 SEVİYE MALİYET & ÜRETİM TABLOSU</div>
           <div class="table-wrap detail-desktop-table">
             <table>
@@ -2091,6 +2178,8 @@
           </div>`;
         }
 
+        const reqHtml = renderReqChipsHtml(checkRequirements(p, r.req), true);
+
         openModal(`
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
             <div>
@@ -2099,9 +2188,10 @@
             </div>
             <button class="btn btn-sm" onclick="closeModal()">✕</button>
           </div>
-          <div style="font-size:12px;color:var(--accent-cyan);margin-bottom:10px;">
-            Mevcut Etki: <strong>${getResearchEffectText(id, curLvl)}</strong> · Gereksinim: Araştırma Lab Sv.1 (Mevcut: ${num(p.buildings.researchLab, 0)})
+          <div style="font-size:12px;color:var(--accent-cyan);margin-bottom:8px;">
+            Mevcut Etki: <strong>${getResearchEffectText(id, curLvl)}</strong> · Araştırma Lab Sv.${num(p.buildings.researchLab, 0)}
           </div>
+          ${reqHtml ? `<div style="margin-bottom:10px;">${reqHtml}</div>` : ''}
           <div style="font-size:11.5px;font-weight:700;color:var(--text-dim);margin-bottom:6px;">🔬 SONRAKİ 10 SEVİYE MALİYET & BONUS TABLOSU</div>
           <div class="table-wrap detail-desktop-table">
             <table>
@@ -2117,50 +2207,6 @@
         return;
       }
 
-      if (kind === 'research') {
-        const r = RESEARCHES[id];
-        if (!r) return;
-        const curLvl = num(state.research[id], 0);
-        let rowsHtml = '';
-        for (let step = 1; step <= 10; step++) {
-          const lvl = curLvl + step;
-          const cost = getResearchCost(id, lvl);
-          const dur = getResearchDuration(p, cost);
-          rowsHtml += `<tr>
-            <td><strong style="color:var(--accent-gold);">Sv.${lvl}</strong></td>
-            <td>${fmt(cost.m)}</td>
-            <td>${fmt(cost.c)}</td>
-            <td>${fmt(cost.d)}</td>
-            <td style="color:var(--accent-green);">${getResearchEffectText(id, lvl)}</td>
-            <td style="color:var(--accent-cyan);">⏱ ${formatDuration(dur)}</td>
-          </tr>`;
-        }
-
-        openModal(`
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
-            <div>
-              <h3 style="font-size:15px;color:#fff;">${r.icon} ${r.name} <span style="color:var(--accent-gold);font-size:12.5px;">(Kademe ${curLvl})</span></h3>
-              <p style="font-size:12px;color:var(--text-dim);margin-top:2px;">${r.desc}</p>
-            </div>
-            <button class="btn btn-sm" onclick="closeModal()">✕</button>
-          </div>
-          <div style="font-size:12px;color:var(--accent-cyan);margin-bottom:10px;">
-            Mevcut Etki: <strong>${getResearchEffectText(id, curLvl)}</strong> · Gereksinim: Araştırma Lab Sv.1 (Mevcut: ${num(p.buildings.researchLab, 0)})
-          </div>
-          <div style="font-size:11.5px;font-weight:700;color:var(--text-dim);margin-bottom:6px;">🔬 SONRAKİ 10 SEVİYE MALİYET & BONUS TABLOSU</div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Seviye</th><th>Metal</th><th>Kristal</th><th>Deut</th><th>Etki / Bonus</th><th>Süre</th></tr></thead>
-              <tbody>${rowsHtml}</tbody>
-            </table>
-          </div>
-          <div style="display:flex;justify-content:flex-end;margin-top:12px;">
-            <button class="btn" onclick="closeModal()">Kapat</button>
-          </div>
-        `, true);
-        return;
-      }
-
       if (kind === 'ship' || kind === 'def') {
         const u = kind === 'ship' ? SHIPS[id] : DEFENSES[id];
         if (!u) return;
@@ -2168,15 +2214,17 @@
         const dur = getUnitDuration(p, u.cost);
         const maxCan = getMaxBuildableUnits(p, u.cost);
         const satEnergy = u.id === 'solarSat' ? Math.max(10, Math.floor((num(p.temp, 40) + 140) / 6)) : 0;
+        const reqHtml = renderReqChipsHtml(checkRequirements(p, u.req), true);
 
         openModal(`
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
             <div>
               <h3 style="font-size:15px;color:#fff;">${u.icon} ${u.name} <span style="color:var(--accent-gold);font-size:12.5px;">(Mevcut: ${fmt(owned)})</span></h3>
-              <p style="font-size:12px;color:var(--text-dim);margin-top:2px;">Gereksinim: Tersane Kademe 1 (Mevcut: ${num(p.buildings.shipyard, 0)})</p>
+              <p style="font-size:12px;color:var(--text-dim);margin-top:2px;">Tersane Kademe: ${num(p.buildings.shipyard, 0)}</p>
             </div>
             <button class="btn btn-sm" onclick="closeModal()">✕</button>
           </div>
+          ${reqHtml ? `<div style="margin-bottom:8px;">${reqHtml}</div>` : ''}
           <div class="detail-stats-grid">
             <div class="detail-stat-box">⚔️ Saldırı<strong>${fmt(u.atk)}</strong></div>
             <div class="detail-stat-box">🛡️ Kalkan<strong>${fmt(u.shd)}</strong></div>
@@ -2305,6 +2353,8 @@
       const p = getCurPlanet();
       const b = BUILDINGS[bId];
       if (!p || !b) return;
+      const reqStatus = checkRequirements(p, b.req);
+      if (!reqStatus.met) return showToast(`🔒 Eksik gereksinim: ${formatMissingReqs(reqStatus)}`, 'warn');
       if (p.buildQueue.length >= MAX_BUILD_QUEUE) return showToast(`İnşaat sırası dolu (Maks ${MAX_BUILD_QUEUE}).`, 'warn');
       if (getUsedFields(p) + p.buildQueue.length >= getPlanetMaxFields(p)) {
         return showToast('Gezegende yeterli boş alan yok! Terraformer geliştirebilirsin.', 'warn');
@@ -2342,7 +2392,8 @@
       const p = getCurPlanet();
       const r = RESEARCHES[rId];
       if (!p || !r) return;
-      if (num(p.buildings.researchLab, 0) < 1) return showToast('Önce Araştırma Laboratuvarı Kademe 1 inşa etmelisin.', 'warn');
+      const reqStatus = checkRequirements(p, r.req);
+      if (!reqStatus.met) return showToast(`🔒 Eksik gereksinim: ${formatMissingReqs(reqStatus)}`, 'warn');
       if (state.activeResearch) return showToast('Zaten devam eden bir araştırma var!', 'warn');
       const nextLvl = num(state.research[rId], 0) + 1;
       const cost = getResearchCost(rId, nextLvl);
@@ -2371,8 +2422,8 @@
       const p = getCurPlanet();
       const u = kind === 'ship' ? SHIPS[id] : DEFENSES[id];
       if (!p || !u) return;
-      if (num(p.buildings.shipyard, 0) < 1) return showToast('Önce Tersane Kademe 1 inşa etmelisin.', 'warn');
-
+      const reqStatus = checkRequirements(p, u.req);
+      if (!reqStatus.met) return showToast(`🔒 Eksik gereksinim: ${formatMissingReqs(reqStatus)}`, 'warn');
       const inp = document.getElementById('qty_' + id);
       const reqQty = Math.max(1, Math.floor(num(inp?.value, 1)));
       const maxCan = getMaxBuildableUnits(p, u.cost);
@@ -3581,10 +3632,10 @@
         const nextLvl = getQueuedTargetLevel(p, b.id) + 1;
         const cost = getBuildingCost(b.id, nextLvl);
         const dur = getBuildingDuration(p, cost);
+        const reqStatus = checkRequirements(p, b.req);
+        const reqHtml = renderReqChipsHtml(reqStatus, false);
         const affordable = canAfford(p, cost);
-        const etaHtml = getResourceEtaHtml(p, cost);
-
-        // Enerji gereksinimi / kazancı etiketi
+        const etaHtml = reqStatus.met ? getResourceEtaHtml(p, cost) : '';
         const eDelta = getBuildingEnergyDelta(p, b.id, nextLvl);
         let energyChip = '';
         if (eDelta < 0) {
@@ -3613,12 +3664,11 @@
           const waitSec = p.buildQueue.slice(0, activeIdx + 1).reduce((s, x) => s + num(x?.remSec, 0), 0);
           activeHtml = `<div style="font-size:11.5px;color:var(--accent-gold);">📋 Sırada #${activeIdx + 1} · Toplam bitiş: <strong>${formatDuration(waitSec)}</strong></div>`;
         }
+        const btnLabel = !reqStatus.met
+          ? '🔒 Gereksinim Eksik'
+          : (p.buildQueue.length === 0 ? `Yükselt (Kademe ${nextLvl})` : `Sıraya Ekle (Kademe ${nextLvl})`);
 
-        const btnLabel = p.buildQueue.length === 0
-          ? `Yükselt (Kademe ${nextLvl})`
-          : `Sıraya Ekle (Kademe ${nextLvl})`;
-
-        return `<div class="card ${isBuildingNow ? 'building-active' : ''}">
+        return `<div class="card ${isBuildingNow ? 'building-active' : ''} ${!reqStatus.met ? 'locked' : ''}">
           <div class="card-top clickable" onclick="openDetailModal('building','${b.id}')" title="Sonraki seviyeleri ve detayları gör">
             <div class="card-icon">${b.icon}</div>
             <div class="card-head">
@@ -3629,6 +3679,7 @@
               <div class="card-desc">${b.desc}</div>
             </div>
           </div>
+          ${reqHtml}
           <div class="cost-row">
             ${cost.m > 0 ? `<span class="cost-chip ${p.res.m < cost.m ? 'lack' : ''}">M: ${fmt(cost.m)}</span>` : ''}
             ${cost.c > 0 ? `<span class="cost-chip ${p.res.c < cost.c ? 'lack' : ''}">K: ${fmt(cost.c)}</span>` : ''}
@@ -3640,7 +3691,7 @@
           ${activeHtml}
           <div style="display:flex;gap:6px;">
             <button class="btn btn-sm" onclick="openDetailModal('building','${b.id}')">ℹ️ Detay</button>
-            <button class="btn btn-green" style="flex:1;" ${(!affordable || p.buildQueue.length >= MAX_BUILD_QUEUE) ? 'disabled' : ''} onclick="queueBuilding('${b.id}')">${btnLabel}</button>
+            <button class="btn btn-green" style="flex:1;" ${(!reqStatus.met || !affordable || p.buildQueue.length >= MAX_BUILD_QUEUE) ? 'disabled' : ''} onclick="queueBuilding('${b.id}')">${btnLabel}</button>
             ${isBuildingNow ? `<button class="btn btn-sm btn-red" onclick="cancelQueuedBuilding(0)">İptal</button>` : ''}
           </div>
         </div>`;
@@ -3678,11 +3729,13 @@
         const nextLvl = curLvl + 1;
         const cost = getResearchCost(r.id, nextLvl);
         const dur = getResearchDuration(p, cost);
+        const reqStatus = checkRequirements(p, r.req);
+        const reqHtml = renderReqChipsHtml(reqStatus, false);
         const affordable = canAfford(p, cost);
-        const etaHtml = getResourceEtaHtml(p, cost);
+        const etaHtml = reqStatus.met ? getResourceEtaHtml(p, cost) : '';
         const isCurrent = act && act.id === r.id;
 
-        return `<div class="card ${isCurrent ? 'building-active' : ''}">
+        return `<div class="card ${isCurrent ? 'building-active' : ''} ${!reqStatus.met ? 'locked' : ''}">
           <div class="card-top clickable" onclick="openDetailModal('research','${r.id}')" title="Sonraki seviyeleri ve detayları gör">
             <div class="card-icon">${r.icon}</div>
             <div class="card-head">
@@ -3690,6 +3743,7 @@
               <div class="card-desc">${r.desc}</div>
             </div>
           </div>
+          ${reqHtml}
           <div class="cost-row">
             ${cost.m > 0 ? `<span class="cost-chip ${p.res.m < cost.m ? 'lack' : ''}">M: ${fmt(cost.m)}</span>` : ''}
             ${cost.c > 0 ? `<span class="cost-chip ${p.res.c < cost.c ? 'lack' : ''}">K: ${fmt(cost.c)}</span>` : ''}
@@ -3699,8 +3753,8 @@
           ${etaHtml}
           <div style="display:flex;gap:6px;">
             <button class="btn btn-sm" onclick="openDetailModal('research','${r.id}')">ℹ️ Detay</button>
-            <button class="btn btn-purple" style="flex:1;" ${(!affordable || labLvl < 1 || Boolean(act)) ? 'disabled' : ''} onclick="startResearch('${r.id}')">
-              ${isCurrent ? `⏳ ${formatDuration(act.remSec)}` : `Araştır (Kademe ${nextLvl})`}
+            <button class="btn btn-purple" style="flex:1;" ${(!reqStatus.met || !affordable || Boolean(act)) ? 'disabled' : ''} onclick="startResearch('${r.id}')">
+              ${isCurrent ? `⏳ ${formatDuration(act.remSec)}` : (!reqStatus.met ? '🔒 Gereksinim Eksik' : `Araştır (Kademe ${nextLvl})`)}
             </button>
           </div>
         </div>`;
@@ -3742,11 +3796,13 @@
 
       const cards = Object.values(dict).map(u => {
         const dur = getUnitDuration(p, u.cost);
+        const reqStatus = checkRequirements(p, u.req);
+        const reqHtml = renderReqChipsHtml(reqStatus, false);
         const maxCanBuild = getMaxBuildableUnits(p, u.cost);
-        const etaHtml = getResourceEtaHtml(p, u.cost);
+        const etaHtml = reqStatus.met ? getResourceEtaHtml(p, u.cost) : '';
         const satNote = u.id === 'solarSat' ? ` · ⚡ +${Math.max(10, Math.floor((num(p.temp, 40) + 140) / 6))} Enerji` : '';
 
-        return `<div class="card">
+        return `<div class="card ${!reqStatus.met ? 'locked' : ''}">
           <div class="card-top clickable" onclick="openDetailModal('${kind}','${u.id}')" title="Birim detaylarını gör">
             <div class="card-icon">${u.icon}</div>
             <div class="card-head">
@@ -3754,6 +3810,7 @@
               <div class="card-desc">Saldırı: ${u.atk} · Kalkan: ${u.shd} · Zırh: ${u.hull}${satNote}</div>
             </div>
           </div>
+          ${reqHtml}
           <div class="cost-row">
             ${u.cost.m > 0 ? `<span class="cost-chip ${p.res.m < u.cost.m ? 'lack' : ''}">M: ${fmt(u.cost.m)}</span>` : ''}
             ${u.cost.c > 0 ? `<span class="cost-chip ${p.res.c < u.cost.c ? 'lack' : ''}">K: ${fmt(u.cost.c)}</span>` : ''}
@@ -3764,9 +3821,9 @@
           ${etaHtml}
           <div style="display:flex;gap:6px;">
             <button class="btn btn-sm" onclick="openDetailModal('${kind}','${u.id}')">ℹ️</button>
-            <input type="number" id="qty_${u.id}" value="1" min="1" max="${Math.max(1, maxCanBuild)}" style="width:62px;">
-            <button class="btn btn-sm btn-gold" ${maxCanBuild <= 0 ? 'disabled' : ''} onclick="setMaxUnitQty('${u.id}', ${maxCanBuild})">Maks (${fmt(maxCanBuild)})</button>
-            <button class="btn btn-green" style="flex:1;" ${(maxCanBuild <= 0 || syLvl < 1) ? 'disabled' : ''} onclick="buildUnit('${kind}','${u.id}')">Üret</button>
+            <input type="number" id="qty_${u.id}" value="1" min="1" max="${Math.max(1, maxCanBuild)}" style="width:62px;" ${!reqStatus.met ? 'disabled' : ''}>
+            <button class="btn btn-sm btn-gold" ${(!reqStatus.met || maxCanBuild <= 0) ? 'disabled' : ''} onclick="setMaxUnitQty('${u.id}', ${maxCanBuild})">Maks (${fmt(maxCanBuild)})</button>
+            <button class="btn btn-green" style="flex:1;" ${(!reqStatus.met || maxCanBuild <= 0) ? 'disabled' : ''} onclick="buildUnit('${kind}','${u.id}')">${!reqStatus.met ? '🔒 Kilitli' : 'Üret'}</button>
           </div>
         </div>`;
       }).join('');
