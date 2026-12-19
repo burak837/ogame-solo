@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ogame-solo-v10';
+const CACHE_NAME = 'ogame-solo-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -37,6 +37,12 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
@@ -63,6 +69,10 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() =>
+        caches
+          .match(event.request, { ignoreSearch: true })
+          .then((cached) => cached || caches.match('./index.html'))
+      )
   );
 });
