@@ -2,7 +2,9 @@ const CACHE_NAME = 'ogame-solo-v10';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -11,8 +13,10 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME).then(async (cache) => {
       for (const asset of ASSETS) {
         try {
-          const res = await fetch(new Request(asset, { cache: 'reload' }));
-          if (res.ok) await cache.put(asset, res);
+          const response = await fetch(new Request(asset, { cache: 'reload' }));
+          if (response && response.ok) {
+            await cache.put(asset, response);
+          }
         } catch (_) {}
       }
     })
@@ -22,7 +26,13 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        )
+      )
       .then(() => self.clients.claim())
   );
 });
@@ -30,15 +40,26 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  const isHtml = event.request.mode === 'navigate' || event.request.destination === 'document';
-  const req = isHtml ? new Request(event.request.url, { cache: 'no-store' }) : event.request;
+  const url = new URL(event.request.url);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+  if (url.origin !== self.location.origin) return;
+
+  const isDocument =
+    event.request.mode === 'navigate' ||
+    event.request.destination === 'document';
+
+  const requestToFetch = isDocument
+    ? new Request(event.request.url, { cache: 'no-store' })
+    : event.request;
 
   event.respondWith(
-    fetch(req)
+    fetch(requestToFetch)
       .then((response) => {
-        if (response && response.ok) {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        if (response && response.ok && response.type === 'basic') {
+          const responseClone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseClone).catch(() => {});
+          });
         }
         return response;
       })
