@@ -4484,8 +4484,9 @@
       }
 
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
+  navigator.serviceWorker.register('./sw.js?v=10', { updateViaCache: 'none' })
+    .then((reg) => reg.update());
+}
     });
 
     window.addEventListener('beforeunload', () => saveGame(true));
