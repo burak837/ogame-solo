@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ogame-solo-v3';
+const CACHE_NAME = 'ogame-solo-v10';
 const ASSETS = [
   './',
   './index.html',
